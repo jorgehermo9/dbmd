@@ -178,6 +178,30 @@ render contexts, Markdown, CLI output, and error reports where reviewing the
 whole diff is valuable. A snapshot does not replace focused assertions for
 critical identity, semantic-enum, safety, or redaction invariants.
 
+### Rendering snapshot ownership
+
+For format and rendering behavior, keep one canonical golden at the narrowest
+seam that owns the output contract:
+
+- **Unit:** directly assert parsing, typed content, path safety, scalar
+  encoding, and other small invariants. Snapshot only a genuinely rich unit
+  result.
+- **Hermetic renderer integration:** snapshot the complete native or external-
+  format artifact, including every relative path and exact text. This is the
+  primary format contract.
+- **Backend compatibility integration:** snapshot the ordered artifact-path to
+  semantic-type manifest. Keep backend-specific Markdown fidelity in the
+  backend presentation snapshots.
+- **Application integration:** snapshot a representative materialized tree or
+  report only when application orchestration, filesystem behavior, or
+  cross-layer assembly changes the observable result.
+- **End-to-end:** directly assert status and streams, with one representative
+  output snapshot when the process boundary adds behavior.
+
+A higher layer may traverse rendering, but it does not duplicate the complete
+renderer golden. A format change updates the renderer snapshot and only those
+higher-layer snapshots whose owning behavior changed.
+
 CI always uses `INSTA_UPDATE=no`. Update snapshots only through
 `just snapshots [backend]`, inspect every diff, and reject ambient host data,
 temporary paths, timestamps, unordered collections, or credentials.
