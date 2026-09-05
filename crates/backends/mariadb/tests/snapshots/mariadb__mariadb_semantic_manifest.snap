@@ -1,0 +1,222 @@
+---
+source: crates/backends/mariadb/tests/mariadb.rs
+expression: semantic_manifest(&context)
+---
+- - tables/test.accounts.md
+  - MariaDB Table
+- - tables/test.discarded_events.md
+  - MariaDB Table
+- - tables/test.monthly_metrics.md
+  - MariaDB Table
+- - tables/test.tenants.md
+  - MariaDB Table
+- - tables/test.tenant_audits.md
+  - MariaDB Table
+- - tables/test.tenant_embeddings.md
+  - MariaDB Table
+- - views/test.active_accounts.md
+  - MariaDB View
+- - triggers/test.accounts_changed.md
+  - MariaDB Trigger
+- - triggers/test.accounts_updated.md
+  - MariaDB Trigger
+- - triggers/test.accounts_update_marker.md
+  - MariaDB Trigger
+- - objects/test.disable_account.md
+  - MariaDB Procedure
+- - objects/test.next_account_id.md
+  - MariaDB Procedure
+- - objects/test.normalize_email.md
+  - MariaDB Function
+- - objects/test.descending_order_seq.md
+  - MariaDB Sequence
+- - objects/test.order_number_seq.md
+  - MariaDB Sequence
+- - objects/test.archive_accounts_once.md
+  - MariaDB Event
+- - objects/test.purge_disabled_accounts.md
+  - MariaDB Event
+- - objects/server.analytics_remote.md
+  - MariaDB Foreign Server
+- - objects/plugin.Aria%20%28storage%20engine%29.md
+  - MariaDB Plugin
+- - objects/plugin.associative_array%20%28data%20type%29.md
+  - MariaDB Plugin
+- - objects/plugin.binlog%20%28daemon%29.md
+  - MariaDB Plugin
+- - objects/plugin.BLACKHOLE%20%28storage%20engine%29.md
+  - MariaDB Plugin
+- - objects/plugin.caching_sha2_password%20%28authentication%29.md
+  - MariaDB Plugin
+- - objects/plugin.CLIENT_STATISTICS%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.CSV%20%28storage%20engine%29.md
+  - MariaDB Plugin
+- - objects/plugin.FEEDBACK%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.GEOMETRY_COLUMNS%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.INDEX_STATISTICS%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.inet4%20%28data%20type%29.md
+  - MariaDB Plugin
+- - objects/plugin.inet6%20%28data%20type%29.md
+  - MariaDB Plugin
+- - objects/plugin.inet6_aton%20%28native%20function%29.md
+  - MariaDB Plugin
+- - objects/plugin.inet6_ntoa%20%28native%20function%29.md
+  - MariaDB Plugin
+- - objects/plugin.inet_aton%20%28native%20function%29.md
+  - MariaDB Plugin
+- - objects/plugin.inet_ntoa%20%28native%20function%29.md
+  - MariaDB Plugin
+- - objects/plugin.InnoDB%20%28storage%20engine%29.md
+  - MariaDB Plugin
+- - objects/plugin.INNODB_BUFFER_PAGE%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.INNODB_BUFFER_PAGE_LRU%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.INNODB_BUFFER_POOL_STATS%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.INNODB_CMP%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.INNODB_CMPMEM%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.INNODB_CMPMEM_RESET%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.INNODB_CMP_PER_INDEX%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.INNODB_CMP_PER_INDEX_RESET%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.INNODB_CMP_RESET%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.INNODB_FT_BEING_DELETED%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.INNODB_FT_CONFIG%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.INNODB_FT_DEFAULT_STOPWORD%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.INNODB_FT_DELETED%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.INNODB_FT_INDEX_CACHE%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.INNODB_FT_INDEX_TABLE%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.INNODB_LOCKS%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.INNODB_LOCK_WAITS%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.INNODB_METRICS%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.INNODB_SYS_COLUMNS%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.INNODB_SYS_FIELDS%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.INNODB_SYS_FOREIGN%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.INNODB_SYS_FOREIGN_COLS%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.INNODB_SYS_INDEXES%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.INNODB_SYS_TABLES%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.INNODB_SYS_TABLESPACES%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.INNODB_SYS_TABLESTATS%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.INNODB_SYS_VIRTUAL%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.INNODB_TABLESPACES_ENCRYPTION%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.INNODB_TRX%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.is_ipv4%20%28native%20function%29.md
+  - MariaDB Plugin
+- - objects/plugin.is_ipv4_compat%20%28native%20function%29.md
+  - MariaDB Plugin
+- - objects/plugin.is_ipv4_mapped%20%28native%20function%29.md
+  - MariaDB Plugin
+- - objects/plugin.is_ipv6%20%28native%20function%29.md
+  - MariaDB Plugin
+- - objects/plugin.MEMORY%20%28storage%20engine%29.md
+  - MariaDB Plugin
+- - objects/plugin.mhnsw%20%28daemon%29.md
+  - MariaDB Plugin
+- - objects/plugin.MRG_MyISAM%20%28storage%20engine%29.md
+  - MariaDB Plugin
+- - objects/plugin.MyISAM%20%28storage%20engine%29.md
+  - MariaDB Plugin
+- - objects/plugin.mysql_native_password%20%28authentication%29.md
+  - MariaDB Plugin
+- - objects/plugin.mysql_old_password%20%28authentication%29.md
+  - MariaDB Plugin
+- - objects/plugin.online_alter_log%20%28daemon%29.md
+  - MariaDB Plugin
+- - objects/plugin.partition%20%28storage%20engine%29.md
+  - MariaDB Plugin
+- - objects/plugin.PERFORMANCE_SCHEMA%20%28storage%20engine%29.md
+  - MariaDB Plugin
+- - objects/plugin.SEQUENCE%20%28storage%20engine%29.md
+  - MariaDB Plugin
+- - objects/plugin.SPATIAL_REF_SYS%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.SQL_SEQUENCE%20%28storage%20engine%29.md
+  - MariaDB Plugin
+- - objects/plugin.sys_guid%20%28native%20function%29.md
+  - MariaDB Plugin
+- - objects/plugin.sys_refcursor%20%28data%20type%29.md
+  - MariaDB Plugin
+- - objects/plugin.TABLE_STATISTICS%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.THREAD_POOL_GROUPS%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.THREAD_POOL_QUEUES%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.THREAD_POOL_STATS%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.THREAD_POOL_WAITS%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.unix_socket%20%28authentication%29.md
+  - MariaDB Plugin
+- - objects/plugin.USER_STATISTICS%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.user_variables%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.uuid%20%28data%20type%29.md
+  - MariaDB Plugin
+- - objects/plugin.uuid%20%28native%20function%29.md
+  - MariaDB Plugin
+- - objects/plugin.uuid_v4%20%28native%20function%29.md
+  - MariaDB Plugin
+- - objects/plugin.uuid_v7%20%28native%20function%29.md
+  - MariaDB Plugin
+- - objects/plugin.wsrep%20%28replication%29.md
+  - MariaDB Plugin
+- - objects/plugin.WSREP_MEMBERSHIP%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.wsrep_provider%20%28replication%29.md
+  - MariaDB Plugin
+- - objects/plugin.WSREP_STATUS%20%28information%20schema%29.md
+  - MariaDB Plugin
+- - objects/plugin.xmltype%20%28data%20type%29.md
+  - MariaDB Plugin
+- - objects/test.analytics_tools.md
+  - MariaDB Package
+- - objects/account.analytics_reader%40.md
+  - MariaDB Role
+- - objects/account.analytics_service%40localhost.md
+  - MariaDB User
+- - objects/account.healthcheck%40127%2E0%2E0%2E1.md
+  - MariaDB User
+- - objects/account.healthcheck%40%3A%3A1.md
+  - MariaDB User
+- - objects/account.healthcheck%40localhost.md
+  - MariaDB User
+- - objects/account.mariadb%2Esys%40localhost.md
+  - MariaDB User
+- - objects/account.proxy_target%40localhost.md
+  - MariaDB User
+- - objects/account.root%40%25.md
+  - MariaDB User
+- - objects/account.root%40localhost.md
+  - MariaDB User

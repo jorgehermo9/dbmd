@@ -17,8 +17,9 @@ fn local_doctor_does_not_connect_by_default() {
 backend = "sqlite"
 path = "missing.db"
 
-[output]
-path = "DATABASE.md"
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 "#,
     )
     .expect("config should be written");
@@ -30,6 +31,64 @@ path = "DATABASE.md"
         diagnostic.stage == DiagnosticStage::Connection
             && diagnostic.status == DiagnosticStatus::Skipped
     }));
+}
+
+#[test]
+fn invalid_okf_destination_fails_configuration_before_connection_checks() {
+    let project = TestProject::new();
+    let config = project.path().join("dbmd.toml");
+    fs::write(
+        &config,
+        r#"
+[sources.app]
+backend = "sqlite"
+path = "missing.db"
+
+[artifact]
+format = { kind = "okf", version = "0.2" }
+destination = { file = "DATABASE.md" }
+"#,
+    )
+    .expect("config should be written");
+
+    let report = doctor(DoctorRequest::new(config).with_connections());
+
+    assert!(!report.is_ready());
+    assert_eq!(report.diagnostics.len(), 1);
+    assert_eq!(report.diagnostics[0].stage, DiagnosticStage::Configuration);
+    assert_eq!(report.diagnostics[0].status, DiagnosticStatus::Failed);
+    assert!(report.diagnostics[0]
+        .message
+        .contains("format `okf` does not support a `file` destination"));
+}
+
+#[test]
+fn local_doctor_reports_the_resolved_okf_format_destination_and_organization() {
+    let project = TestProject::new();
+    let config = project.path().join("dbmd.toml");
+    fs::write(
+        &config,
+        r#"
+[sources.app]
+backend = "sqlite"
+path = "missing.db"
+
+[artifact]
+format = { kind = "okf", version = "0.2" }
+destination = { directory = "database.okf" }
+"#,
+    )
+    .expect("config should be written");
+
+    let report = doctor(DoctorRequest::new(config));
+
+    let configuration = &report.diagnostics[0];
+    assert_eq!(configuration.stage, DiagnosticStage::Configuration);
+    assert_eq!(configuration.status, DiagnosticStatus::Passed);
+    assert!(configuration.message.contains("Artifact format: okf 0.2"));
+    assert!(configuration.message.contains("destination: directory"));
+    assert!(configuration.message.contains("organization: OKF bundle"));
+    assert!(configuration.message.contains("source layout: nested"));
 }
 
 #[test]
@@ -47,8 +106,9 @@ fn successful_connection_doctor_reports_every_stage_in_deterministic_order() {
 backend = "sqlite"
 path = "app.db"
 
-[output]
-path = "DATABASE.md"
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 "#,
     )
     .expect("config should be written");
@@ -90,8 +150,9 @@ fn connection_doctor_reports_failure_after_independent_local_checks() {
 backend = "sqlite"
 path = "missing.db"
 
-[output]
-path = "DATABASE.md"
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 "#,
     )
     .expect("config should be written");
@@ -135,9 +196,10 @@ path = "selected.db"
 backend = "sqlite"
 path = "missing.db"
 
-[output]
-path = "DATABASE.md"
+[artifact]
 sources = ["selected"]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 "#,
     )
     .expect("config should be written");
@@ -172,8 +234,9 @@ fn rejects_an_existing_non_regular_single_file_destination() {
 backend = "sqlite"
 path = "app.db"
 
-[output]
-path = "/dev/null"
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "/dev/null" }
 "#,
     )
     .expect("config should be written");
@@ -204,8 +267,9 @@ fn reports_an_unwritable_existing_output_parent_as_a_local_failure() {
 backend = "sqlite"
 path = "app.db"
 
-[output]
-path = "locked/DATABASE.md"
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "locked/DATABASE.md" }
 "#,
     )
     .expect("config should be written");
@@ -231,9 +295,9 @@ fn missing_source_environment_does_not_hide_independent_local_failures() {
 backend = "postgres"
 url = "${DATABASE_URL}"
 
-[output]
-path = "."
-
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "." }
 [templates]
 dir = "missing-templates"
 "#,
@@ -265,9 +329,9 @@ fn invalid_custom_template_syntax_fails_template_preflight_without_connecting() 
 backend = "sqlite"
 path = "missing.db"
 
-[output]
-path = "DATABASE.md"
-
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 [templates]
 dir = "templates/dbmd"
 "#,
@@ -311,8 +375,9 @@ fn missing_source_environment_skips_only_the_affected_connection_check() {
 backend = "postgres"
 url = "${DATABASE_URL}"
 
-[output]
-path = "DATABASE.md"
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 "#,
     )
     .expect("config should be written");

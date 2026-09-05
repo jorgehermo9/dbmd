@@ -16,8 +16,9 @@ fn prints_agent_instructions_for_the_canonical_artifact() {
 backend = "postgres"
 url = "${DATABASE_URL}"
 
-[output]
-path = "docs/DATABASE.md"
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "docs/DATABASE.md" }
 "#,
     )
     .expect("config should be written");
@@ -47,8 +48,9 @@ fn preserves_output_environment_references_without_expanding_them() {
 backend = "postgres"
 url = "${DATABASE_URL}"
 
-[output]
-path = "${OUTPUT_ROOT}/DATABASE.md"
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "${OUTPUT_ROOT}/DATABASE.md" }
 "#,
     )
     .expect("config should be written");
@@ -70,8 +72,9 @@ fn rejects_inline_duplicate_and_reversed_markers_without_modifying_the_file() {
 backend = "sqlite"
 path = "app.db"
 
-[output]
-path = "DATABASE.md"
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 "#,
     )
     .expect("config should be written");
@@ -112,8 +115,9 @@ fn rejects_symlink_and_non_regular_instruction_destinations_without_touching_tar
 backend = "sqlite"
 path = "app.db"
 
-[output]
-path = "DATABASE.md"
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 "#,
     )
     .expect("config should be written");
@@ -151,8 +155,9 @@ fn explicit_file_update_preserves_unrelated_content_and_is_idempotent() {
 backend = "sqlite"
 path = "app.db"
 
-[output]
-path = "DATABASE.md"
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 "#,
     )
     .expect("config should be written");
@@ -190,8 +195,9 @@ fn explicit_file_update_preserves_existing_permissions() {
 backend = "sqlite"
 path = "app.db"
 
-[output]
-path = "DATABASE.md"
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 "#,
     )
     .expect("config should be written");

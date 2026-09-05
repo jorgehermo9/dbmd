@@ -5,7 +5,9 @@ use dbmd_relational::presentation::{
     self, ColumnView, ConstraintView, FactView, IndexView, NamespaceView, TableDetailsView,
     TableView, ViewPresentation,
 };
-use dbmd_render::{code_block, inline_code, object_file_name, text, RenderSource, TemplateFile};
+use dbmd_render::{
+    code_block, inline_code, object_file_name, text, ConceptType, RenderSource, TemplateFile,
+};
 use serde::Serialize;
 
 use super::{
@@ -35,6 +37,8 @@ struct FunctionView {
     comment: Option<String>,
     facts: Vec<FactView>,
     definition: Option<String>,
+    #[serde(skip)]
+    concept_type: ConceptType,
 }
 
 #[derive(Serialize)]
@@ -117,6 +121,7 @@ pub(crate) fn source(
                 comment: None,
                 facts: function_facts(function),
                 definition: Some(code_block("sql", &function.definition)),
+                concept_type: ConceptType::new("ClickHouse Function"),
             })
             .collect(),
         access_objects: render_access_objects(catalog),
@@ -125,17 +130,36 @@ pub(crate) fn source(
         .tables
         .iter()
         .map(|object| {
-            presentation::directory_object("tables", "table.md.j2", &object.file_name, object)
+            presentation::directory_object(
+                "tables",
+                ConceptType::new("ClickHouse Table"),
+                "table.md.j2",
+                &object.file_name,
+                object,
+            )
         })
         .chain(data.views.iter().map(|object| {
-            presentation::directory_object("views", "view.md.j2", &object.file_name, object)
+            presentation::directory_object(
+                "views",
+                ConceptType::new("ClickHouse View"),
+                "view.md.j2",
+                &object.file_name,
+                object,
+            )
         }))
         .chain(data.functions.iter().map(|object| {
-            presentation::directory_object("functions", "function.md.j2", &object.file_name, object)
+            presentation::directory_object(
+                "functions",
+                object.concept_type,
+                "function.md.j2",
+                &object.file_name,
+                object,
+            )
         }))
         .chain(data.access_objects.iter().map(|object| {
             presentation::directory_object(
                 "access-and-workloads",
+                object.concept_type,
                 "function.md.j2",
                 &object.file_name,
                 object,
@@ -204,7 +228,13 @@ fn render_access_objects(catalog: &Catalog) -> Vec<FunctionView> {
             ));
         }
         facts.extend(render_subject_grants(catalog, Some(&user.name), None));
-        objects.push(object_view("user", &user.name, facts, None));
+        objects.push(object_view(
+            "user",
+            ConceptType::new("ClickHouse User"),
+            &user.name,
+            facts,
+            None,
+        ));
     }
     for role in &catalog.roles {
         let mut facts = vec![
@@ -212,7 +242,13 @@ fn render_access_objects(catalog: &Catalog) -> Vec<FunctionView> {
             FactView::new("Storage", inline_code(&role.storage)),
         ];
         facts.extend(render_subject_grants(catalog, None, Some(&role.name)));
-        objects.push(object_view("role", &role.name, facts, None));
+        objects.push(object_view(
+            "role",
+            ConceptType::new("ClickHouse Role"),
+            &role.name,
+            facts,
+            None,
+        ));
     }
     for policy in &catalog.row_policies {
         let mut facts = vec![
@@ -239,7 +275,13 @@ fn render_access_objects(catalog: &Catalog) -> Vec<FunctionView> {
         if let Some(filter) = &policy.select_filter {
             facts.push(FactView::new("SELECT filter", inline_code(filter)));
         }
-        objects.push(object_view("row-policy", &policy.name, facts, None));
+        objects.push(object_view(
+            "row-policy",
+            ConceptType::new("ClickHouse Row Policy"),
+            &policy.name,
+            facts,
+            None,
+        ));
     }
     for quota in &catalog.quotas {
         let mut facts = vec![
@@ -260,7 +302,13 @@ fn render_access_objects(catalog: &Catalog) -> Vec<FunctionView> {
                 .iter()
                 .map(|limit| FactView::new("Limit", inline_code(&render_quota_limit(limit)))),
         );
-        objects.push(object_view("quota", &quota.name, facts, None));
+        objects.push(object_view(
+            "quota",
+            ConceptType::new("ClickHouse Quota"),
+            &quota.name,
+            facts,
+            None,
+        ));
     }
     for profile in &catalog.settings_profiles {
         let mut facts = vec![
@@ -290,7 +338,13 @@ fn render_access_objects(catalog: &Catalog) -> Vec<FunctionView> {
             }
             FactView::new("Element", inline_code(&parts.join(" ")))
         }));
-        objects.push(object_view("settings-profile", &profile.name, facts, None));
+        objects.push(object_view(
+            "settings-profile",
+            ConceptType::new("ClickHouse Settings Profile"),
+            &profile.name,
+            facts,
+            None,
+        ));
     }
     for collection in &catalog.named_collections {
         let mut facts = vec![
@@ -310,6 +364,7 @@ fn render_access_objects(catalog: &Catalog) -> Vec<FunctionView> {
         }));
         objects.push(object_view(
             "named-collection",
+            ConceptType::new("ClickHouse Named Collection"),
             &collection.name,
             facts,
             collection
@@ -343,6 +398,7 @@ fn render_access_objects(catalog: &Catalog) -> Vec<FunctionView> {
         }
         objects.push(object_view(
             "resource",
+            ConceptType::new("ClickHouse Resource"),
             &resource.name,
             facts,
             Some(code_block("sql", &resource.definition)),
@@ -371,6 +427,7 @@ fn render_access_objects(catalog: &Catalog) -> Vec<FunctionView> {
         }));
         objects.push(object_view(
             "workload",
+            ConceptType::new("ClickHouse Workload"),
             &workload.name,
             facts,
             Some(code_block("sql", &workload.definition)),
@@ -399,6 +456,7 @@ fn render_resource_operation(operation: &ResourceOperation) -> String {
 
 fn object_view(
     kind: &str,
+    concept_type: ConceptType,
     name: &str,
     facts: Vec<FactView>,
     definition: Option<String>,
@@ -409,6 +467,7 @@ fn object_view(
         comment: None,
         facts,
         definition,
+        concept_type,
     }
 }
 

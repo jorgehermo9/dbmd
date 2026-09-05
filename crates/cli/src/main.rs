@@ -9,7 +9,7 @@ use dbmd_app::{
 };
 
 #[derive(Debug, Parser)]
-#[command(version, about = "Generate agent-readable database schema markdown")]
+#[command(version, about = "Generate agent-readable database schema artifacts")]
 struct Cli {
     #[command(subcommand)]
     command: Command,
@@ -48,7 +48,7 @@ enum Command {
         /// Replace the configured output path, or set it for a one-off render.
         #[arg(long, conflicts_with = "stdout")]
         output: Option<PathBuf>,
-        /// Print a single-file artifact without writing the configured output.
+        /// Print a native file artifact without writing the configured destination.
         #[arg(long, conflicts_with = "output")]
         stdout: bool,
         /// Complete custom template root containing the selected profile.
@@ -75,7 +75,7 @@ enum Command {
         /// Replace the configured output path.
         #[arg(long, conflicts_with = "stdout")]
         output: Option<PathBuf>,
-        /// Explain a single-file stdout destination.
+        /// Explain a native file artifact sent to stdout.
         #[arg(long, conflicts_with = "output")]
         stdout: bool,
         /// Complete custom template root containing the selected profile.
@@ -319,14 +319,21 @@ fn print_explain(report: &dbmd_app::ExplainReport) {
         let backend = source.backend_name();
         println!("  {}. {} ({backend})", index + 1, source.id);
     }
-    println!("Output:");
+    println!("Artifact:");
     println!(
         "  Canonical: {}",
         report.canonical_output_display_path.display()
     );
     match &report.destination {
-        ExplainDestination::Filesystem { display_path } => {
-            println!("  Effective: {}", display_path.display());
+        ExplainDestination::Filesystem {
+            display_path,
+            shape,
+        } => {
+            println!(
+                "  Effective: {} ({})",
+                display_path.display(),
+                shape.as_str()
+            );
         }
         ExplainDestination::Stdout => println!("  Effective: stdout"),
     }
@@ -338,13 +345,16 @@ fn print_explain(report: &dbmd_app::ExplainReport) {
             "no"
         }
     );
-    println!("Layout: {}", report.layout_name());
+    match report.format.version() {
+        Some(version) => println!("Format: {} {version}", report.format_name()),
+        None => println!("Format: {}", report.format_name()),
+    }
     println!(
-        "Directory variant: {}",
-        if report.directory_variant.is_some() {
-            "objects"
-        } else {
-            "n/a"
+        "Organization: {}",
+        match report.directory_variant {
+            Some(dbmd_app::DirectoryVariant::Objects) => "objects",
+            Some(dbmd_app::DirectoryVariant::OkfBundle) => "okf_bundle",
+            None => "single_document",
         }
     );
     println!("Source layout: {}", report.source_layout_name());

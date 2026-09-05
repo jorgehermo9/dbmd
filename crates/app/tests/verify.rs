@@ -10,6 +10,15 @@ const CONFIG: &str = include_str!("fixtures/sqlite/full_schema/dbmd.toml");
 const SCHEMA: &str = include_str!("fixtures/sqlite/full_schema/schema.sql");
 const ANALYTICS_SCHEMA: &str = include_str!("fixtures/sqlite/full_schema/analytics.sql");
 const DIRECTORY_CONFIG: &str = include_str!("fixtures/sqlite/directory/dbmd.toml");
+const OKF_CONFIG: &str = r#"
+[sources.app]
+backend = "sqlite"
+path = "${DBMD_TEST_DATABASE}"
+
+[artifact]
+format = { kind = "okf", version = "0.2" }
+destination = { directory = "database.okf" }
+"#;
 
 #[test]
 fn request_debug_lists_environment_names_without_values() {
@@ -98,6 +107,31 @@ fn compares_complete_directory_file_sets() {
         fs::read_to_string(output.join("index.md")).expect("edited index should remain"),
         "changed\n"
     );
+}
+
+#[test]
+fn verifies_okf_bundle_file_sets_without_modifying_them() {
+    let project = TestProject::from_sqlite_fixture(OKF_CONFIG, SCHEMA, ANALYTICS_SCHEMA);
+    render(project.request()).expect("canonical OKF bundle should render");
+    let output = project.path().join("database.okf");
+    fs::remove_file(output.join("app/tables/main.accounts.md")).expect("concept should be removed");
+    fs::write(output.join("stale.md"), "stale\n").expect("stale concept should be written");
+
+    let report = verify(VerifyRequest::with_environment(
+        project.path().join("dbmd.toml"),
+        project.environment(),
+    ))
+    .expect("OKF verification should complete");
+
+    assert!(report.changes.iter().any(|change| {
+        change.path == "app/tables/main.accounts.md" && change.kind == ArtifactChangeKind::Added
+    }));
+    assert!(report
+        .changes
+        .iter()
+        .any(|change| change.path == "stale.md" && change.kind == ArtifactChangeKind::Deleted));
+    assert!(output.join("stale.md").exists());
+    assert!(!output.join("app/tables/main.accounts.md").exists());
 }
 
 #[test]

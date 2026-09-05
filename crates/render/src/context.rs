@@ -174,6 +174,7 @@ impl RenderSourceBuilder {
 #[non_exhaustive]
 pub struct RenderObject {
     relative_path: String,
+    concept_type: ConceptType,
     template: &'static str,
     data: Value,
 }
@@ -184,11 +185,13 @@ impl RenderObject {
     #[must_use]
     pub fn new(
         relative_path: impl Into<String>,
+        concept_type: ConceptType,
         template: &'static str,
         data: impl Serialize,
     ) -> Self {
         Self {
             relative_path: relative_path.into(),
+            concept_type,
             template,
             data: Value::from_serialize(data),
         }
@@ -201,6 +204,12 @@ impl RenderObject {
     }
 
     #[must_use]
+    /// Returns the semantic concept type exposed to external artifact formats.
+    pub const fn concept_type(&self) -> &str {
+        self.concept_type.as_str()
+    }
+
+    #[must_use]
     /// Returns the template selected for this object artifact.
     pub const fn template(&self) -> &'static str {
         self.template
@@ -210,6 +219,35 @@ impl RenderObject {
     /// Returns the opaque backend-owned presentation payload.
     pub fn data(&self) -> &Value {
         &self.data
+    }
+}
+
+/// A backend-declared, human-readable semantic type for an artifact concept.
+///
+/// This value is independent of filesystem organization. Backends must choose
+/// it explicitly rather than deriving it from a directory name or vendor code.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+pub struct ConceptType(&'static str);
+
+impl ConceptType {
+    /// Declares a stable semantic concept type owned by a backend mapping.
+    ///
+    /// # Panics
+    ///
+    /// Panics when `value` is empty or contains only whitespace.
+    #[must_use]
+    pub fn new(value: &'static str) -> Self {
+        assert!(
+            !value.trim().is_empty(),
+            "concept type must contain a non-whitespace character"
+        );
+        Self(value)
+    }
+
+    /// Returns the human-readable type name.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        self.0
     }
 }
 
@@ -271,4 +309,15 @@ fn path_component(value: &str) -> String {
         }
     }
     encoded
+}
+
+#[cfg(test)]
+mod tests {
+    use super::ConceptType;
+
+    #[test]
+    #[should_panic(expected = "concept type must contain a non-whitespace character")]
+    fn concept_type_rejects_unicode_whitespace_only_values() {
+        let _ = ConceptType::new("\u{2003}\u{2009}");
+    }
 }

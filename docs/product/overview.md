@@ -2,7 +2,7 @@
 
 ## Thesis
 
-dbmd is a Rust CLI that generates an agent-readable Markdown artifact representing live database structure. The canonical artifact is committed beside application code so agents and humans can inspect the current schema without replaying migrations or querying the database during every coding task.
+dbmd is a Rust CLI that generates an agent-readable artifact representing live database structure. The canonical artifact is committed beside application code so agents and humans can inspect the current schema without replaying migrations or querying the database during every coding task. Native dbmd Markdown and versioned Open Knowledge Format bundles are first-class artifact formats.
 
 The core product is not generic database documentation. It is database context optimized for code agents, with enough precision and stability for humans to review schema changes in pull requests.
 
@@ -64,12 +64,13 @@ The product includes initialization, generation, verification, CI integration, a
 
 ## Goals
 
-- Generate Markdown from actual current database structure.
+- Generate native Markdown or a versioned OKF bundle from actual current database structure.
 - Preserve backend-specific semantics that affect correctness or performance.
 - Produce deterministic output suitable for git diffs and CI verification.
 - Keep secrets out of committed configuration.
 - Support embedded defaults and complete custom template sets.
 - Support multiple named sources while maintaining one canonical artifact.
+- Keep artifact format, physical destination, and format-owned organization explicit and compatible.
 - Provide a practical adoption and maintenance path.
 
 ## Non-goals
@@ -101,13 +102,14 @@ has a separate specification under [features](features/README.md).
 
 - Configuration file: `dbmd.toml`.
 - Canonical output: one configured artifact.
-- Default output path: `DATABASE.md`.
-- Default layout: `single_file`.
+- Default format: native, unversioned `dbmd`.
+- Default destination: `{ file = "DATABASE.md" }`.
+- Optional external format: exact OKF v0.2 in a directory destination.
 - Default profile: `agent`.
 - Source model: one or more named connection-backed sources.
 - Template model: embedded defaults or a complete custom template set.
 - Verification model: byte-for-byte files and file-set comparison.
-- Artifact metadata: schema context only by default; no timestamps, fingerprints, versions, or generated-by headers.
+- Artifact metadata: schema context only by default; no timestamps, fingerprints, or generated-by headers. External format-version metadata is emitted only where its contract requires it.
 
 ## Success criteria
 

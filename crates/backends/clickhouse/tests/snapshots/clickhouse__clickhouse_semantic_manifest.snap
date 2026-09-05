@@ -1,0 +1,64 @@
+---
+source: crates/backends/clickhouse/tests/clickhouse.rs
+expression: semantic_manifest(&context)
+---
+- - tables/analytics.country_names.md
+  - ClickHouse Table
+- - tables/analytics.country_rates.md
+  - ClickHouse Table
+- - tables/analytics.country_source.md
+  - ClickHouse Table
+- - tables/analytics.event_counts.md
+  - ClickHouse Table
+- - tables/analytics.events.md
+  - ClickHouse Table
+- - tables/analytics.modern_storage.md
+  - ClickHouse Table
+- - tables/analytics.refresh_rollups.md
+  - ClickHouse Table
+- - tables/analytics.refresh_snapshots.md
+  - ClickHouse Table
+- - tables/analytics.remote_accounts.md
+  - ClickHouse Table
+- - tables/analytics.retention_matrix.md
+  - ClickHouse Table
+- - tables/analytics.retention_rollup.md
+  - ClickHouse Table
+- - tables/analytics.s3_archive.md
+  - ClickHouse Table
+- - tables/analytics.window_event_counts.md
+  - ClickHouse Table
+- - views/analytics.active_events.md
+  - ClickHouse View
+- - views/analytics.event_counts_mv.md
+  - ClickHouse View
+- - views/analytics.events_by_tenant.md
+  - ClickHouse View
+- - views/analytics.refresh_base.md
+  - ClickHouse View
+- - views/analytics.refresh_dependent.md
+  - ClickHouse View
+- - views/analytics.windowed_events.md
+  - ClickHouse View
+- - views/analytics.windowed_events_owned.md
+  - ClickHouse View
+- - functions/global.analytics_normalize.md
+  - ClickHouse Function
+- - access-and-workloads/user.analytics_service.md
+  - ClickHouse User
+- - access-and-workloads/role.analytics_reader.md
+  - ClickHouse Role
+- - access-and-workloads/row-policy.tenant_events%20ON%20analytics%2Eevents.md
+  - ClickHouse Row Policy
+- - access-and-workloads/quota.analytics_quota.md
+  - ClickHouse Quota
+- - access-and-workloads/settings-profile.analytics_profile.md
+  - ClickHouse Settings Profile
+- - access-and-workloads/named-collection.analytics_remote.md
+  - ClickHouse Named Collection
+- - access-and-workloads/resource.analytics_cpu.md
+  - ClickHouse Resource
+- - access-and-workloads/workload.analytics_all.md
+  - ClickHouse Workload
+- - access-and-workloads/workload.analytics_interactive.md
+  - ClickHouse Workload

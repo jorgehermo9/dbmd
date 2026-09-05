@@ -9,6 +9,7 @@ ADRs record decisions that are costly to reverse, surprising without context, an
 - [ADR-0003: Keep generated Markdown metadata-free and verify exact output](0003-metadata-free-markdown-and-exact-verification.md)
 - [ADR-0004: Treat custom template roots as complete sets](0004-custom-template-roots-are-complete-sets.md)
 - [ADR-0005: Let backend modules own catalogs and templates](0005-backend-owned-catalogs-and-templates.md)
+- [ADR-0006: Separate artifact format from destination](0006-separate-artifact-format-and-destination.md)
 
 ## Format
 

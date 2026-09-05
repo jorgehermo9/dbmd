@@ -1,14 +1,15 @@
 # dbmd
 
 dbmd is a Rust CLI that turns live database structure into deterministic,
-agent-readable Markdown. Commit the generated `DATABASE.md` or `database/`
-artifact beside the application so agents and humans can inspect current schema
-state without replaying migrations.
+agent-readable artifacts. Commit native Markdown such as `DATABASE.md` or a
+versioned Open Knowledge Format bundle beside the application so agents and
+humans can inspect current schema state without replaying migrations.
 
 SQLite, PostgreSQL, ClickHouse, MySQL, MariaDB, and DuckDB are supported through
-backend-owned introspection adapters. Output can use the embedded agent profile
-or a complete project-owned template set, one file or a deterministic directory
-tree, and one or more ordered named sources.
+backend-owned introspection adapters. Artifacts can use the native dbmd format
+as one file or a deterministic directory, or OKF v0.2 as a source-nested
+directory bundle. Both use the embedded agent profile or a complete
+project-owned template set and support ordered named sources.
 
 ## Canonical workflow
 
@@ -32,8 +33,9 @@ The minimal configuration is:
 backend = "sqlite"
 path = "dev.db"
 
-[output]
-path = "DATABASE.md"
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 ```
 
 PostgreSQL credentials stay outside committed config:
@@ -43,10 +45,23 @@ PostgreSQL credentials stay outside committed config:
 backend = "postgres"
 url = "${DATABASE_URL}"
 
-[output]
-path = "DATABASE.md"
+[artifact]
 sources = ["app"]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 ```
+
+Render an exact OKF v0.2 bundle by pairing the format with a directory
+destination:
+
+```toml
+[artifact]
+sources = ["app"]
+format = { kind = "okf", version = "0.2" }
+destination = { directory = "database.okf" }
+```
+
+See the executable [OKF workflow example](examples/workflows/okf/README.md).
 
 ## Product commands
 

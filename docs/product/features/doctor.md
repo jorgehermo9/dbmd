@@ -32,6 +32,11 @@ Doctor may reuse shared preflight code, but it is not a superset of verify's dri
 
 Diagnostics should be grouped by stage and source, with actionable fixes. A failing connection must not prevent reporting independent local config or template errors when those checks can run safely.
 
+The configuration diagnostic reports the resolved artifact format and version,
+destination shape, format-owned organization, and native source layout when it
+applies. This makes incompatible format/destination pairs visible without a
+database connection.
+
 ## Command
 
 ```sh

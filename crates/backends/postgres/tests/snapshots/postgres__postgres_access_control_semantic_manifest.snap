@@ -1,0 +1,284 @@
+---
+source: crates/backends/postgres/tests/postgres.rs
+expression: semantic_manifest(&context)
+---
+- - database/database.dbmd_test_5d5be19f658d3fe2.md
+  - PostgreSQL Database
+- - cluster-databases/database.dbmd_test_5d5be19f658d3fe2.md
+  - PostgreSQL Database
+- - cluster-databases/database.postgres.md
+  - PostgreSQL Database
+- - cluster-databases/database.template0.md
+  - PostgreSQL Database
+- - cluster-databases/database.template1.md
+  - PostgreSQL Database
+- - tablespaces/tablespace.pg_default.md
+  - PostgreSQL Tablespace
+- - tablespaces/tablespace.pg_global.md
+  - PostgreSQL Tablespace
+- - enums/secure.event_state.md
+  - PostgreSQL Enum
+- - tables/secure.events.md
+  - PostgreSQL Table
+- - tables/secure.remote_events.md
+  - PostgreSQL Table
+- - domains/secure.event_code.md
+  - PostgreSQL Domain
+- - sequences/secure.event_sequence.md
+  - PostgreSQL Sequence
+- - views/secure.event_rollup.md
+  - PostgreSQL Materialized View
+- - views/secure.event_view.md
+  - PostgreSQL View
+- - functions/secure.event_count%28%29.md
+  - PostgreSQL Function
+- - procedures/secure.clear_events%28%29.md
+  - PostgreSQL Procedure
+- - aggregates/secure.total_int%28integer%29.md
+  - PostgreSQL Aggregate
+- - foreign-servers/foreign-servers.secure_server.md
+  - PostgreSQL Foreign Server
+- - roles/role.dbmd_acl_owner.md
+  - PostgreSQL Role
+- - roles/role.dbmd_acl_reader.md
+  - PostgreSQL Role
+- - role-database-settings/dbmd_test_5d5be19f658d3fe2.dbmd_acl_reader.md
+  - PostgreSQL Role Setting
+- - privileges/database.dbmd_test_5d5be19f658d3fe2-postgres-PUBLIC-CONNECT.md
+  - PostgreSQL Privilege
+- - privileges/database.dbmd_test_5d5be19f658d3fe2-postgres-PUBLIC-TEMPORARY.md
+  - PostgreSQL Privilege
+- - privileges/database.dbmd_test_5d5be19f658d3fe2-postgres-dbmd_acl_reader-CREATE.md
+  - PostgreSQL Privilege
+- - privileges/database.dbmd_test_5d5be19f658d3fe2-postgres-dbmd_acl_reader-CONNECT.md
+  - PostgreSQL Privilege
+- - privileges/database.dbmd_test_5d5be19f658d3fe2-postgres-dbmd_acl_reader-TEMPORARY.md
+  - PostgreSQL Privilege
+- - privileges/database.dbmd_test_5d5be19f658d3fe2-postgres-postgres-CREATE.md
+  - PostgreSQL Privilege
+- - privileges/database.dbmd_test_5d5be19f658d3fe2-postgres-postgres-CONNECT.md
+  - PostgreSQL Privilege
+- - privileges/database.dbmd_test_5d5be19f658d3fe2-postgres-postgres-TEMPORARY.md
+  - PostgreSQL Privilege
+- - privileges/database.template0-postgres-PUBLIC-CONNECT.md
+  - PostgreSQL Privilege
+- - privileges/database.template0-postgres-postgres-CREATE.md
+  - PostgreSQL Privilege
+- - privileges/database.template0-postgres-postgres-CONNECT.md
+  - PostgreSQL Privilege
+- - privileges/database.template0-postgres-postgres-TEMPORARY.md
+  - PostgreSQL Privilege
+- - privileges/database.template1-postgres-PUBLIC-CONNECT.md
+  - PostgreSQL Privilege
+- - privileges/database.template1-postgres-postgres-CREATE.md
+  - PostgreSQL Privilege
+- - privileges/database.template1-postgres-postgres-CONNECT.md
+  - PostgreSQL Privilege
+- - privileges/database.template1-postgres-postgres-TEMPORARY.md
+  - PostgreSQL Privilege
+- - privileges/schema.public-pg_database_owner-PUBLIC-USAGE.md
+  - PostgreSQL Privilege
+- - privileges/schema.public-pg_database_owner-pg_database_owner-USAGE.md
+  - PostgreSQL Privilege
+- - privileges/schema.public-pg_database_owner-pg_database_owner-CREATE.md
+  - PostgreSQL Privilege
+- - privileges/schema.secure-dbmd_acl_owner-dbmd_acl_owner-USAGE.md
+  - PostgreSQL Privilege
+- - privileges/schema.secure-dbmd_acl_owner-dbmd_acl_owner-CREATE.md
+  - PostgreSQL Privilege
+- - privileges/schema.secure-dbmd_acl_owner-dbmd_acl_reader-USAGE.md
+  - PostgreSQL Privilege
+- - privileges/table.secure%2Eevents-dbmd_acl_owner-dbmd_acl_owner-SELECT.md
+  - PostgreSQL Privilege
+- - privileges/table.secure%2Eevents-dbmd_acl_owner-dbmd_acl_owner-INSERT.md
+  - PostgreSQL Privilege
+- - privileges/table.secure%2Eevents-dbmd_acl_owner-dbmd_acl_owner-UPDATE.md
+  - PostgreSQL Privilege
+- - privileges/table.secure%2Eevents-dbmd_acl_owner-dbmd_acl_owner-DELETE.md
+  - PostgreSQL Privilege
+- - privileges/table.secure%2Eevents-dbmd_acl_owner-dbmd_acl_owner-TRUNCATE.md
+  - PostgreSQL Privilege
+- - privileges/table.secure%2Eevents-dbmd_acl_owner-dbmd_acl_owner-REFERENCES.md
+  - PostgreSQL Privilege
+- - privileges/table.secure%2Eevents-dbmd_acl_owner-dbmd_acl_owner-TRIGGER.md
+  - PostgreSQL Privilege
+- - privileges/table.secure%2Eevents-dbmd_acl_owner-dbmd_acl_owner-MAINTAIN.md
+  - PostgreSQL Privilege
+- - privileges/table.secure%2Eevents-dbmd_acl_owner-dbmd_acl_reader-SELECT.md
+  - PostgreSQL Privilege
+- - privileges/table.secure%2Eevents-dbmd_acl_owner-dbmd_acl_reader-INSERT.md
+  - PostgreSQL Privilege
+- - privileges/table.secure%2Eevents-dbmd_acl_owner-dbmd_acl_reader-UPDATE.md
+  - PostgreSQL Privilege
+- - privileges/table.secure%2Eevents-dbmd_acl_owner-dbmd_acl_reader-DELETE.md
+  - PostgreSQL Privilege
+- - privileges/table.secure%2Eevents-dbmd_acl_owner-dbmd_acl_reader-TRUNCATE.md
+  - PostgreSQL Privilege
+- - privileges/table.secure%2Eevents-dbmd_acl_owner-dbmd_acl_reader-REFERENCES.md
+  - PostgreSQL Privilege
+- - privileges/table.secure%2Eevents-dbmd_acl_owner-dbmd_acl_reader-TRIGGER.md
+  - PostgreSQL Privilege
+- - privileges/table.secure%2Eevents-dbmd_acl_owner-dbmd_acl_reader-MAINTAIN.md
+  - PostgreSQL Privilege
+- - privileges/table%20column.secure%2Eevents%2Epayload-dbmd_acl_owner-dbmd_acl_reader-UPDATE.md
+  - PostgreSQL Privilege
+- - privileges/sequence.secure%2Eevent_sequence-dbmd_acl_owner-dbmd_acl_owner-SELECT.md
+  - PostgreSQL Privilege
+- - privileges/sequence.secure%2Eevent_sequence-dbmd_acl_owner-dbmd_acl_owner-UPDATE.md
+  - PostgreSQL Privilege
+- - privileges/sequence.secure%2Eevent_sequence-dbmd_acl_owner-dbmd_acl_owner-USAGE.md
+  - PostgreSQL Privilege
+- - privileges/sequence.secure%2Eevent_sequence-dbmd_acl_owner-dbmd_acl_reader-SELECT.md
+  - PostgreSQL Privilege
+- - privileges/sequence.secure%2Eevent_sequence-dbmd_acl_owner-dbmd_acl_reader-UPDATE.md
+  - PostgreSQL Privilege
+- - privileges/sequence.secure%2Eevent_sequence-dbmd_acl_owner-dbmd_acl_reader-USAGE.md
+  - PostgreSQL Privilege
+- - privileges/view.secure%2Eevent_view-dbmd_acl_owner-dbmd_acl_owner-SELECT.md
+  - PostgreSQL Privilege
+- - privileges/view.secure%2Eevent_view-dbmd_acl_owner-dbmd_acl_owner-INSERT.md
+  - PostgreSQL Privilege
+- - privileges/view.secure%2Eevent_view-dbmd_acl_owner-dbmd_acl_owner-UPDATE.md
+  - PostgreSQL Privilege
+- - privileges/view.secure%2Eevent_view-dbmd_acl_owner-dbmd_acl_owner-DELETE.md
+  - PostgreSQL Privilege
+- - privileges/view.secure%2Eevent_view-dbmd_acl_owner-dbmd_acl_owner-TRUNCATE.md
+  - PostgreSQL Privilege
+- - privileges/view.secure%2Eevent_view-dbmd_acl_owner-dbmd_acl_owner-REFERENCES.md
+  - PostgreSQL Privilege
+- - privileges/view.secure%2Eevent_view-dbmd_acl_owner-dbmd_acl_owner-TRIGGER.md
+  - PostgreSQL Privilege
+- - privileges/view.secure%2Eevent_view-dbmd_acl_owner-dbmd_acl_owner-MAINTAIN.md
+  - PostgreSQL Privilege
+- - privileges/view.secure%2Eevent_view-dbmd_acl_owner-dbmd_acl_reader-SELECT.md
+  - PostgreSQL Privilege
+- - privileges/materialized%20view.secure%2Eevent_rollup-dbmd_acl_owner-dbmd_acl_owner-SELECT.md
+  - PostgreSQL Privilege
+- - privileges/materialized%20view.secure%2Eevent_rollup-dbmd_acl_owner-dbmd_acl_owner-INSERT.md
+  - PostgreSQL Privilege
+- - privileges/materialized%20view.secure%2Eevent_rollup-dbmd_acl_owner-dbmd_acl_owner-UPDATE.md
+  - PostgreSQL Privilege
+- - privileges/materialized%20view.secure%2Eevent_rollup-dbmd_acl_owner-dbmd_acl_owner-DELETE.md
+  - PostgreSQL Privilege
+- - privileges/materialized%20view.secure%2Eevent_rollup-dbmd_acl_owner-dbmd_acl_owner-TRUNCATE.md
+  - PostgreSQL Privilege
+- - privileges/materialized%20view.secure%2Eevent_rollup-dbmd_acl_owner-dbmd_acl_owner-REFERENCES.md
+  - PostgreSQL Privilege
+- - privileges/materialized%20view.secure%2Eevent_rollup-dbmd_acl_owner-dbmd_acl_owner-TRIGGER.md
+  - PostgreSQL Privilege
+- - privileges/materialized%20view.secure%2Eevent_rollup-dbmd_acl_owner-dbmd_acl_owner-MAINTAIN.md
+  - PostgreSQL Privilege
+- - privileges/materialized%20view.secure%2Eevent_rollup-dbmd_acl_owner-dbmd_acl_reader-SELECT.md
+  - PostgreSQL Privilege
+- - privileges/foreign%20table.secure%2Eremote_events-dbmd_acl_owner-dbmd_acl_owner-SELECT.md
+  - PostgreSQL Privilege
+- - privileges/foreign%20table.secure%2Eremote_events-dbmd_acl_owner-dbmd_acl_owner-INSERT.md
+  - PostgreSQL Privilege
+- - privileges/foreign%20table.secure%2Eremote_events-dbmd_acl_owner-dbmd_acl_owner-UPDATE.md
+  - PostgreSQL Privilege
+- - privileges/foreign%20table.secure%2Eremote_events-dbmd_acl_owner-dbmd_acl_owner-DELETE.md
+  - PostgreSQL Privilege
+- - privileges/foreign%20table.secure%2Eremote_events-dbmd_acl_owner-dbmd_acl_owner-TRUNCATE.md
+  - PostgreSQL Privilege
+- - privileges/foreign%20table.secure%2Eremote_events-dbmd_acl_owner-dbmd_acl_owner-REFERENCES.md
+  - PostgreSQL Privilege
+- - privileges/foreign%20table.secure%2Eremote_events-dbmd_acl_owner-dbmd_acl_owner-TRIGGER.md
+  - PostgreSQL Privilege
+- - privileges/foreign%20table.secure%2Eremote_events-dbmd_acl_owner-dbmd_acl_owner-MAINTAIN.md
+  - PostgreSQL Privilege
+- - privileges/foreign%20table.secure%2Eremote_events-dbmd_acl_owner-dbmd_acl_reader-SELECT.md
+  - PostgreSQL Privilege
+- - privileges/function.secure%2Eevent_count%28%29-dbmd_acl_owner-PUBLIC-EXECUTE.md
+  - PostgreSQL Privilege
+- - privileges/function.secure%2Eevent_count%28%29-dbmd_acl_owner-dbmd_acl_owner-EXECUTE.md
+  - PostgreSQL Privilege
+- - privileges/function.secure%2Eevent_count%28%29-dbmd_acl_owner-dbmd_acl_reader-EXECUTE.md
+  - PostgreSQL Privilege
+- - privileges/procedure.secure%2Eclear_events%28%29-dbmd_acl_owner-PUBLIC-EXECUTE.md
+  - PostgreSQL Privilege
+- - privileges/procedure.secure%2Eclear_events%28%29-dbmd_acl_owner-dbmd_acl_owner-EXECUTE.md
+  - PostgreSQL Privilege
+- - privileges/procedure.secure%2Eclear_events%28%29-dbmd_acl_owner-dbmd_acl_reader-EXECUTE.md
+  - PostgreSQL Privilege
+- - privileges/aggregate.secure%2Etotal_int%28integer%29-dbmd_acl_owner-PUBLIC-EXECUTE.md
+  - PostgreSQL Privilege
+- - privileges/aggregate.secure%2Etotal_int%28integer%29-dbmd_acl_owner-dbmd_acl_owner-EXECUTE.md
+  - PostgreSQL Privilege
+- - privileges/aggregate.secure%2Etotal_int%28integer%29-dbmd_acl_owner-dbmd_acl_reader-EXECUTE.md
+  - PostgreSQL Privilege
+- - privileges/type.secure%2Eevent_code-dbmd_acl_owner-PUBLIC-USAGE.md
+  - PostgreSQL Privilege
+- - privileges/type.secure%2Eevent_code-dbmd_acl_owner-dbmd_acl_owner-USAGE.md
+  - PostgreSQL Privilege
+- - privileges/type.secure%2Eevent_code-dbmd_acl_owner-dbmd_acl_reader-USAGE.md
+  - PostgreSQL Privilege
+- - privileges/type.secure%2Eevent_state-dbmd_acl_owner-PUBLIC-USAGE.md
+  - PostgreSQL Privilege
+- - privileges/type.secure%2Eevent_state-dbmd_acl_owner-dbmd_acl_owner-USAGE.md
+  - PostgreSQL Privilege
+- - privileges/type.secure%2Eevent_state-dbmd_acl_owner-dbmd_acl_reader-USAGE.md
+  - PostgreSQL Privilege
+- - privileges/language.plpgsql-postgres-PUBLIC-USAGE.md
+  - PostgreSQL Privilege
+- - privileges/language.plpgsql-postgres-dbmd_acl_reader-USAGE.md
+  - PostgreSQL Privilege
+- - privileges/language.plpgsql-postgres-postgres-USAGE.md
+  - PostgreSQL Privilege
+- - privileges/large%20object.424242-dbmd_acl_owner-dbmd_acl_owner-SELECT.md
+  - PostgreSQL Privilege
+- - privileges/large%20object.424242-dbmd_acl_owner-dbmd_acl_owner-UPDATE.md
+  - PostgreSQL Privilege
+- - privileges/large%20object.424242-dbmd_acl_owner-dbmd_acl_reader-SELECT.md
+  - PostgreSQL Privilege
+- - privileges/large%20object.424242-dbmd_acl_owner-dbmd_acl_reader-UPDATE.md
+  - PostgreSQL Privilege
+- - privileges/foreign-data%20wrapper.postgres_fdw-postgres-dbmd_acl_reader-USAGE.md
+  - PostgreSQL Privilege
+- - privileges/foreign-data%20wrapper.postgres_fdw-postgres-postgres-USAGE.md
+  - PostgreSQL Privilege
+- - privileges/foreign%20server.secure_server-dbmd_acl_owner-dbmd_acl_owner-USAGE.md
+  - PostgreSQL Privilege
+- - privileges/foreign%20server.secure_server-dbmd_acl_owner-dbmd_acl_reader-USAGE.md
+  - PostgreSQL Privilege
+- - privileges/parameter.statement_timeout-postgres-dbmd_acl_reader-ALTER%20SYSTEM.md
+  - PostgreSQL Privilege
+- - privileges/parameter.statement_timeout-postgres-postgres-SET.md
+  - PostgreSQL Privilege
+- - privileges/parameter.statement_timeout-postgres-postgres-ALTER%20SYSTEM.md
+  - PostgreSQL Privilege
+- - privileges/parameter.work_mem-postgres-dbmd_acl_reader-SET.md
+  - PostgreSQL Privilege
+- - privileges/parameter.work_mem-postgres-postgres-SET.md
+  - PostgreSQL Privilege
+- - privileges/parameter.work_mem-postgres-postgres-ALTER%20SYSTEM.md
+  - PostgreSQL Privilege
+- - privileges/tablespace.pg_default-postgres-dbmd_acl_reader-CREATE.md
+  - PostgreSQL Privilege
+- - privileges/tablespace.pg_default-postgres-postgres-CREATE.md
+  - PostgreSQL Privilege
+- - default-privileges/default-privilege.dbmd_acl_owner-secure-sequences-dbmd_acl_reader-USAGE.md
+  - PostgreSQL Default Privilege
+- - default-privileges/default-privilege.dbmd_acl_owner-secure-types-dbmd_acl_reader-USAGE.md
+  - PostgreSQL Default Privilege
+- - default-privileges/default-privilege.dbmd_acl_owner-secure-routines-dbmd_acl_reader-EXECUTE.md
+  - PostgreSQL Default Privilege
+- - default-privileges/default-privilege.dbmd_acl_owner-secure-tables-dbmd_acl_reader-SELECT.md
+  - PostgreSQL Default Privilege
+- - default-privileges/default-privilege.dbmd_acl_owner-database-wide-large%20objects-dbmd_acl_owner-SELECT.md
+  - PostgreSQL Default Privilege
+- - default-privileges/default-privilege.dbmd_acl_owner-database-wide-large%20objects-dbmd_acl_owner-UPDATE.md
+  - PostgreSQL Default Privilege
+- - default-privileges/default-privilege.dbmd_acl_owner-database-wide-large%20objects-dbmd_acl_reader-SELECT.md
+  - PostgreSQL Default Privilege
+- - default-privileges/default-privilege.dbmd_acl_owner-database-wide-schemas-dbmd_acl_owner-CREATE.md
+  - PostgreSQL Default Privilege
+- - default-privileges/default-privilege.dbmd_acl_owner-database-wide-schemas-dbmd_acl_owner-USAGE.md
+  - PostgreSQL Default Privilege
+- - default-privileges/default-privilege.dbmd_acl_owner-database-wide-schemas-dbmd_acl_reader-USAGE.md
+  - PostgreSQL Default Privilege
+- - large-objects/large-object.424242.md
+  - PostgreSQL Large Object
+- - extensions/extensions.plpgsql.md
+  - PostgreSQL Extension
+- - extensions/extensions.postgres_fdw.md
+  - PostgreSQL Extension

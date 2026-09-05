@@ -1,0 +1,44 @@
+---
+source: crates/backends/postgres/tests/postgres.rs
+expression: semantic_manifest(&context)
+---
+- - database/database.dbmd_test_10c716fb330a68da.md
+  - PostgreSQL Database
+- - tables/audit.account_limits.md
+  - PostgreSQL Table
+- - tables/audit.accounts.md
+  - PostgreSQL Table
+- - tables/audit.partitioned_events.md
+  - PostgreSQL Table
+- - tables/audit.partitioned_events_2026.md
+  - PostgreSQL Table
+- - sequences/audit.accounts_id_seq.md
+  - PostgreSQL Sequence
+- - views/audit.account_emails.md
+  - PostgreSQL View
+- - triggers/audit.account_emails%2Eaccount_emails_write.md
+  - PostgreSQL Trigger
+- - triggers/audit.accounts%2Eaccounts_balance_constraint.md
+  - PostgreSQL Trigger
+- - triggers/audit.accounts%2Eaccounts_transition.md
+  - PostgreSQL Trigger
+- - triggers/audit.accounts%2Eaccounts_truncate.md
+  - PostgreSQL Trigger
+- - triggers/audit.accounts%2Ezz_accounts_change.md
+  - PostgreSQL Trigger
+- - triggers/audit.partitioned_events%2Epartitioned_events_change.md
+  - PostgreSQL Trigger
+- - triggers/audit.partitioned_events_2026%2Epartitioned_events_change.md
+  - PostgreSQL Trigger
+- - functions/audit.capture_row_change%28%29.md
+  - PostgreSQL Function
+- - functions/audit.capture_statement_change%28%29.md
+  - PostgreSQL Function
+- - privileges/schema.public-pg_database_owner-PUBLIC-USAGE.md
+  - PostgreSQL Privilege
+- - privileges/schema.public-pg_database_owner-pg_database_owner-CREATE.md
+  - PostgreSQL Privilege
+- - privileges/schema.public-pg_database_owner-pg_database_owner-USAGE.md
+  - PostgreSQL Privilege
+- - extensions/extensions.plpgsql.md
+  - PostgreSQL Extension

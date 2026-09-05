@@ -1,0 +1,40 @@
+---
+source: crates/backends/postgres/tests/postgres.rs
+expression: semantic_manifest(&context)
+---
+- - database/database.dbmd_test_df2b78feb085d431.md
+  - PostgreSQL Database
+- - tables/advanced.deleted_orders.md
+  - PostgreSQL Table
+- - tables/advanced.orders.md
+  - PostgreSQL Table
+- - functions/advanced.capture_schema_change%28%29.md
+  - PostgreSQL Function
+- - rules/advanced.orders%2Earchive_order_delete.md
+  - PostgreSQL Rewrite Rule
+- - event-triggers/event-trigger.capture_schema_change.md
+  - PostgreSQL Event Trigger
+- - statistics/advanced.orders_dependencies.md
+  - PostgreSQL Extended Statistics
+- - statistics/advanced.orders_expression.md
+  - PostgreSQL Extended Statistics
+- - text-search-parsers/advanced.default_parser.md
+  - PostgreSQL Text Search Parser
+- - text-search-templates/advanced.simple_template.md
+  - PostgreSQL Text Search Template
+- - text-search-dictionaries/advanced.simple_dictionary.md
+  - PostgreSQL Text Search Dictionary
+- - text-search-configurations/advanced.search_configuration.md
+  - PostgreSQL Text Search Configuration
+- - publications/publications.advanced_publication.md
+  - PostgreSQL Publication
+- - subscriptions/subscription.advanced_subscription.md
+  - PostgreSQL Subscription
+- - privileges/schema.public-pg_database_owner-PUBLIC-USAGE.md
+  - PostgreSQL Privilege
+- - privileges/schema.public-pg_database_owner-pg_database_owner-CREATE.md
+  - PostgreSQL Privilege
+- - privileges/schema.public-pg_database_owner-pg_database_owner-USAGE.md
+  - PostgreSQL Privilege
+- - extensions/extensions.plpgsql.md
+  - PostgreSQL Extension

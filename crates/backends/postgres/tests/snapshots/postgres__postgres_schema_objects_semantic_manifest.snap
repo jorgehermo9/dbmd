@@ -1,0 +1,28 @@
+---
+source: crates/backends/postgres/tests/postgres.rs
+expression: semantic_manifest(&context)
+---
+- - database/database.dbmd_test_ea669c1aa57a606b.md
+  - PostgreSQL Database
+- - enums/catalog.account_state.md
+  - PostgreSQL Enum
+- - tables/catalog.accounts.md
+  - PostgreSQL Table
+- - sequences/catalog.accounts_id_seq.md
+  - PostgreSQL Sequence
+- - views/catalog.account_counts.md
+  - PostgreSQL Materialized View
+- - views/catalog.active_accounts.md
+  - PostgreSQL View
+- - functions/catalog.normalize_email%28value%20text%29.md
+  - PostgreSQL Function
+- - procedures/catalog.archive_account%28IN%20account_id%20bigint%2C%20INOUT%20archived%20boolean%2C%20IN%20reason%20text%29.md
+  - PostgreSQL Procedure
+- - privileges/schema.public-pg_database_owner-PUBLIC-USAGE.md
+  - PostgreSQL Privilege
+- - privileges/schema.public-pg_database_owner-pg_database_owner-CREATE.md
+  - PostgreSQL Privilege
+- - privileges/schema.public-pg_database_owner-pg_database_owner-USAGE.md
+  - PostgreSQL Privilege
+- - extensions/extensions.plpgsql.md
+  - PostgreSQL Extension

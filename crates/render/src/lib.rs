@@ -3,26 +3,18 @@
 mod artifact;
 mod context;
 
-pub use artifact::{ArtifactPath, ArtifactPathError, RenderedArtifact};
+pub use artifact::{
+    ArtifactContent, ArtifactContentTypeError, ArtifactPath, ArtifactPathError, RenderedArtifact,
+};
 pub use context::{
-    code_block, inline_code, object_file_name, text, RenderContext, RenderObject, RenderSource,
-    RenderSourceBuilder,
+    code_block, inline_code, object_file_name, text, ConceptType, RenderContext, RenderObject,
+    RenderSource, RenderSourceBuilder,
 };
 
 use std::{fs, path::Path, path::PathBuf};
 
 use minijinja::{context, Environment, UndefinedBehavior};
 use thiserror::Error;
-
-/// File organization selected for a render operation.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum OutputLayout {
-    /// Emit one Markdown file.
-    #[default]
-    SingleFile,
-    /// Emit an index and one Markdown file per schema object.
-    Directory,
-}
 
 /// Whether source sections/directories are omitted when only one source exists.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -34,13 +26,61 @@ pub enum SourceLayout {
     Nested,
 }
 
-/// Presentation choices for one render operation.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct RenderOptions {
-    /// File organization of the artifact.
-    pub layout: OutputLayout,
-    /// Source nesting policy within that layout.
-    pub source_layout: SourceLayout,
+/// Exact Open Knowledge Format contract implemented by dbmd.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OkfVersion {
+    /// OKF v0.2 as pinned by dbmd's product specification.
+    V0_2,
+}
+
+impl OkfVersion {
+    /// Returns the external OKF version spelling.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::V0_2 => "0.2",
+        }
+    }
+
+    /// Returns the immutable upstream specification revision implemented by dbmd.
+    #[must_use]
+    pub const fn specification_revision(self) -> &'static str {
+        match self {
+            Self::V0_2 => "62432a095456147ee71e70ac6e4dc0d2dea3ac30",
+        }
+    }
+}
+
+/// A fully resolved format and physical shape accepted by the renderer.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RenderFormat {
+    /// Native dbmd Markdown assembled into one file.
+    DbmdFile { source_layout: SourceLayout },
+    /// Native dbmd Markdown assembled into an object-oriented directory.
+    DbmdDirectory { source_layout: SourceLayout },
+    /// An OKF directory bundle for an exact supported version.
+    Okf(OkfVersion),
+}
+
+impl Default for RenderFormat {
+    fn default() -> Self {
+        Self::DbmdFile {
+            source_layout: SourceLayout::Auto,
+        }
+    }
+}
+
+impl RenderFormat {
+    /// Returns the source nesting policy required by this resolved format.
+    #[must_use]
+    pub const fn source_layout(self) -> SourceLayout {
+        match self {
+            Self::DbmdFile { source_layout } | Self::DbmdDirectory { source_layout } => {
+                source_layout
+            }
+            Self::Okf(_) => SourceLayout::Nested,
+        }
+    }
 }
 
 /// One file in the complete embedded template set.
@@ -184,22 +224,23 @@ impl Renderer {
     ///
     /// Returns [`RenderError`] when template loading or execution fails.
     pub fn render(&self, context: &RenderContext) -> Result<RenderedArtifact, RenderError> {
-        self.render_with_options(context, RenderOptions::default())
+        self.render_with_format(context, RenderFormat::default())
     }
 
-    /// Renders an ordered database context with explicit presentation choices.
+    /// Renders an ordered database context using one resolved format contract.
     ///
     /// # Errors
     ///
     /// Returns [`RenderError`] when a template fails or a generated artifact
     /// path violates the relative-path invariant.
-    pub fn render_with_options(
+    pub fn render_with_format(
         &self,
         render_context: &RenderContext,
-        options: RenderOptions,
+        format: RenderFormat,
     ) -> Result<RenderedArtifact, RenderError> {
-        let nested = options.source_layout == SourceLayout::Nested
-            || (options.source_layout == SourceLayout::Auto && render_context.sources().len() > 1);
+        let source_layout = format.source_layout();
+        let nested = source_layout == SourceLayout::Nested
+            || (source_layout == SourceLayout::Auto && render_context.sources().len() > 1);
         if render_context
             .sources()
             .iter()
@@ -207,13 +248,18 @@ impl Renderer {
         {
             return Err(RenderError::InconsistentSourceLayout);
         }
-        match options.layout {
-            OutputLayout::SingleFile => {
+        match format {
+            RenderFormat::DbmdFile { .. } => {
                 let template = self.env.get_template("database.md.j2")?;
                 let markdown = template.render(context! { context => render_context })?;
-                Ok(RenderedArtifact::SingleFile(markdown.into_bytes()))
+                Ok(RenderedArtifact::File(ArtifactContent::Text(markdown)))
             }
-            OutputLayout::Directory => self.render_directory(render_context, nested),
+            RenderFormat::DbmdDirectory { .. } => {
+                self.render_directory(render_context, nested, None)
+            }
+            RenderFormat::Okf(version) => {
+                self.render_directory(render_context, true, Some(version))
+            }
         }
     }
 
@@ -221,6 +267,7 @@ impl Renderer {
         &self,
         context: &RenderContext,
         nested: bool,
+        okf_version: Option<OkfVersion>,
     ) -> Result<RenderedArtifact, RenderError> {
         use std::{collections::BTreeMap, str::FromStr};
 
@@ -246,29 +293,37 @@ impl Renderer {
                     path: format!("{}/index.md", source.id()),
                 })
                 .collect::<Vec<_>>();
-            let root = self
+            let mut root = self
                 .env
                 .get_template("directory_root.md.j2")?
                 .render(context! { sources => links })?;
-            insert_artifact(
-                &mut files,
-                ArtifactPath::from_str("index.md")?,
-                root.into_bytes(),
-            )?;
+            if let Some(version) = okf_version {
+                root = format!(
+                    "---\nokf_version: {}\n---\n\n{root}",
+                    yaml_string(version.as_str())
+                );
+            }
+            insert_artifact(&mut files, ArtifactPath::from_str("index.md")?, root)?;
             for source in context.sources() {
-                self.render_source_directory(&mut files, source, Some(source.id()))?;
+                self.render_source_directory(
+                    &mut files,
+                    source,
+                    Some(source.id()),
+                    okf_version.is_some(),
+                )?;
             }
         } else if let Some(source) = context.sources().first() {
-            self.render_source_directory(&mut files, source, None)?;
+            self.render_source_directory(&mut files, source, None, false)?;
         }
         Ok(RenderedArtifact::Directory(files))
     }
 
     fn render_source_directory(
         &self,
-        files: &mut std::collections::BTreeMap<ArtifactPath, Vec<u8>>,
+        files: &mut std::collections::BTreeMap<ArtifactPath, ArtifactContent>,
         source: &crate::context::RenderSource,
         prefix: Option<&str>,
+        okf: bool,
     ) -> Result<(), RenderError> {
         let source_index = self
             .env
@@ -278,38 +333,60 @@ impl Renderer {
             || "index.md".to_string(),
             |prefix| format!("{prefix}/index.md"),
         );
-        insert_artifact(files, index_path.parse()?, source_index.into_bytes())?;
+        insert_artifact(files, index_path.parse()?, source_index)?;
 
         for object in source.objects() {
             let path = artifact_object_path(prefix, object.relative_path())?;
-            let markdown = self.env.get_template(object.template())?.render(context! {
+            let mut markdown = self.env.get_template(object.template())?.render(context! {
                 source => source,
                 object => object.data(),
                 heading => "#",
                 detail_heading => "##",
             })?;
-            insert_artifact(files, path, markdown.into_bytes())?;
+            if okf {
+                if !path.as_str().ends_with(".md") {
+                    return Err(RenderError::InvalidOkfConceptPath(
+                        path.as_str().to_string(),
+                    ));
+                }
+                if matches!(
+                    path.as_str().rsplit('/').next(),
+                    Some("index.md" | "log.md")
+                ) {
+                    return Err(RenderError::ReservedOkfPath(path.as_str().to_string()));
+                }
+                markdown = format!(
+                    "---\ntype: {}\n---\n\n{markdown}",
+                    yaml_string(object.concept_type())
+                );
+            }
+            insert_artifact(files, path, markdown)?;
         }
         Ok(())
     }
 }
 
 fn insert_artifact(
-    files: &mut std::collections::BTreeMap<ArtifactPath, Vec<u8>>,
+    files: &mut std::collections::BTreeMap<ArtifactPath, ArtifactContent>,
     path: ArtifactPath,
-    contents: Vec<u8>,
+    contents: String,
 ) -> Result<(), RenderError> {
     use std::collections::btree_map::Entry;
 
     match files.entry(path) {
         Entry::Vacant(entry) => {
-            entry.insert(contents);
+            entry.insert(ArtifactContent::Text(contents));
             Ok(())
         }
         Entry::Occupied(entry) => Err(RenderError::DuplicateArtifactPath(
             entry.key().as_str().to_string(),
         )),
     }
+}
+
+fn yaml_string(value: &str) -> String {
+    serde_json::to_string(value)
+        .expect("serializing a string as a YAML-compatible scalar cannot fail")
 }
 
 fn artifact_object_path(
@@ -347,6 +424,12 @@ pub enum RenderError {
     /// Two backend declarations resolve to the same artifact path.
     #[error("render manifest declares artifact path `{0}` more than once")]
     DuplicateArtifactPath(String),
+    /// A backend object attempted to use a non-Markdown OKF concept path.
+    #[error("artifact concept path `{0}` must end in `.md` for OKF")]
+    InvalidOkfConceptPath(String),
+    /// A backend object attempted to use a filename reserved by OKF.
+    #[error("artifact concept path `{0}` is reserved by OKF")]
+    ReservedOkfPath(String),
     /// A generated directory entry was not a safe relative path.
     #[error(transparent)]
     ArtifactPath(#[from] ArtifactPathError),

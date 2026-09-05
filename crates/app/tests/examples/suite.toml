@@ -127,3 +127,11 @@ drift_check = true
 id = "app"
 backend = "sqlite"
 schema_dir = "schema/app"
+
+[[example]]
+path = "workflows/okf"
+
+[[example.source]]
+id = "app"
+backend = "sqlite"
+schema_dir = "schema/app"

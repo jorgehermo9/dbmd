@@ -32,8 +32,7 @@ url = "${MARIADB_URL}"
 schema = "test"
 include_global_objects = true
 
-[output]
-path = "database"
+[artifact]
 sources = [
     "sqlite_app",
     "postgres_app",
@@ -42,7 +41,5 @@ sources = [
     "duckdb_analytics",
     "clickhouse_events",
 ]
-
-[output.layout]
-kind = "directory"
-source_layout = "nested"
+format = { kind = "dbmd", source_layout = "nested" }
+destination = { directory = "database" }

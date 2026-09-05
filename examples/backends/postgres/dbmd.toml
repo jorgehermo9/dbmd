@@ -3,6 +3,7 @@ display_name = "PostgreSQL application catalog"
 backend = "postgres"
 url = "${POSTGRES_URL}"
 
-[output]
-path = "DATABASE.md"
+[artifact]
 sources = ["catalog"]
+format = { kind = "dbmd" }
+destination = { file = "DATABASE.md" }

@@ -161,9 +161,10 @@ pub fn doctor(request: DoctorRequest) -> DoctorReport {
         source: None,
         status: DiagnosticStatus::Passed,
         message: format!(
-            "Resolved {} selected source(s) from {}.",
+            "Resolved {} selected source(s) from {}. {}",
             plan.render.sources.len(),
-            request.config_path.display()
+            request.config_path.display(),
+            artifact_contract(&plan.render.artifact),
         ),
     }];
     diagnostics.push(environment_diagnostic(&plan));
@@ -214,6 +215,30 @@ pub fn doctor(request: DoctorRequest) -> DoctorReport {
     DoctorReport { diagnostics }
 }
 
+fn artifact_contract(plan: &config::ArtifactPlan) -> String {
+    match plan {
+        config::ArtifactPlan::DbmdFile { source_layout, .. } => format!(
+            "Artifact format: dbmd; destination: file; organization: single document; source layout: {}.",
+            source_layout_name(*source_layout)
+        ),
+        config::ArtifactPlan::DbmdDirectory { source_layout, .. } => format!(
+            "Artifact format: dbmd; destination: directory; organization: object directory; source layout: {}.",
+            source_layout_name(*source_layout)
+        ),
+        config::ArtifactPlan::OkfBundle { version, .. } => format!(
+            "Artifact format: okf {}; destination: directory; organization: OKF bundle; source layout: nested.",
+            version.as_str()
+        ),
+    }
+}
+
+const fn source_layout_name(layout: dbmd_render::SourceLayout) -> &'static str {
+    match layout {
+        dbmd_render::SourceLayout::Auto => "auto",
+        dbmd_render::SourceLayout::Nested => "nested",
+    }
+}
+
 fn environment_diagnostic(plan: &config::DoctorPlan) -> Diagnostic {
     if plan.missing_environment.is_empty() {
         Diagnostic {
@@ -244,7 +269,9 @@ fn environment_diagnostic(plan: &config::DoctorPlan) -> Diagnostic {
 fn output_diagnostic(plan: &config::DoctorPlan) -> Diagnostic {
     let display = plan
         .render
-        .canonical_output_display_path
+        .artifact
+        .destination()
+        .canonical_display
         .as_deref()
         .expect("configured doctor plans contain a safe output display path");
     if plan.missing_output_environment {
@@ -260,12 +287,14 @@ fn output_diagnostic(plan: &config::DoctorPlan) -> Diagnostic {
     }
     let path = plan
         .render
-        .output_path
+        .artifact
+        .destination()
+        .effective
         .as_deref()
         .expect("configured doctor plans always contain an output path");
     let result = output::validate(
         path,
-        plan.render.render_options.layout,
+        plan.render.artifact.shape(),
         plan.render.project_root.as_deref(),
         plan.render.repository_root.as_deref(),
     )

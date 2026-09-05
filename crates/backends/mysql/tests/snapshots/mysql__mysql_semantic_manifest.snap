@@ -1,0 +1,34 @@
+---
+source: crates/backends/mysql/tests/mysql.rs
+expression: semantic_manifest(&context)
+---
+- - tables/test.accounts.md
+  - MySQL Table
+- - tables/test.generated_primary_key.md
+  - MySQL Table
+- - tables/test.inline_memberships.md
+  - MySQL Table
+- - tables/test.memory_lookup.md
+  - MySQL Table
+- - tables/test.monthly_metrics.md
+  - MySQL Table
+- - tables/test.tenants.md
+  - MySQL Table
+- - views/test.active_accounts.md
+  - MySQL View
+- - views/test.tenant_documents.md
+  - MySQL View
+- - triggers/test.accounts_updated.md
+  - MySQL Trigger
+- - triggers/test.accounts_update_marker.md
+  - MySQL Trigger
+- - routines/test.disable_account.md
+  - MySQL Procedure
+- - routines/test.next_account_id.md
+  - MySQL Procedure
+- - routines/test.normalize_email.md
+  - MySQL Function
+- - events/test.archive_accounts_once.md
+  - MySQL Event
+- - events/test.purge_disabled_accounts.md
+  - MySQL Event

@@ -1,6 +1,8 @@
 use std::{collections::BTreeMap, fmt::Write as _};
 
-use dbmd_render::{code_block, inline_code, object_file_name, text, RenderSource, TemplateFile};
+use dbmd_render::{
+    code_block, inline_code, object_file_name, text, ConceptType, RenderSource, TemplateFile,
+};
 use serde::Serialize;
 
 use super::catalog::{
@@ -383,6 +385,7 @@ pub(crate) fn source(
     };
     let objects = std::iter::once(presentation::directory_object(
         "database",
+        ConceptType::new("PostgreSQL Database"),
         "function.md.j2",
         &data.database.file_name,
         &data.database,
@@ -390,67 +393,164 @@ pub(crate) fn source(
     .chain(data.cluster_databases.iter().map(|object| {
         presentation::directory_object(
             "cluster-databases",
+            ConceptType::new("PostgreSQL Database"),
             "function.md.j2",
             &object.file_name,
             object,
         )
     }))
     .chain(data.tablespaces.iter().map(|object| {
-        presentation::directory_object("tablespaces", "function.md.j2", &object.file_name, object)
+        presentation::directory_object(
+            "tablespaces",
+            ConceptType::new("PostgreSQL Tablespace"),
+            "function.md.j2",
+            &object.file_name,
+            object,
+        )
     }))
     .chain(data.enums.iter().map(|object| {
-        presentation::directory_object("enums", "enum.md.j2", &object.file_name, object)
+        presentation::directory_object(
+            "enums",
+            ConceptType::new("PostgreSQL Enum"),
+            "enum.md.j2",
+            &object.file_name,
+            object,
+        )
     }))
     .chain(data.composite_types.iter().map(|object| {
         presentation::directory_object(
             "composite-types",
+            ConceptType::new("PostgreSQL Composite Type"),
             "function.md.j2",
             &object.file_name,
             object,
         )
     }))
     .chain(data.tables.iter().map(|object| {
-        presentation::directory_object("tables", "table.md.j2", &object.file_name, object)
+        presentation::directory_object(
+            "tables",
+            ConceptType::new("PostgreSQL Table"),
+            "table.md.j2",
+            &object.file_name,
+            object,
+        )
     }))
     .chain(data.domains.iter().map(|object| {
-        presentation::directory_object("domains", "function.md.j2", &object.file_name, object)
+        presentation::directory_object(
+            "domains",
+            ConceptType::new("PostgreSQL Domain"),
+            "function.md.j2",
+            &object.file_name,
+            object,
+        )
     }))
     .chain(data.base_types.iter().map(|object| {
-        presentation::directory_object("base-types", "function.md.j2", &object.file_name, object)
+        presentation::directory_object(
+            "base-types",
+            ConceptType::new("PostgreSQL Base Type"),
+            "function.md.j2",
+            &object.file_name,
+            object,
+        )
     }))
     .chain(data.range_types.iter().map(|object| {
-        presentation::directory_object("range-types", "function.md.j2", &object.file_name, object)
+        presentation::directory_object(
+            "range-types",
+            ConceptType::new("PostgreSQL Range Type"),
+            "function.md.j2",
+            &object.file_name,
+            object,
+        )
     }))
     .chain(data.sequences.iter().map(|object| {
-        presentation::directory_object("sequences", "function.md.j2", &object.file_name, object)
+        presentation::directory_object(
+            "sequences",
+            ConceptType::new("PostgreSQL Sequence"),
+            "function.md.j2",
+            &object.file_name,
+            object,
+        )
     }))
-    .chain(data.views.iter().map(|object| {
-        presentation::directory_object("views", "view.md.j2", &object.file_name, object)
+    .chain(data.views.iter().zip(&catalog.views).map(|(object, view)| {
+        presentation::directory_object(
+            "views",
+            if view.materialized {
+                ConceptType::new("PostgreSQL Materialized View")
+            } else {
+                ConceptType::new("PostgreSQL View")
+            },
+            "view.md.j2",
+            &object.file_name,
+            object,
+        )
     }))
     .chain(data.triggers.iter().map(|object| {
-        presentation::directory_object("triggers", "trigger.md.j2", &object.file_name, object)
+        presentation::directory_object(
+            "triggers",
+            ConceptType::new("PostgreSQL Trigger"),
+            "trigger.md.j2",
+            &object.file_name,
+            object,
+        )
     }))
     .chain(data.functions.iter().map(|object| {
-        presentation::directory_object("functions", "function.md.j2", &object.file_name, object)
+        presentation::directory_object(
+            "functions",
+            ConceptType::new("PostgreSQL Function"),
+            "function.md.j2",
+            &object.file_name,
+            object,
+        )
     }))
     .chain(data.procedures.iter().map(|object| {
-        presentation::directory_object("procedures", "function.md.j2", &object.file_name, object)
+        presentation::directory_object(
+            "procedures",
+            ConceptType::new("PostgreSQL Procedure"),
+            "function.md.j2",
+            &object.file_name,
+            object,
+        )
     }))
     .chain(data.aggregates.iter().map(|object| {
-        presentation::directory_object("aggregates", "function.md.j2", &object.file_name, object)
+        presentation::directory_object(
+            "aggregates",
+            ConceptType::new("PostgreSQL Aggregate"),
+            "function.md.j2",
+            &object.file_name,
+            object,
+        )
     }))
     .chain(data.casts.iter().map(|object| {
-        presentation::directory_object("casts", "function.md.j2", &object.file_name, object)
+        presentation::directory_object(
+            "casts",
+            ConceptType::new("PostgreSQL Cast"),
+            "function.md.j2",
+            &object.file_name,
+            object,
+        )
     }))
     .chain(data.conversions.iter().map(|object| {
-        presentation::directory_object("conversions", "function.md.j2", &object.file_name, object)
+        presentation::directory_object(
+            "conversions",
+            ConceptType::new("PostgreSQL Conversion"),
+            "function.md.j2",
+            &object.file_name,
+            object,
+        )
     }))
     .chain(data.operators.iter().map(|object| {
-        presentation::directory_object("operators", "function.md.j2", &object.file_name, object)
+        presentation::directory_object(
+            "operators",
+            ConceptType::new("PostgreSQL Operator"),
+            "function.md.j2",
+            &object.file_name,
+            object,
+        )
     }))
     .chain(data.operator_families.iter().map(|object| {
         presentation::directory_object(
             "operator-families",
+            ConceptType::new("PostgreSQL Operator Family"),
             "function.md.j2",
             &object.file_name,
             object,
@@ -459,6 +559,7 @@ pub(crate) fn source(
     .chain(data.operator_classes.iter().map(|object| {
         presentation::directory_object(
             "operator-classes",
+            ConceptType::new("PostgreSQL Operator Class"),
             "function.md.j2",
             &object.file_name,
             object,
@@ -467,34 +568,61 @@ pub(crate) fn source(
     .chain(data.access_methods.iter().map(|object| {
         presentation::directory_object(
             "access-methods",
+            ConceptType::new("PostgreSQL Access Method"),
             "function.md.j2",
             &object.file_name,
             object,
         )
     }))
     .chain(data.languages.iter().map(|object| {
-        presentation::directory_object("languages", "function.md.j2", &object.file_name, object)
+        presentation::directory_object(
+            "languages",
+            ConceptType::new("PostgreSQL Procedural Language"),
+            "function.md.j2",
+            &object.file_name,
+            object,
+        )
     }))
     .chain(data.transforms.iter().map(|object| {
-        presentation::directory_object("transforms", "function.md.j2", &object.file_name, object)
+        presentation::directory_object(
+            "transforms",
+            ConceptType::new("PostgreSQL Transform"),
+            "function.md.j2",
+            &object.file_name,
+            object,
+        )
     }))
     .chain(data.rules.iter().map(|object| {
-        presentation::directory_object("rules", "function.md.j2", &object.file_name, object)
+        presentation::directory_object(
+            "rules",
+            ConceptType::new("PostgreSQL Rewrite Rule"),
+            "function.md.j2",
+            &object.file_name,
+            object,
+        )
     }))
     .chain(data.event_triggers.iter().map(|object| {
         presentation::directory_object(
             "event-triggers",
+            ConceptType::new("PostgreSQL Event Trigger"),
             "function.md.j2",
             &object.file_name,
             object,
         )
     }))
     .chain(data.statistics.iter().map(|object| {
-        presentation::directory_object("statistics", "function.md.j2", &object.file_name, object)
+        presentation::directory_object(
+            "statistics",
+            ConceptType::new("PostgreSQL Extended Statistics"),
+            "function.md.j2",
+            &object.file_name,
+            object,
+        )
     }))
     .chain(data.foreign_data_wrappers.iter().map(|object| {
         presentation::directory_object(
             "foreign-data-wrappers",
+            ConceptType::new("PostgreSQL Foreign Data Wrapper"),
             "function.md.j2",
             &object.file_name,
             object,
@@ -503,17 +631,25 @@ pub(crate) fn source(
     .chain(data.foreign_servers.iter().map(|object| {
         presentation::directory_object(
             "foreign-servers",
+            ConceptType::new("PostgreSQL Foreign Server"),
             "function.md.j2",
             &object.file_name,
             object,
         )
     }))
     .chain(data.user_mappings.iter().map(|object| {
-        presentation::directory_object("user-mappings", "function.md.j2", &object.file_name, object)
+        presentation::directory_object(
+            "user-mappings",
+            ConceptType::new("PostgreSQL User Mapping"),
+            "function.md.j2",
+            &object.file_name,
+            object,
+        )
     }))
     .chain(data.text_search_parsers.iter().map(|object| {
         presentation::directory_object(
             "text-search-parsers",
+            ConceptType::new("PostgreSQL Text Search Parser"),
             "function.md.j2",
             &object.file_name,
             object,
@@ -522,6 +658,7 @@ pub(crate) fn source(
     .chain(data.text_search_templates.iter().map(|object| {
         presentation::directory_object(
             "text-search-templates",
+            ConceptType::new("PostgreSQL Text Search Template"),
             "function.md.j2",
             &object.file_name,
             object,
@@ -530,6 +667,7 @@ pub(crate) fn source(
     .chain(data.text_search_dictionaries.iter().map(|object| {
         presentation::directory_object(
             "text-search-dictionaries",
+            ConceptType::new("PostgreSQL Text Search Dictionary"),
             "function.md.j2",
             &object.file_name,
             object,
@@ -538,34 +676,61 @@ pub(crate) fn source(
     .chain(data.text_search_configurations.iter().map(|object| {
         presentation::directory_object(
             "text-search-configurations",
+            ConceptType::new("PostgreSQL Text Search Configuration"),
             "function.md.j2",
             &object.file_name,
             object,
         )
     }))
     .chain(data.publications.iter().map(|object| {
-        presentation::directory_object("publications", "function.md.j2", &object.file_name, object)
+        presentation::directory_object(
+            "publications",
+            ConceptType::new("PostgreSQL Publication"),
+            "function.md.j2",
+            &object.file_name,
+            object,
+        )
     }))
     .chain(data.subscriptions.iter().map(|object| {
-        presentation::directory_object("subscriptions", "function.md.j2", &object.file_name, object)
+        presentation::directory_object(
+            "subscriptions",
+            ConceptType::new("PostgreSQL Subscription"),
+            "function.md.j2",
+            &object.file_name,
+            object,
+        )
     }))
     .chain(data.roles.iter().map(|object| {
-        presentation::directory_object("roles", "function.md.j2", &object.file_name, object)
+        presentation::directory_object(
+            "roles",
+            ConceptType::new("PostgreSQL Role"),
+            "function.md.j2",
+            &object.file_name,
+            object,
+        )
     }))
     .chain(data.role_database_settings.iter().map(|object| {
         presentation::directory_object(
             "role-database-settings",
+            ConceptType::new("PostgreSQL Role Setting"),
             "function.md.j2",
             &object.file_name,
             object,
         )
     }))
     .chain(data.privileges.iter().map(|object| {
-        presentation::directory_object("privileges", "function.md.j2", &object.file_name, object)
+        presentation::directory_object(
+            "privileges",
+            ConceptType::new("PostgreSQL Privilege"),
+            "function.md.j2",
+            &object.file_name,
+            object,
+        )
     }))
     .chain(data.default_privileges.iter().map(|object| {
         presentation::directory_object(
             "default-privileges",
+            ConceptType::new("PostgreSQL Default Privilege"),
             "function.md.j2",
             &object.file_name,
             object,
@@ -574,19 +739,38 @@ pub(crate) fn source(
     .chain(data.security_labels.iter().map(|object| {
         presentation::directory_object(
             "security-labels",
+            ConceptType::new("PostgreSQL Security Label"),
             "function.md.j2",
             &object.file_name,
             object,
         )
     }))
     .chain(data.large_objects.iter().map(|object| {
-        presentation::directory_object("large-objects", "function.md.j2", &object.file_name, object)
+        presentation::directory_object(
+            "large-objects",
+            ConceptType::new("PostgreSQL Large Object"),
+            "function.md.j2",
+            &object.file_name,
+            object,
+        )
     }))
     .chain(data.collations.iter().map(|object| {
-        presentation::directory_object("collations", "function.md.j2", &object.file_name, object)
+        presentation::directory_object(
+            "collations",
+            ConceptType::new("PostgreSQL Collation"),
+            "function.md.j2",
+            &object.file_name,
+            object,
+        )
     }))
     .chain(data.extensions.iter().map(|object| {
-        presentation::directory_object("extensions", "function.md.j2", &object.file_name, object)
+        presentation::directory_object(
+            "extensions",
+            ConceptType::new("PostgreSQL Extension"),
+            "function.md.j2",
+            &object.file_name,
+            object,
+        )
     }))
     .collect();
     RenderSource::builder(

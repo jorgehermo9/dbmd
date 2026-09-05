@@ -20,6 +20,10 @@ fn initializes_an_unambiguous_sqlite_project_that_can_render() {
 
     assert_eq!(report.detected_database.as_deref(), Some("app.db".as_ref()));
     assert!(config.contains("path = \"app.db\""));
+    assert!(config.contains("[artifact]"));
+    assert!(config.contains("format = { kind = \"dbmd\", source_layout = \"auto\" }"));
+    assert!(config.contains("destination = { file = \"DATABASE.md\" }"));
+    assert!(!config.contains("[output]"));
     render(RenderRequest::new(&report.config_path)).expect("initialized config should render");
     assert!(project.path().join("DATABASE.md").exists());
 }

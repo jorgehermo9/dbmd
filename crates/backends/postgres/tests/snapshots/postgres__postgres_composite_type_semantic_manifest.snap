@@ -1,0 +1,18 @@
+---
+source: crates/backends/postgres/tests/postgres.rs
+expression: semantic_manifest(&context)
+---
+- - database/database.dbmd_test_4ac682f0a5d3d4cb.md
+  - PostgreSQL Database
+- - composite-types/types.postal_address.md
+  - PostgreSQL Composite Type
+- - tables/types.contacts.md
+  - PostgreSQL Table
+- - privileges/schema.public-pg_database_owner-PUBLIC-USAGE.md
+  - PostgreSQL Privilege
+- - privileges/schema.public-pg_database_owner-pg_database_owner-CREATE.md
+  - PostgreSQL Privilege
+- - privileges/schema.public-pg_database_owner-pg_database_owner-USAGE.md
+  - PostgreSQL Privilege
+- - extensions/extensions.plpgsql.md
+  - PostgreSQL Extension

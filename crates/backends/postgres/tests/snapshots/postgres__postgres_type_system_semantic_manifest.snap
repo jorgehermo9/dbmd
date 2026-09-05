@@ -1,0 +1,26 @@
+---
+source: crates/backends/postgres/tests/postgres.rs
+expression: semantic_manifest(&context)
+---
+- - database/database.dbmd_test_8d27cbfe4ca0f203.md
+  - PostgreSQL Database
+- - tables/type_system.measurements.md
+  - PostgreSQL Table
+- - base-types/type_system.pending_value.md
+  - PostgreSQL Base Type
+- - base-types/type_system.scalar_token.md
+  - PostgreSQL Base Type
+- - range-types/type_system.measurement_range.md
+  - PostgreSQL Range Type
+- - functions/type_system.scalar_token_in%28cstring%29.md
+  - PostgreSQL Function
+- - functions/type_system.scalar_token_out%28type_system%2Escalar_token%29.md
+  - PostgreSQL Function
+- - privileges/schema.public-pg_database_owner-PUBLIC-USAGE.md
+  - PostgreSQL Privilege
+- - privileges/schema.public-pg_database_owner-pg_database_owner-CREATE.md
+  - PostgreSQL Privilege
+- - privileges/schema.public-pg_database_owner-pg_database_owner-USAGE.md
+  - PostgreSQL Privilege
+- - extensions/extensions.plpgsql.md
+  - PostgreSQL Extension

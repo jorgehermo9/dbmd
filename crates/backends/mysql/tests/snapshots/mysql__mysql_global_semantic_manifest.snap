@@ -1,0 +1,508 @@
+---
+source: crates/backends/mysql/tests/mysql.rs
+expression: semantic_manifest(&context)
+---
+- - tables/test.accounts.md
+  - MySQL Table
+- - routines/test.rotate_accounts.md
+  - MySQL Procedure
+- - servers/server.dbmd_remote.md
+  - MySQL Foreign Server
+- - spatial-reference-systems/srs.33001.md
+  - MySQL Spatial Reference System
+- - tablespaces/tablespace.dbmd_general.md
+  - MySQL Tablespace
+- - tablespaces/tablespace.mysql.md
+  - MySQL Tablespace
+- - resource-groups/resource-group.dbmd_batch.md
+  - MySQL Resource Group
+- - loadable-functions/loadable-function.asynchronous_connection_failover_add_managed.md
+  - MySQL Loadable Function
+- - loadable-functions/loadable-function.asynchronous_connection_failover_add_source.md
+  - MySQL Loadable Function
+- - loadable-functions/loadable-function.asynchronous_connection_failover_delete_managed.md
+  - MySQL Loadable Function
+- - loadable-functions/loadable-function.asynchronous_connection_failover_delete_source.md
+  - MySQL Loadable Function
+- - loadable-functions/loadable-function.asynchronous_connection_failover_reset.md
+  - MySQL Loadable Function
+- - loadable-functions/loadable-function.innodb_redo_log_archive_flush.md
+  - MySQL Loadable Function
+- - loadable-functions/loadable-function.innodb_redo_log_archive_start.md
+  - MySQL Loadable Function
+- - loadable-functions/loadable-function.innodb_redo_log_archive_stop.md
+  - MySQL Loadable Function
+- - loadable-functions/loadable-function.innodb_redo_log_consumer_advance.md
+  - MySQL Loadable Function
+- - loadable-functions/loadable-function.innodb_redo_log_consumer_register.md
+  - MySQL Loadable Function
+- - loadable-functions/loadable-function.innodb_redo_log_consumer_unregister.md
+  - MySQL Loadable Function
+- - loadable-functions/loadable-function.innodb_redo_log_sharp_checkpoint.md
+  - MySQL Loadable Function
+- - loadable-functions/loadable-function.innodb_set_open_files_limit.md
+  - MySQL Loadable Function
+- - loadable-functions/loadable-function.mysqlx_error.md
+  - MySQL Loadable Function
+- - loadable-functions/loadable-function.mysqlx_generate_document_id.md
+  - MySQL Loadable Function
+- - loadable-functions/loadable-function.mysqlx_get_prepared_statement_id.md
+  - MySQL Loadable Function
+- - plugins/plugin.ARCHIVE.md
+  - MySQL Plugin
+- - plugins/plugin.auth_socket.md
+  - MySQL Plugin
+- - plugins/plugin.binlog.md
+  - MySQL Plugin
+- - plugins/plugin.BLACKHOLE.md
+  - MySQL Plugin
+- - plugins/plugin.caching_sha2_password.md
+  - MySQL Plugin
+- - plugins/plugin.CSV.md
+  - MySQL Plugin
+- - plugins/plugin.daemon_keyring_proxy_plugin.md
+  - MySQL Plugin
+- - plugins/plugin.FEDERATED.md
+  - MySQL Plugin
+- - plugins/plugin.InnoDB.md
+  - MySQL Plugin
+- - plugins/plugin.INNODB_BUFFER_PAGE.md
+  - MySQL Plugin
+- - plugins/plugin.INNODB_BUFFER_PAGE_LRU.md
+  - MySQL Plugin
+- - plugins/plugin.INNODB_BUFFER_POOL_STATS.md
+  - MySQL Plugin
+- - plugins/plugin.INNODB_CACHED_INDEXES.md
+  - MySQL Plugin
+- - plugins/plugin.INNODB_CMP.md
+  - MySQL Plugin
+- - plugins/plugin.INNODB_CMPMEM.md
+  - MySQL Plugin
+- - plugins/plugin.INNODB_CMPMEM_RESET.md
+  - MySQL Plugin
+- - plugins/plugin.INNODB_CMP_PER_INDEX.md
+  - MySQL Plugin
+- - plugins/plugin.INNODB_CMP_PER_INDEX_RESET.md
+  - MySQL Plugin
+- - plugins/plugin.INNODB_CMP_RESET.md
+  - MySQL Plugin
+- - plugins/plugin.INNODB_COLUMNS.md
+  - MySQL Plugin
+- - plugins/plugin.INNODB_FT_BEING_DELETED.md
+  - MySQL Plugin
+- - plugins/plugin.INNODB_FT_CONFIG.md
+  - MySQL Plugin
+- - plugins/plugin.INNODB_FT_DEFAULT_STOPWORD.md
+  - MySQL Plugin
+- - plugins/plugin.INNODB_FT_DELETED.md
+  - MySQL Plugin
+- - plugins/plugin.INNODB_FT_INDEX_CACHE.md
+  - MySQL Plugin
+- - plugins/plugin.INNODB_FT_INDEX_TABLE.md
+  - MySQL Plugin
+- - plugins/plugin.INNODB_INDEXES.md
+  - MySQL Plugin
+- - plugins/plugin.INNODB_METRICS.md
+  - MySQL Plugin
+- - plugins/plugin.INNODB_SESSION_TEMP_TABLESPACES.md
+  - MySQL Plugin
+- - plugins/plugin.INNODB_TABLES.md
+  - MySQL Plugin
+- - plugins/plugin.INNODB_TABLESPACES.md
+  - MySQL Plugin
+- - plugins/plugin.INNODB_TABLESTATS.md
+  - MySQL Plugin
+- - plugins/plugin.INNODB_TEMP_TABLE_INFO.md
+  - MySQL Plugin
+- - plugins/plugin.INNODB_TRX.md
+  - MySQL Plugin
+- - plugins/plugin.INNODB_VIRTUAL.md
+  - MySQL Plugin
+- - plugins/plugin.MEMORY.md
+  - MySQL Plugin
+- - plugins/plugin.MRG_MYISAM.md
+  - MySQL Plugin
+- - plugins/plugin.MyISAM.md
+  - MySQL Plugin
+- - plugins/plugin.mysqlx.md
+  - MySQL Plugin
+- - plugins/plugin.mysqlx_cache_cleaner.md
+  - MySQL Plugin
+- - plugins/plugin.ndbcluster.md
+  - MySQL Plugin
+- - plugins/plugin.ndbinfo.md
+  - MySQL Plugin
+- - plugins/plugin.ndb_transid_mysql_connection_map.md
+  - MySQL Plugin
+- - plugins/plugin.ngram.md
+  - MySQL Plugin
+- - plugins/plugin.PERFORMANCE_SCHEMA.md
+  - MySQL Plugin
+- - plugins/plugin.sha256_password.md
+  - MySQL Plugin
+- - plugins/plugin.TempTable.md
+  - MySQL Plugin
+- - components/component.file%3A%2F%2Fcomponent_validate_password.md
+  - MySQL Component
+- - accounts/account.dbmd_app%40%25.md
+  - MySQL Account
+- - accounts/account.dbmd_reader%40%25.md
+  - MySQL Account
+- - accounts/account.root%40%25.md
+  - MySQL Account
+- - accounts/account.root%40localhost.md
+  - MySQL Account
+- - role-grants/role-grant.dbmd_reader%40%25%20%E2%86%92%20dbmd_app%40%25.md
+  - MySQL Role Grant
+- - default-roles/default-role.dbmd_app%40%25%20defaults%20to%20dbmd_reader%40%25.md
+  - MySQL Default Role
+- - privileges/privilege.%27dbmd_app%27%40%27%25%27%20USAGE%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27dbmd_app%27%40%27%25%27%20PROXY%20on%20proxy%20account%20%27dbmd_reader%27%40%27%25%27.md
+  - MySQL Privilege
+- - privileges/privilege.%27dbmd_reader%27%40%27%25%27%20UPDATE%20on%20column%20test%2Eaccounts%2Eemail.md
+  - MySQL Privilege
+- - privileges/privilege.%27dbmd_reader%27%40%27%25%27%20USAGE%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27dbmd_reader%27%40%27%25%27%20Execute%20on%20procedure%20test%2Erotate_accounts.md
+  - MySQL Privilege
+- - privileges/privilege.%27dbmd_reader%27%40%27%25%27%20SELECT%20on%20schema%20test.md
+  - MySQL Privilege
+- - privileges/privilege.%27mysql%2Einfoschema%27%40%27localhost%27%20AUDIT_ABORT_EXEMPT%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27mysql%2Einfoschema%27%40%27localhost%27%20FIREWALL_EXEMPT%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27mysql%2Einfoschema%27%40%27localhost%27%20SELECT%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27mysql%2Einfoschema%27%40%27localhost%27%20SYSTEM_USER%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20AUDIT_ABORT_EXEMPT%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20AUTHENTICATION_POLICY_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20BACKUP_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20CLONE_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20CONNECTION_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20FIREWALL_EXEMPT%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20PERSIST_RO_VARIABLES_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20SESSION_VARIABLES_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20SHUTDOWN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20SUPER%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20SYSTEM_USER%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20SYSTEM_VARIABLES_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20SELECT%20on%20schema%20performance_schema.md
+  - MySQL Privilege
+- - privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20SELECT%20on%20table%20mysql%2Euser.md
+  - MySQL Privilege
+- - privileges/privilege.%27mysql%2Esys%27%40%27localhost%27%20AUDIT_ABORT_EXEMPT%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27mysql%2Esys%27%40%27localhost%27%20FIREWALL_EXEMPT%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27mysql%2Esys%27%40%27localhost%27%20SYSTEM_USER%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27mysql%2Esys%27%40%27localhost%27%20USAGE%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27mysql%2Esys%27%40%27localhost%27%20TRIGGER%20on%20schema%20sys.md
+  - MySQL Privilege
+- - privileges/privilege.%27mysql%2Esys%27%40%27localhost%27%20SELECT%20on%20table%20sys%2Esys_config.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20ALLOW_NONEXISTENT_DEFINER%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20ALTER%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20ALTER%20ROUTINE%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20APPLICATION_PASSWORD_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20AUDIT_ABORT_EXEMPT%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20AUDIT_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20AUTHENTICATION_POLICY_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20BACKUP_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20BINLOG_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20BINLOG_ENCRYPTION_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20CLONE_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20CONNECTION_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20CREATE%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20CREATE%20ROLE%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20CREATE%20ROUTINE%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20CREATE%20TABLESPACE%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20CREATE%20TEMPORARY%20TABLES%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20CREATE%20USER%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20CREATE%20VIEW%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20CREATE_SPATIAL_REFERENCE_SYSTEM%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20DELETE%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20DROP%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20DROP%20ROLE%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20ENCRYPTION_KEY_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20EVENT%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20EXECUTE%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20FILE%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20FIREWALL_EXEMPT%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20FLUSH_OPTIMIZER_COSTS%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20FLUSH_PRIVILEGES%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20FLUSH_STATUS%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20FLUSH_TABLES%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20FLUSH_USER_RESOURCES%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20GROUP_REPLICATION_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20GROUP_REPLICATION_STREAM%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20INDEX%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20INNODB_REDO_LOG_ARCHIVE%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20INNODB_REDO_LOG_ENABLE%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20INSERT%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20LOCK%20TABLES%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20MANAGE_DATA_MASKING_POLICY%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20OPTIMIZE_LOCAL_TABLE%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20PASSWORDLESS_USER_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20PERSIST_RO_VARIABLES_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20PROCESS%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20REFERENCES%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20RELOAD%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20REPLICATION%20CLIENT%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20REPLICATION%20SLAVE%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20REPLICATION_APPLIER%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20REPLICATION_SLAVE_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20RESOURCE_GROUP_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20RESOURCE_GROUP_USER%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20ROLE_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20SELECT%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20SENSITIVE_VARIABLES_OBSERVER%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20SERVICE_CONNECTION_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20SESSION_VARIABLES_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20SET_ANY_DEFINER%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20SHOW%20DATABASES%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20SHOW%20VIEW%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20SHOW_ROUTINE%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20SHUTDOWN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20SUPER%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20SYSTEM_USER%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20SYSTEM_VARIABLES_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20TABLE_ENCRYPTION_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20TELEMETRY_LOG_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20TRANSACTION_GTID_TAG%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20TRIGGER%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20UPDATE%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27%25%27%20XA_RECOVER_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20ALLOW_NONEXISTENT_DEFINER%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20ALTER%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20ALTER%20ROUTINE%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20APPLICATION_PASSWORD_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20AUDIT_ABORT_EXEMPT%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20AUDIT_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20AUTHENTICATION_POLICY_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20BACKUP_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20BINLOG_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20BINLOG_ENCRYPTION_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20CLONE_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20CONNECTION_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20CREATE%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20CREATE%20ROLE%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20CREATE%20ROUTINE%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20CREATE%20TABLESPACE%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20CREATE%20TEMPORARY%20TABLES%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20CREATE%20USER%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20CREATE%20VIEW%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20CREATE_SPATIAL_REFERENCE_SYSTEM%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20DELETE%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20DROP%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20DROP%20ROLE%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20ENCRYPTION_KEY_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20EVENT%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20EXECUTE%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20FILE%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20FIREWALL_EXEMPT%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20FLUSH_OPTIMIZER_COSTS%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20FLUSH_PRIVILEGES%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20FLUSH_STATUS%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20FLUSH_TABLES%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20FLUSH_USER_RESOURCES%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20GROUP_REPLICATION_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20GROUP_REPLICATION_STREAM%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20INDEX%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20INNODB_REDO_LOG_ARCHIVE%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20INNODB_REDO_LOG_ENABLE%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20INSERT%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20LOCK%20TABLES%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20MANAGE_DATA_MASKING_POLICY%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20OPTIMIZE_LOCAL_TABLE%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20PASSWORDLESS_USER_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20PERSIST_RO_VARIABLES_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20PROCESS%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20REFERENCES%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20RELOAD%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20REPLICATION%20CLIENT%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20REPLICATION%20SLAVE%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20REPLICATION_APPLIER%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20REPLICATION_SLAVE_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20RESOURCE_GROUP_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20RESOURCE_GROUP_USER%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20ROLE_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20SELECT%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20SENSITIVE_VARIABLES_OBSERVER%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20SERVICE_CONNECTION_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20SESSION_VARIABLES_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20SET_ANY_DEFINER%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20SHOW%20DATABASES%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20SHOW%20VIEW%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20SHOW_ROUTINE%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20SHUTDOWN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20SUPER%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20SYSTEM_USER%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20SYSTEM_VARIABLES_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20TABLE_ENCRYPTION_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20TELEMETRY_LOG_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20TRANSACTION_GTID_TAG%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20TRIGGER%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20UPDATE%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20XA_RECOVER_ADMIN%20on%20global%20%2A%2E%2A.md
+  - MySQL Privilege
+- - privileges/privilege.%27root%27%40%27localhost%27%20PROXY%20on%20proxy%20account%20%27%27%40%27%27.md
+  - MySQL Privilege

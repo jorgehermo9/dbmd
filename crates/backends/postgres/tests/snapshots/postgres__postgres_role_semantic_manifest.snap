@@ -1,0 +1,46 @@
+---
+source: crates/backends/postgres/tests/postgres.rs
+expression: semantic_manifest(&context)
+---
+- - database/database.dbmd_test_aac43c6f57e3090d.md
+  - PostgreSQL Database
+- - cluster-databases/database.dbmd_test_aac43c6f57e3090d.md
+  - PostgreSQL Database
+- - cluster-databases/database.postgres.md
+  - PostgreSQL Database
+- - cluster-databases/database.template0.md
+  - PostgreSQL Database
+- - cluster-databases/database.template1.md
+  - PostgreSQL Database
+- - tablespaces/tablespace.pg_default.md
+  - PostgreSQL Tablespace
+- - tablespaces/tablespace.pg_global.md
+  - PostgreSQL Tablespace
+- - roles/role.analyst.md
+  - PostgreSQL Role
+- - roles/role.reporting.md
+  - PostgreSQL Role
+- - privileges/database.template0-postgres-PUBLIC-CONNECT.md
+  - PostgreSQL Privilege
+- - privileges/database.template0-postgres-postgres-CREATE.md
+  - PostgreSQL Privilege
+- - privileges/database.template0-postgres-postgres-CONNECT.md
+  - PostgreSQL Privilege
+- - privileges/database.template0-postgres-postgres-TEMPORARY.md
+  - PostgreSQL Privilege
+- - privileges/database.template1-postgres-PUBLIC-CONNECT.md
+  - PostgreSQL Privilege
+- - privileges/database.template1-postgres-postgres-CREATE.md
+  - PostgreSQL Privilege
+- - privileges/database.template1-postgres-postgres-CONNECT.md
+  - PostgreSQL Privilege
+- - privileges/database.template1-postgres-postgres-TEMPORARY.md
+  - PostgreSQL Privilege
+- - privileges/schema.public-pg_database_owner-PUBLIC-USAGE.md
+  - PostgreSQL Privilege
+- - privileges/schema.public-pg_database_owner-pg_database_owner-USAGE.md
+  - PostgreSQL Privilege
+- - privileges/schema.public-pg_database_owner-pg_database_owner-CREATE.md
+  - PostgreSQL Privilege
+- - extensions/extensions.plpgsql.md
+  - PostgreSQL Extension

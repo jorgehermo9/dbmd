@@ -14,8 +14,8 @@ pub use doctor::{
     doctor, Diagnostic, DiagnosticStage, DiagnosticStatus, DoctorReport, DoctorRequest,
 };
 pub use explain::{
-    explain, DirectoryVariant, ExplainDestination, ExplainError, ExplainReport, ExplainRequest,
-    ExplainedSource, TemplateSource,
+    explain, ArtifactShape, DirectoryVariant, ExplainDestination, ExplainError, ExplainReport,
+    ExplainRequest, ExplainedFormat, ExplainedSource, TemplateSource,
 };
 pub use init::{init, InitError, InitReport, InitRequest};
 pub use init_agents::{init_agents, InitAgentsError, InitAgentsReport, InitAgentsRequest};
@@ -29,7 +29,7 @@ use std::{collections::BTreeMap, fs, path::Path, path::PathBuf, str::FromStr};
 
 use dbmd_backends::{self as backends, IntrospectionError};
 use dbmd_core::SourceId;
-use dbmd_render::{RenderedArtifact, Renderer};
+use dbmd_render::{RenderedArtifact, Renderer, SourceLayout};
 use thiserror::Error;
 
 /// Inputs for one configured render operation.
@@ -291,7 +291,7 @@ struct GeneratedArtifact {
     artifact: RenderedArtifact,
 }
 
-/// Resolves config, introspects selected sources, renders Markdown, and atomically replaces output.
+/// Resolves config, introspects selected sources, assembles the artifact, and atomically replaces its destination.
 ///
 /// # Errors
 ///
@@ -317,9 +317,9 @@ pub fn render(request: RenderRequest) -> Result<RenderReport, RenderError> {
     )?;
     let output = if request.stdout {
         match generated.artifact {
-            RenderedArtifact::SingleFile(contents) => RenderOutput::Stdout(contents),
+            RenderedArtifact::File(contents) => RenderOutput::Stdout(contents.into_bytes()),
             RenderedArtifact::Directory(_) => {
-                unreachable!("stdout layout is validated before introspection")
+                unreachable!("stdout artifact shape is validated before introspection")
             }
         }
     } else {
@@ -398,13 +398,17 @@ fn generate(
                 .map_err(ConfigError::BackendSource)?],
                 project_root: None,
                 repository_root: None,
-                output_path: overrides.output_path,
-                canonical_output_path: None,
-                canonical_output_display_path: None,
+                artifact: config::ArtifactPlan::DbmdFile {
+                    destination: config::DestinationPaths {
+                        effective: overrides.output_path,
+                        canonical: None,
+                        canonical_display: None,
+                    },
+                    source_layout: SourceLayout::Auto,
+                },
                 template_root: overrides.template_root,
                 template_display_root: None,
                 profile: "agent".to_string(),
-                render_options: dbmd_render::RenderOptions::default(),
                 required_environment: Vec::new(),
             }
         }
@@ -422,32 +426,38 @@ fn generate(
                 )],
                 project_root: None,
                 repository_root: None,
-                output_path: overrides.output_path,
-                canonical_output_path: None,
-                canonical_output_display_path: None,
+                artifact: config::ArtifactPlan::DbmdFile {
+                    destination: config::DestinationPaths {
+                        effective: overrides.output_path,
+                        canonical: None,
+                        canonical_display: None,
+                    },
+                    source_layout: SourceLayout::Auto,
+                },
                 template_root: overrides.template_root,
                 template_display_root: None,
                 profile: "agent".to_string(),
-                render_options: dbmd_render::RenderOptions::default(),
                 required_environment: Vec::new(),
             }
         }
     };
     let output_path = match destination {
         BuildDestination::Stdout => {
-            if plan.render_options.layout != dbmd_render::OutputLayout::SingleFile {
+            if plan.artifact.shape() != config::DestinationShape::File {
                 return Err(ArtifactBuildError::StdoutRequiresSingleFile);
             }
             None
         }
         BuildDestination::Filesystem => {
             let output_path = plan
-                .output_path
+                .artifact
+                .destination()
+                .effective
                 .as_deref()
                 .ok_or(ArtifactBuildError::MissingOutputPath)?;
             Some(output::validate(
                 output_path,
-                plan.render_options.layout,
+                plan.artifact.shape(),
                 plan.project_root.as_deref(),
                 plan.repository_root.as_deref(),
             )?)
@@ -469,11 +479,11 @@ fn generate(
         .iter()
         .map(|source| source.id().clone())
         .collect::<Vec<_>>();
-    let nested = plan.render_options.source_layout == dbmd_render::SourceLayout::Nested
-        || (plan.render_options.source_layout == dbmd_render::SourceLayout::Auto
-            && context.sources().len() > 1);
+    let source_layout = plan.artifact.source_layout();
+    let nested = source_layout == SourceLayout::Nested
+        || (source_layout == SourceLayout::Auto && context.sources().len() > 1);
     let render_context = backends::render_context(&context, nested);
-    let artifact = renderer.render_with_options(&render_context, plan.render_options)?;
+    let artifact = renderer.render_with_format(&render_context, plan.artifact.render_format())?;
     Ok(GeneratedArtifact {
         output_path,
         source_ids,
@@ -508,7 +518,7 @@ pub enum ArtifactBuildError {
     OutputPreflight(#[from] OutputError),
     #[error("one-off rendering requires `--output` unless `--stdout` is selected")]
     MissingOutputPath,
-    #[error("stdout is available only for single-file layout")]
+    #[error("stdout is available only for a native file artifact")]
     StdoutRequiresSingleFile,
 }
 

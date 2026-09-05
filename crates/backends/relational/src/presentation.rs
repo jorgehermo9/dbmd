@@ -1,6 +1,6 @@
 //! Shared Markdown-ready presentation values for backend render preparation.
 
-use dbmd_render::{inline_code, text, RenderObject};
+use dbmd_render::{inline_code, text, ConceptType, RenderObject};
 use serde::Serialize;
 
 use crate::Namespace;
@@ -744,11 +744,17 @@ impl TriggerViewBuilder {
 #[must_use]
 pub fn directory_object(
     family: &str,
+    concept_type: ConceptType,
     template: &'static str,
     file_name: &str,
     data: impl Serialize,
 ) -> RenderObject {
-    RenderObject::new(format!("{family}/{file_name}"), template, data)
+    RenderObject::new(
+        format!("{family}/{file_name}"),
+        concept_type,
+        template,
+        data,
+    )
 }
 
 /// Prepares namespaces for shared templates without changing their order.

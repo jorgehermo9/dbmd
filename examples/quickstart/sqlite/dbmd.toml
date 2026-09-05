@@ -3,6 +3,7 @@ display_name = "Application database"
 backend = "sqlite"
 path = "runtime/app.db"
 
-[output]
-path = "DATABASE.md"
+[artifact]
 sources = ["app"]
+format = { kind = "dbmd" }
+destination = { file = "DATABASE.md" }

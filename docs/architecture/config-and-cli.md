@@ -3,7 +3,7 @@
 ## Canonical config
 
 The default file is `dbmd.toml`. Configuration uses one named multi-source
-shape and one configured output:
+shape and one canonical artifact:
 
 ```toml
 [sources.app]
@@ -25,20 +25,34 @@ path = "./warehouse.duckdb"
 path = "./archive.duckdb"
 read_only = true
 
-[output]
-path = "DATABASE.md"
+[artifact]
 profile = "agent"
 sources = ["app", "local"]
-
-[output.layout]
-kind = "single_file"
-source_layout = "auto"
-
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 [templates]
 dir = "templates/dbmd"
 ```
 
 There is no `[source]` shorthand, YAML config, or `[outputs.<name>]` map.
+
+`artifact.format` is an internally tagged format contract. Native dbmd owns its
+optional source organization and has no version. OKF requires exact version
+`0.2`. `artifact.destination` declares exactly one physical shape together with
+its path:
+
+```toml
+# Native directory
+format = { kind = "dbmd", source_layout = "nested" }
+destination = { directory = "database" }
+
+# Open Knowledge Format
+format = { kind = "okf", version = "0.2" }
+destination = { directory = "database.okf" }
+```
+
+There is no `latest` format version. A destination cannot declare both `file`
+and `directory`, and OKF cannot use a file destination.
 
 ## Parsing stages
 
@@ -46,9 +60,10 @@ Keep representations distinct:
 
 1. Parsed config preserves optional fields and source table keys.
 2. CLI overrides are parsed without mutating config structures.
-3. Environment references are identified and expanded into connection-only values.
-4. Resolution applies precedence and built-in defaults.
-5. Validation produces command-specific plans.
+3. Format/destination compatibility and exact external versions are validated locally.
+4. Environment references are identified and expanded into connection-only values.
+5. Resolution applies precedence and built-in defaults.
+6. Validation produces command-specific plans.
 
 Directional types:
 
@@ -56,7 +71,8 @@ Directional types:
 struct ProjectConfig { /* committed values */ }
 struct CliOverrides { /* one-off values */ }
 struct ResolvedProject { /* defaults and expanded connections */ }
-struct RenderPlan { /* selected sources, templates, destination */ }
+enum ArtifactPlan { DbmdFile { /* ... */ }, DbmdDirectory { /* ... */ }, OkfBundle { /* ... */ } }
+struct RenderPlan { /* selected sources, templates, artifact plan */ }
 ```
 
 Avoid passing partially resolved config deep into introspection or rendering modules.
@@ -99,7 +115,7 @@ local preflight
   source IDs are valid
   selected sources exist and are non-empty
   environment references resolve
-  layout and flags are compatible
+  format version, destination shape, and flags are compatible
   template set resolves and required entrypoints exist
   output path is safe for the requested operation
 
@@ -144,11 +160,17 @@ project-level concerns without App destructuring concrete backend fields.
 Adapters use synchronous clients. Runtime choice is internal and not part of
 the public seam.
 
-## Output-path validation
+## Destination validation
 
-Resolve relative output paths against a documented project base, normally the config file's directory. Normalize lexically and inspect filesystem state without following an output-root symlink into an unsafe destination.
+Resolve relative destination paths against a documented project base, normally
+the config file's directory. Path overrides replace the effective path without
+changing the configured physical shape or format. Normalize lexically and
+inspect filesystem state without following a destination-root symlink into an
+unsafe location.
 
-Directory replacement rejects repository root, home, `.git`, and other nonsensical broad targets. Use explicit path types and validated resolved paths rather than string comparisons scattered across commands.
+Directory replacement rejects repository root, home, `.git`, and other
+nonsensical broad targets. Use explicit path and shape types rather than string
+comparisons scattered across commands.
 
 The writer treats directory output as fully owned. It must avoid deleting arbitrary paths when config values, symlinks, or relative traversal are involved.
 

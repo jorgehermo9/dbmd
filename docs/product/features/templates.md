@@ -14,13 +14,17 @@ The selected template set is validated before dbmd opens a database connection.
 
 ## Profiles
 
-`output.profile` selects an arbitrary profile directory. Built-in product profiles are expected to include:
+`artifact.profile` selects an arbitrary profile directory. Built-in product profiles are expected to include:
 
 - `agent` — default balance of compactness and explicit semantics.
 - `agent-compact` — more aggressive context-window optimization.
 - `human` — optional human-oriented formatting without changing snapshot semantics.
 
 The embedded template set provides the `agent` profile.
+
+Profiles do not select an artifact format. Native dbmd and OKF use the same
+backend presentation templates; format assembly adds any required bundle
+structure and OKF frontmatter after template execution.
 
 ## Custom template roots
 
@@ -130,5 +134,6 @@ custom templates cannot continue to render correctly. Strict undefined-value
 handling makes incompatible custom profiles fail before output replacement.
 The context documented here is version `2`.
 
-`explain` exposes the resolved template root, profile, layout, and required
-entrypoints without exposing expanded environment values.
+`explain` exposes the resolved template root, profile, artifact format,
+destination shape, format organization, and required entrypoints without
+exposing expanded environment values.

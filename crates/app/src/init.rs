@@ -4,7 +4,6 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use serde::Serialize;
 use thiserror::Error;
 
 /// Inputs for project initialization.
@@ -56,7 +55,7 @@ pub fn init(request: InitRequest) -> Result<InitReport, InitError> {
     let database_path = detected_database
         .as_deref()
         .unwrap_or_else(|| Path::new("dev.db"));
-    let config = generated_config(&database_path.to_string_lossy())?;
+    let config = generated_config(&database_path.to_string_lossy());
     let mut file = OpenOptions::new()
         .write(true)
         .create_new(true)
@@ -143,54 +142,20 @@ fn has_sqlite_header(path: &Path) -> Result<bool, InitError> {
     }
 }
 
-fn generated_config(database_path: &str) -> Result<String, InitError> {
-    #[derive(Serialize)]
-    struct Config<'a> {
-        sources: Sources<'a>,
-        output: Output,
-    }
-    #[derive(Serialize)]
-    struct Sources<'a> {
-        local: Source<'a>,
-    }
-    #[derive(Serialize)]
-    struct Source<'a> {
-        backend: &'static str,
-        path: &'a str,
-    }
-    #[derive(Serialize)]
-    struct Output {
-        path: &'static str,
-        profile: &'static str,
-        sources: [&'static str; 1],
-        layout: Layout,
-    }
-    #[derive(Serialize)]
-    struct Layout {
-        kind: &'static str,
-        source_layout: &'static str,
-    }
+fn generated_config(database_path: &str) -> String {
+    let database_path = toml::Value::String(database_path.to_string());
+    format!(
+        r#"[sources.local]
+backend = "sqlite"
+path = {database_path}
 
-    let config = Config {
-        sources: Sources {
-            local: Source {
-                backend: "sqlite",
-                path: database_path,
-            },
-        },
-        output: Output {
-            path: "DATABASE.md",
-            profile: "agent",
-            sources: ["local"],
-            layout: Layout {
-                kind: "single_file",
-                source_layout: "auto",
-            },
-        },
-    };
-    let mut rendered = toml::to_string_pretty(&config).map_err(InitError::Serialize)?;
-    rendered.push('\n');
-    Ok(rendered)
+[artifact]
+sources = ["local"]
+profile = "agent"
+format = {{ kind = "dbmd", source_layout = "auto" }}
+destination = {{ file = "DATABASE.md" }}
+"#
+    )
 }
 
 /// Why project initialization failed.
@@ -216,8 +181,6 @@ pub enum InitError {
         #[source]
         source: io::Error,
     },
-    #[error("failed to serialize generated configuration")]
-    Serialize(#[source] toml::ser::Error),
     #[error("failed to write new configuration `{path}`")]
     Write {
         path: PathBuf,

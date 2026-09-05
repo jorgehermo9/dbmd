@@ -28,10 +28,10 @@ fn heterogeneous_sources_render_in_context_order() {
         .expect("composed templates should compile")
         .render(&context)
         .expect("heterogeneous context should render");
-    let RenderedArtifact::SingleFile(markdown) = artifact else {
+    let RenderedArtifact::File(markdown) = artifact else {
         panic!("default rendering should produce a single file");
     };
-    let markdown = String::from_utf8(markdown).expect("Markdown should be UTF-8");
+    let markdown = markdown.into_text().expect("Markdown should be UTF-8");
     let warehouse = markdown
         .find("## Source: `warehouse`")
         .expect("DuckDB source should render");

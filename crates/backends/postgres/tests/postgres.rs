@@ -16,7 +16,7 @@ use dbmd_backend_postgres::{
 use dbmd_core::SourceId;
 use dbmd_relational::{ForeignKeyAction, ForeignKeyInitialTiming, ForeignKeyMatch, IndexSortOrder};
 use dbmd_render::{
-    OutputLayout, RenderContext, RenderOptions, RenderedArtifact, Renderer, SourceLayout,
+    OkfVersion, RenderContext, RenderFormat, RenderedArtifact, Renderer, SourceLayout,
 };
 use dbmd_test_support::{run_postgres_cases, PostgresCase, PostgresServer, TestResult};
 use postgres::{Client, NoTls};
@@ -234,11 +234,15 @@ fn introspects_access_control_metadata() -> TestResult {
         snapshot.catalog(),
         false,
     )]);
+    insta::assert_yaml_snapshot!(
+        "postgres_access_control_semantic_manifest",
+        semantic_manifest(&context)
+    );
     let renderer = Renderer::embedded(template_files())?;
-    let RenderedArtifact::SingleFile(markdown) = renderer.render(&context)? else {
+    let RenderedArtifact::File(markdown) = renderer.render(&context)? else {
         panic!("default PostgreSQL rendering should produce one file");
     };
-    let markdown = String::from_utf8(markdown)?;
+    let markdown = markdown.into_text()?;
     assert!(markdown.contains("## Object Privileges"));
     assert!(markdown.contains("## Default Privileges"));
     assert!(markdown.contains("## Role Database Settings"));
@@ -248,11 +252,10 @@ fn introspects_access_control_metadata() -> TestResult {
     insta::assert_snapshot!("access_control_markdown", markdown);
     assert_repeat_single_file_render(&renderer, &context, &markdown)?;
 
-    let RenderedArtifact::Directory(files) = renderer.render_with_options(
+    let RenderedArtifact::Directory(files) = renderer.render_with_format(
         &context,
-        RenderOptions {
-            layout: OutputLayout::Directory,
-            ..RenderOptions::default()
+        RenderFormat::DbmdDirectory {
+            source_layout: SourceLayout::Auto,
         },
     )?
     else {
@@ -360,11 +363,15 @@ fn introspects_opt_in_cluster_objects() -> TestResult {
         snapshot.catalog(),
         false,
     )]);
+    insta::assert_yaml_snapshot!(
+        "postgres_cluster_objects_semantic_manifest",
+        semantic_manifest(&context)
+    );
     let renderer = Renderer::embedded(template_files())?;
-    let RenderedArtifact::SingleFile(markdown) = renderer.render(&context)? else {
+    let RenderedArtifact::File(markdown) = renderer.render(&context)? else {
         panic!("default PostgreSQL rendering should produce one file");
     };
-    let markdown = String::from_utf8(markdown)?;
+    let markdown = markdown.into_text()?;
     assert!(markdown.contains("## Cluster Databases"));
     assert!(markdown.contains("## Tablespaces"));
     assert!(markdown.contains("## Roles"));
@@ -374,11 +381,10 @@ fn introspects_opt_in_cluster_objects() -> TestResult {
     insta::assert_snapshot!("cluster_objects_markdown", markdown);
     assert_repeat_single_file_render(&renderer, &context, &markdown)?;
 
-    let RenderedArtifact::Directory(files) = renderer.render_with_options(
+    let RenderedArtifact::Directory(files) = renderer.render_with_format(
         &context,
-        RenderOptions {
-            layout: OutputLayout::Directory,
-            ..RenderOptions::default()
+        RenderFormat::DbmdDirectory {
+            source_layout: SourceLayout::Auto,
         },
     )?
     else {
@@ -483,11 +489,15 @@ fn introspects_roles_without_password_material() -> TestResult {
         snapshot.catalog(),
         false,
     )]);
+    insta::assert_yaml_snapshot!(
+        "postgres_role_semantic_manifest",
+        semantic_manifest(&context)
+    );
     let renderer = Renderer::embedded(template_files())?;
-    let RenderedArtifact::SingleFile(markdown) = renderer.render(&context)? else {
+    let RenderedArtifact::File(markdown) = renderer.render(&context)? else {
         panic!("default PostgreSQL rendering should produce one file");
     };
-    let markdown = String::from_utf8(markdown)?;
+    let markdown = markdown.into_text()?;
     assert!(markdown.contains("## Roles"));
     assert!(markdown.contains("## Cluster Databases"));
     assert!(markdown.contains("## Tablespaces"));
@@ -501,11 +511,10 @@ fn introspects_roles_without_password_material() -> TestResult {
     insta::assert_snapshot!("roles_markdown", markdown);
     assert_repeat_single_file_render(&renderer, &context, &markdown)?;
 
-    let RenderedArtifact::Directory(files) = renderer.render_with_options(
+    let RenderedArtifact::Directory(files) = renderer.render_with_format(
         &context,
-        RenderOptions {
-            layout: OutputLayout::Directory,
-            ..RenderOptions::default()
+        RenderFormat::DbmdDirectory {
+            source_layout: SourceLayout::Auto,
         },
     )?
     else {
@@ -514,12 +523,11 @@ fn introspects_roles_without_password_material() -> TestResult {
     let role_path = "roles/role.analyst.md"
         .parse()
         .expect("static role artifact path should parse");
-    let role_markdown = String::from_utf8(
-        files
-            .get(&role_path)
-            .expect("role should have a directory artifact")
-            .clone(),
-    )?;
+    let role_markdown = files
+        .get(&role_path)
+        .expect("role should have a directory artifact")
+        .clone()
+        .into_text()?;
     assert!(role_markdown.contains("**Password configured:** yes"));
     assert!(!role_markdown.contains("role-secret"));
     assert!(files
@@ -720,10 +728,10 @@ fn introspects_pgvector_extension_ownership() -> TestResult {
         false,
     )]);
     let renderer = Renderer::embedded(template_files())?;
-    let RenderedArtifact::SingleFile(markdown) = renderer.render(&context)? else {
+    let RenderedArtifact::File(markdown) = renderer.render(&context)? else {
         panic!("default PostgreSQL rendering should produce one file");
     };
-    let markdown = String::from_utf8(markdown)?;
+    let markdown = markdown.into_text()?;
     assert!(markdown.contains("Vector similarity search support"));
     assert!(markdown.contains("Owned objects"));
     assert!(markdown.contains("vector(3)"));
@@ -736,11 +744,10 @@ fn introspects_pgvector_extension_ownership() -> TestResult {
     insta::assert_snapshot!("extensions_markdown", markdown);
     assert_repeat_single_file_render(&renderer, &context, &markdown)?;
 
-    let RenderedArtifact::Directory(files) = renderer.render_with_options(
+    let RenderedArtifact::Directory(files) = renderer.render_with_format(
         &context,
-        RenderOptions {
-            layout: OutputLayout::Directory,
-            ..RenderOptions::default()
+        RenderFormat::DbmdDirectory {
+            source_layout: SourceLayout::Auto,
         },
     )?
     else {
@@ -749,21 +756,19 @@ fn introspects_pgvector_extension_ownership() -> TestResult {
     let extension_path = "extensions/extensions.vector.md"
         .parse()
         .expect("static artifact path should parse");
-    let extension_markdown = String::from_utf8(
-        files
-            .get(&extension_path)
-            .expect("pgvector extension should have a directory object")
-            .clone(),
-    )?;
+    let extension_markdown = files
+        .get(&extension_path)
+        .expect("pgvector extension should have a directory object")
+        .clone()
+        .into_text()?;
     let table_path = "tables/app.items.md"
         .parse()
         .expect("static artifact path should parse");
-    let table_markdown = String::from_utf8(
-        files
-            .get(&table_path)
-            .expect("application vector table should have a directory object")
-            .clone(),
-    )?;
+    let table_markdown = files
+        .get(&table_path)
+        .expect("application vector table should have a directory object")
+        .clone()
+        .into_text()?;
     assert!(!files.contains_key(
         &"tables/public.dbmd_extension_config.md"
             .parse()
@@ -990,11 +995,27 @@ fn introspects_namespaces_enums_views_and_functions(server: &PostgresServer) -> 
         snapshot.catalog(),
         false,
     )]);
+    insta::assert_yaml_snapshot!(
+        "postgres_schema_objects_semantic_manifest",
+        semantic_manifest(&context)
+    );
     let renderer = Renderer::embedded(template_files())?;
-    let RenderedArtifact::SingleFile(markdown) = renderer.render(&context)? else {
+    let okf_context = RenderContext::new(vec![render_source(
+        snapshot.id(),
+        snapshot.display_name(),
+        snapshot.catalog(),
+        true,
+    )]);
+    let RenderedArtifact::Directory(okf) =
+        renderer.render_with_format(&okf_context, RenderFormat::Okf(OkfVersion::V0_2))?
+    else {
+        panic!("OKF should produce a directory bundle");
+    };
+    assert_eq!(okf.len(), okf_context.sources()[0].objects().len() + 2);
+    let RenderedArtifact::File(markdown) = renderer.render(&context)? else {
         panic!("default PostgreSQL rendering should produce one file");
     };
-    let markdown = String::from_utf8(markdown)?;
+    let markdown = markdown.into_text()?;
     assert!(markdown.contains("## Procedures"));
     assert!(markdown.contains("archive_account"));
     assert!(markdown.contains("search_path=catalog, pg_temp"));
@@ -1006,11 +1027,10 @@ fn introspects_namespaces_enums_views_and_functions(server: &PostgresServer) -> 
     insta::assert_snapshot!("schema_objects_markdown", markdown);
     assert_repeat_single_file_render(&renderer, &context, &markdown)?;
 
-    let RenderedArtifact::Directory(files) = renderer.render_with_options(
+    let RenderedArtifact::Directory(files) = renderer.render_with_format(
         &context,
-        RenderOptions {
-            layout: OutputLayout::Directory,
-            ..RenderOptions::default()
+        RenderFormat::DbmdDirectory {
+            source_layout: SourceLayout::Auto,
         },
     )?
     else {
@@ -1022,24 +1042,22 @@ fn introspects_namespaces_enums_views_and_functions(server: &PostgresServer) -> 
     let active_accounts_path = "views/catalog.active_accounts.md"
         .parse()
         .expect("static view artifact path should parse");
-    let active_accounts = String::from_utf8(
-        files
-            .get(&active_accounts_path)
-            .expect("ordinary view should have a directory artifact")
-            .clone(),
-    )?;
+    let active_accounts = files
+        .get(&active_accounts_path)
+        .expect("ordinary view should have a directory artifact")
+        .clone()
+        .into_text()?;
     assert!(active_accounts.contains("**Security barrier:** yes"));
     assert!(active_accounts.contains("**Security invoker:** yes"));
     assert!(active_accounts.contains("**Check option:** `local`"));
     let account_counts_path = "views/catalog.account_counts.md"
         .parse()
         .expect("static materialized-view artifact path should parse");
-    let account_counts = String::from_utf8(
-        files
-            .get(&account_counts_path)
-            .expect("materialized view should have a directory artifact")
-            .clone(),
-    )?;
+    let account_counts = files
+        .get(&account_counts_path)
+        .expect("materialized view should have a directory artifact")
+        .clone()
+        .into_text()?;
     assert!(account_counts.contains("**Populated:** no"));
     assert!(account_counts.contains("**Option:** `fillfactor=80`"));
     assert_eq!(snapshot, introspect(&source)?);
@@ -1106,11 +1124,15 @@ fn introspects_normal_ordered_and_hypothetical_aggregates(server: &PostgresServe
         snapshot.catalog(),
         false,
     )]);
+    insta::assert_yaml_snapshot!(
+        "postgres_aggregate_semantic_manifest",
+        semantic_manifest(&context)
+    );
     let renderer = Renderer::embedded(template_files())?;
-    let RenderedArtifact::SingleFile(markdown) = renderer.render(&context)? else {
+    let RenderedArtifact::File(markdown) = renderer.render(&context)? else {
         panic!("default PostgreSQL rendering should produce one file");
     };
-    let markdown = String::from_utf8(markdown)?;
+    let markdown = markdown.into_text()?;
     assert!(markdown.contains("## Aggregates"));
     assert!(markdown.contains("integer_total"));
     assert!(markdown.contains("ordered_set"));
@@ -1118,11 +1140,10 @@ fn introspects_normal_ordered_and_hypothetical_aggregates(server: &PostgresServe
     insta::assert_snapshot!("aggregates_markdown", markdown);
     assert_repeat_single_file_render(&renderer, &context, &markdown)?;
 
-    let RenderedArtifact::Directory(files) = renderer.render_with_options(
+    let RenderedArtifact::Directory(files) = renderer.render_with_format(
         &context,
-        RenderOptions {
-            layout: OutputLayout::Directory,
-            ..RenderOptions::default()
+        RenderFormat::DbmdDirectory {
+            source_layout: SourceLayout::Auto,
         },
     )?
     else {
@@ -1297,11 +1318,15 @@ fn introspects_storage_typed_and_foreign_table_properties(server: &PostgresServe
         snapshot.catalog(),
         false,
     )]);
+    insta::assert_yaml_snapshot!(
+        "postgres_table_properties_semantic_manifest",
+        semantic_manifest(&context)
+    );
     let renderer = Renderer::embedded(template_files())?;
-    let RenderedArtifact::SingleFile(markdown) = renderer.render(&context)? else {
+    let RenderedArtifact::File(markdown) = renderer.render(&context)? else {
         panic!("default PostgreSQL rendering should produce one file");
     };
-    let markdown = String::from_utf8(markdown)?;
+    let markdown = markdown.into_text()?;
     assert!(markdown.contains("## Foreign-Data Wrappers"));
     assert!(markdown.contains("## Foreign Servers"));
     assert!(markdown.contains("## User Mappings"));
@@ -1312,11 +1337,10 @@ fn introspects_storage_typed_and_foreign_table_properties(server: &PostgresServe
     insta::assert_snapshot!("table_properties_markdown", markdown);
     assert_repeat_single_file_render(&renderer, &context, &markdown)?;
 
-    let RenderedArtifact::Directory(files) = renderer.render_with_options(
+    let RenderedArtifact::Directory(files) = renderer.render_with_format(
         &context,
-        RenderOptions {
-            layout: OutputLayout::Directory,
-            ..RenderOptions::default()
+        RenderFormat::DbmdDirectory {
+            source_layout: SourceLayout::Auto,
         },
     )?
     else {
@@ -1330,12 +1354,11 @@ fn introspects_storage_typed_and_foreign_table_properties(server: &PostgresServe
         let path = path
             .parse()
             .expect("static external-data artifact path should parse");
-        let rendered = String::from_utf8(
-            files
-                .get(&path)
-                .expect("external-data object should have a directory artifact")
-                .clone(),
-        )?;
+        let rendered = files
+            .get(&path)
+            .expect("external-data object should have a directory artifact")
+            .clone()
+            .into_text()?;
         assert!(rendered.contains("<redacted>") || !rendered.contains("Option"));
         for secret in ["wrapper-secret", "server-secret", "mapping-secret"] {
             assert!(!rendered.contains(secret));
@@ -1344,7 +1367,7 @@ fn introspects_storage_typed_and_foreign_table_properties(server: &PostgresServe
     let index_path = "index.md"
         .parse()
         .expect("static artifact path should parse");
-    let index = String::from_utf8(files[&index_path].clone())?;
+    let index = files[&index_path].clone().into_text()?;
     assert!(index.contains("foreign-data-wrappers/"));
     assert!(index.contains("foreign-servers/"));
     assert!(index.contains("user-mappings/"));
@@ -1428,10 +1451,10 @@ fn introspects_inheritance_partitioning_and_row_level_security(
         false,
     )]);
     let renderer = Renderer::embedded(template_files())?;
-    let RenderedArtifact::SingleFile(markdown) = renderer.render(&context)? else {
+    let RenderedArtifact::File(markdown) = renderer.render(&context)? else {
         panic!("default PostgreSQL rendering should produce one file");
     };
-    let markdown = String::from_utf8(markdown)?;
+    let markdown = markdown.into_text()?;
     assert!(markdown.contains("partitioned"));
     assert!(markdown.contains("parent `tenancy.events_created_idx`"));
     assert!(markdown.contains("option `fillfactor=76`"));
@@ -1675,23 +1698,26 @@ fn introspects_postgres_trigger_semantics(server: &PostgresServer) -> TestResult
         false,
     );
     let context = RenderContext::new(vec![source]);
+    insta::assert_yaml_snapshot!(
+        "postgres_trigger_semantic_manifest",
+        semantic_manifest(&context)
+    );
     insta::assert_yaml_snapshot!("triggers_render_context", context);
     let renderer = Renderer::embedded(template_files())?;
     let artifact = renderer.render(&context)?;
-    let RenderedArtifact::SingleFile(markdown) = artifact else {
+    let RenderedArtifact::File(markdown) = artifact else {
         panic!("default PostgreSQL rendering should produce one file");
     };
-    let markdown = String::from_utf8(markdown)?;
+    let markdown = markdown.into_text()?;
     assert!(markdown.contains("BEFORE INSERT OR UPDATE OF email, balance OR DELETE"));
     assert!(markdown.contains("**Orientation:** `row`"));
     assert!(markdown.contains("**Enabled:** `always`"));
     assert!(markdown.contains("**Old transition table:** `previous_rows`"));
     assert!(markdown.contains("**Constraint trigger:** deferrable initially deferred"));
 
-    let directory = renderer.render_with_options(
+    let directory = renderer.render_with_format(
         &context,
-        RenderOptions {
-            layout: OutputLayout::Directory,
+        RenderFormat::DbmdDirectory {
             source_layout: SourceLayout::Auto,
         },
     )?;
@@ -1741,21 +1767,20 @@ fn introspects_postgres_sequences(server: &PostgresServer) -> TestResult {
         false,
     )]);
     let renderer = Renderer::embedded(template_files())?;
-    let RenderedArtifact::SingleFile(markdown) = renderer.render(&context)? else {
+    let RenderedArtifact::File(markdown) = renderer.render(&context)? else {
         panic!("default PostgreSQL rendering should produce one file");
     };
-    let markdown = String::from_utf8(markdown)?;
+    let markdown = markdown.into_text()?;
     assert!(markdown.contains("automation.invoice_number"));
     assert!(markdown.contains("Stable invoice number allocator"));
     assert!(markdown.contains("OWNED BY automation.invoices.id"));
     insta::assert_snapshot!("sequences_markdown", markdown);
     assert_repeat_single_file_render(&renderer, &context, &markdown)?;
 
-    let RenderedArtifact::Directory(files) = renderer.render_with_options(
+    let RenderedArtifact::Directory(files) = renderer.render_with_format(
         &context,
-        RenderOptions {
-            layout: OutputLayout::Directory,
-            ..RenderOptions::default()
+        RenderFormat::DbmdDirectory {
+            source_layout: SourceLayout::Auto,
         },
     )?
     else {
@@ -1768,7 +1793,7 @@ fn introspects_postgres_sequences(server: &PostgresServer) -> TestResult {
     let index_path = "index.md"
         .parse()
         .expect("static artifact path should parse");
-    let index = String::from_utf8(files[&index_path].clone())?;
+    let index = files[&index_path].clone().into_text()?;
     assert!(index.contains("sequences/automation.invoice_number.md"));
     Ok(())
 }
@@ -1816,21 +1841,20 @@ fn introspects_postgres_domains(server: &PostgresServer) -> TestResult {
         false,
     )]);
     let renderer = Renderer::embedded(template_files())?;
-    let RenderedArtifact::SingleFile(markdown) = renderer.render(&context)? else {
+    let RenderedArtifact::File(markdown) = renderer.render(&context)? else {
         panic!("default PostgreSQL rendering should produce one file");
     };
-    let markdown = String::from_utf8(markdown)?;
+    let markdown = markdown.into_text()?;
     assert!(markdown.contains("types.email_address"));
     assert!(markdown.contains("Canonical application email address"));
     assert!(markdown.contains("email_not_blocked"));
     insta::assert_snapshot!("domains_markdown", markdown);
     assert_repeat_single_file_render(&renderer, &context, &markdown)?;
 
-    let RenderedArtifact::Directory(files) = renderer.render_with_options(
+    let RenderedArtifact::Directory(files) = renderer.render_with_format(
         &context,
-        RenderOptions {
-            layout: OutputLayout::Directory,
-            ..RenderOptions::default()
+        RenderFormat::DbmdDirectory {
+            source_layout: SourceLayout::Auto,
         },
     )?
     else {
@@ -1843,7 +1867,7 @@ fn introspects_postgres_domains(server: &PostgresServer) -> TestResult {
     let index_path = "index.md"
         .parse()
         .expect("static artifact path should parse");
-    let index = String::from_utf8(files[&index_path].clone())?;
+    let index = files[&index_path].clone().into_text()?;
     assert!(index.contains("domains/types.email_address.md"));
     Ok(())
 }
@@ -1890,22 +1914,25 @@ fn introspects_postgres_composite_types(server: &PostgresServer) -> TestResult {
         snapshot.catalog(),
         false,
     )]);
+    insta::assert_yaml_snapshot!(
+        "postgres_composite_type_semantic_manifest",
+        semantic_manifest(&context)
+    );
     let renderer = Renderer::embedded(template_files())?;
-    let RenderedArtifact::SingleFile(markdown) = renderer.render(&context)? else {
+    let RenderedArtifact::File(markdown) = renderer.render(&context)? else {
         panic!("default PostgreSQL rendering should produce one file");
     };
-    let markdown = String::from_utf8(markdown)?;
+    let markdown = markdown.into_text()?;
     assert!(markdown.contains("types.postal_address"));
     assert!(markdown.contains("Reusable postal address"));
     assert!(markdown.contains("Postal locality"));
     insta::assert_snapshot!("composite_types_markdown", markdown);
     assert_repeat_single_file_render(&renderer, &context, &markdown)?;
 
-    let RenderedArtifact::Directory(files) = renderer.render_with_options(
+    let RenderedArtifact::Directory(files) = renderer.render_with_format(
         &context,
-        RenderOptions {
-            layout: OutputLayout::Directory,
-            ..RenderOptions::default()
+        RenderFormat::DbmdDirectory {
+            source_layout: SourceLayout::Auto,
         },
     )?
     else {
@@ -1918,7 +1945,7 @@ fn introspects_postgres_composite_types(server: &PostgresServer) -> TestResult {
     let index_path = "index.md"
         .parse()
         .expect("static artifact path should parse");
-    let index = String::from_utf8(files[&index_path].clone())?;
+    let index = files[&index_path].clone().into_text()?;
     assert!(index.contains("composite-types/types.postal_address.md"));
     Ok(())
 }
@@ -2076,11 +2103,12 @@ fn introspects_postgres_18_schema_semantics(server: &PostgresServer) -> TestResu
         snapshot.catalog(),
         false,
     )]);
+    insta::assert_yaml_snapshot!("postgres_18_semantic_manifest", semantic_manifest(&context));
     let renderer = Renderer::embedded(template_files())?;
-    let RenderedArtifact::SingleFile(markdown) = renderer.render(&context)? else {
+    let RenderedArtifact::File(markdown) = renderer.render(&context)? else {
         panic!("default PostgreSQL rendering should produce one file");
     };
-    let markdown = String::from_utf8(markdown)?;
+    let markdown = markdown.into_text()?;
     assert!(markdown.contains("generated"));
     assert!(markdown.contains("virtual"));
     assert!(markdown.contains("base_amount * 2"));
@@ -2095,11 +2123,10 @@ fn introspects_postgres_18_schema_semantics(server: &PostgresServer) -> TestResu
     insta::assert_snapshot!("postgres_18_schema_semantics_markdown", markdown);
     assert_repeat_single_file_render(&renderer, &context, &markdown)?;
 
-    let RenderedArtifact::Directory(files) = renderer.render_with_options(
+    let RenderedArtifact::Directory(files) = renderer.render_with_format(
         &context,
-        RenderOptions {
-            layout: OutputLayout::Directory,
-            ..RenderOptions::default()
+        RenderFormat::DbmdDirectory {
+            source_layout: SourceLayout::Auto,
         },
     )?
     else {
@@ -2108,35 +2135,32 @@ fn introspects_postgres_18_schema_semantics(server: &PostgresServer) -> TestResu
     let table_path = "tables/temporal.accounts.md"
         .parse()
         .expect("static artifact path should parse");
-    let table = String::from_utf8(
-        files
-            .get(&table_path)
-            .expect("PostgreSQL 18 table should have a directory object")
-            .clone(),
-    )?;
+    let table = files
+        .get(&table_path)
+        .expect("PostgreSQL 18 table should have a directory object")
+        .clone()
+        .into_text()?;
     assert!(table.contains("virtual"));
     assert!(table.contains("base_amount * 2"));
     assert!(table.contains("accounts_email_required"));
     let publication_path = "publications/publications.temporal_changes.md"
         .parse()
         .expect("static artifact path should parse");
-    let publication = String::from_utf8(
-        files
-            .get(&publication_path)
-            .expect("PostgreSQL publication should have a directory object")
-            .clone(),
-    )?;
+    let publication = files
+        .get(&publication_path)
+        .expect("PostgreSQL publication should have a directory object")
+        .clone()
+        .into_text()?;
     assert!(publication.contains("stored_amount"));
     assert!(publication.contains("base_amount"));
     let collation_path = "collations/temporal.unicode_fast.md"
         .parse()
         .expect("static artifact path should parse");
-    let collation = String::from_utf8(
-        files
-            .get(&collation_path)
-            .expect("PostgreSQL collation should have a directory object")
-            .clone(),
-    )?;
+    let collation = files
+        .get(&collation_path)
+        .expect("PostgreSQL collation should have a directory object")
+        .clone()
+        .into_text()?;
     assert!(collation.contains("builtin"));
     assert!(collation.contains("PG_UNICODE_FAST"));
     Ok(())
@@ -2205,11 +2229,15 @@ fn introspects_base_shell_range_and_multirange_types(server: &PostgresServer) ->
         snapshot.catalog(),
         false,
     )]);
+    insta::assert_yaml_snapshot!(
+        "postgres_type_system_semantic_manifest",
+        semantic_manifest(&context)
+    );
     let renderer = Renderer::embedded(template_files())?;
-    let RenderedArtifact::SingleFile(markdown) = renderer.render(&context)? else {
+    let RenderedArtifact::File(markdown) = renderer.render(&context)? else {
         panic!("default PostgreSQL rendering should produce one file");
     };
-    let markdown = String::from_utf8(markdown)?;
+    let markdown = markdown.into_text()?;
     assert!(markdown.contains("Base and Shell Types"));
     assert!(markdown.contains("scalar_token_in"));
     assert!(markdown.contains("Range and Multirange Types"));
@@ -2217,11 +2245,10 @@ fn introspects_base_shell_range_and_multirange_types(server: &PostgresServer) ->
     insta::assert_snapshot!("type_system_markdown", markdown);
     assert_repeat_single_file_render(&renderer, &context, &markdown)?;
 
-    let RenderedArtifact::Directory(files) = renderer.render_with_options(
+    let RenderedArtifact::Directory(files) = renderer.render_with_format(
         &context,
-        RenderOptions {
-            layout: OutputLayout::Directory,
-            ..RenderOptions::default()
+        RenderFormat::DbmdDirectory {
+            source_layout: SourceLayout::Auto,
         },
     )?
     else {
@@ -2384,11 +2411,15 @@ fn introspects_type_and_operator_infrastructure(server: &PostgresServer) -> Test
         snapshot.catalog(),
         false,
     )]);
+    insta::assert_yaml_snapshot!(
+        "postgres_type_operator_semantic_manifest",
+        semantic_manifest(&context)
+    );
     let renderer = Renderer::embedded(template_files())?;
-    let RenderedArtifact::SingleFile(markdown) = renderer.render(&context)? else {
+    let RenderedArtifact::File(markdown) = renderer.render(&context)? else {
         panic!("default PostgreSQL rendering should produce one file");
     };
-    let markdown = String::from_utf8(markdown)?;
+    let markdown = markdown.into_text()?;
     for heading in [
         "## Casts",
         "## Encoding Conversions",
@@ -2408,11 +2439,10 @@ fn introspects_type_and_operator_infrastructure(server: &PostgresServer) -> Test
     insta::assert_snapshot!("type_operator_infrastructure_markdown", markdown);
     assert_repeat_single_file_render(&renderer, &context, &markdown)?;
 
-    let RenderedArtifact::Directory(files) = renderer.render_with_options(
+    let RenderedArtifact::Directory(files) = renderer.render_with_format(
         &context,
-        RenderOptions {
-            layout: OutputLayout::Directory,
-            ..RenderOptions::default()
+        RenderFormat::DbmdDirectory {
+            source_layout: SourceLayout::Auto,
         },
     )?
     else {
@@ -2440,7 +2470,7 @@ fn introspects_type_and_operator_infrastructure(server: &PostgresServer) -> Test
         .expect("static artifact path should parse");
     insta::assert_snapshot!(
         "type_operator_infrastructure_directory",
-        String::from_utf8(files[&index_path].clone())?
+        files[&index_path].clone().into_text()?
     );
 
     assert_eq!(snapshot, introspect(&source)?);
@@ -2598,11 +2628,15 @@ fn introspects_rules_event_triggers_and_statistics(server: &PostgresServer) -> T
         snapshot.catalog(),
         false,
     )]);
+    insta::assert_yaml_snapshot!(
+        "postgres_advanced_schema_semantic_manifest",
+        semantic_manifest(&context)
+    );
     let renderer = Renderer::embedded(template_files())?;
-    let RenderedArtifact::SingleFile(markdown) = renderer.render(&context)? else {
+    let RenderedArtifact::File(markdown) = renderer.render(&context)? else {
         panic!("default PostgreSQL rendering should produce one file");
     };
-    let markdown = String::from_utf8(markdown)?;
+    let markdown = markdown.into_text()?;
     for heading in [
         "## Rewrite Rules",
         "## Event Triggers",
@@ -2625,11 +2659,10 @@ fn introspects_rules_event_triggers_and_statistics(server: &PostgresServer) -> T
     insta::assert_snapshot!("advanced_schema_objects_markdown", markdown);
     assert_repeat_single_file_render(&renderer, &context, &markdown)?;
 
-    let RenderedArtifact::Directory(files) = renderer.render_with_options(
+    let RenderedArtifact::Directory(files) = renderer.render_with_format(
         &context,
-        RenderOptions {
-            layout: OutputLayout::Directory,
-            ..RenderOptions::default()
+        RenderFormat::DbmdDirectory {
+            source_layout: SourceLayout::Auto,
         },
     )?
     else {
@@ -2655,23 +2688,21 @@ fn introspects_rules_event_triggers_and_statistics(server: &PostgresServer) -> T
     let subscription_path = "subscriptions/subscription.advanced_subscription.md"
         .parse()
         .expect("static subscription artifact path should parse");
-    let subscription_markdown = String::from_utf8(
-        files
-            .get(&subscription_path)
-            .expect("subscription should have a directory artifact")
-            .clone(),
-    )?;
+    let subscription_markdown = files
+        .get(&subscription_path)
+        .expect("subscription should have a directory artifact")
+        .clone()
+        .into_text()?;
     assert!(subscription_markdown.contains("**Connection:** `<redacted>`"));
     assert!(subscription_markdown.contains("**Skip LSN:** `0/16B6C50`"));
     assert!(!subscription_markdown.contains("subscription-secret"));
     insta::assert_snapshot!(
         "advanced_schema_objects_directory",
-        String::from_utf8(
-            files[&"index.md"
-                .parse()
-                .expect("static artifact path should parse")]
-                .clone()
-        )?
+        files[&"index.md"
+            .parse()
+            .expect("static artifact path should parse")]
+            .clone()
+            .into_text()?
     );
     assert_eq!(snapshot, introspect(&source)?);
     Client::connect(&connection_string, NoTls)?
@@ -2684,10 +2715,25 @@ fn assert_repeat_single_file_render(
     context: &RenderContext,
     expected: &str,
 ) -> TestResult {
-    let RenderedArtifact::SingleFile(repeated) = renderer.render(context)? else {
+    let RenderedArtifact::File(repeated) = renderer.render(context)? else {
         panic!("repeat PostgreSQL rendering should produce one file");
     };
 
-    assert_eq!(repeated, expected.as_bytes());
+    assert_eq!(repeated.as_bytes(), expected.as_bytes());
     Ok(())
+}
+
+fn semantic_manifest(context: &RenderContext) -> Vec<(String, String)> {
+    context
+        .sources()
+        .iter()
+        .flat_map(|source| source.objects())
+        .map(|object| {
+            assert!(object.concept_type().starts_with("PostgreSQL "));
+            (
+                object.relative_path().to_string(),
+                object.concept_type().to_string(),
+            )
+        })
+        .collect()
 }

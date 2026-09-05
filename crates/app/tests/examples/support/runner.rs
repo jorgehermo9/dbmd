@@ -62,7 +62,7 @@ pub fn run_example(example: &Example, environment: BTreeMap<String, String>) -> 
 
     for config_name in config_names(&source_root)? {
         let config_path = project.root().join(&config_name);
-        let output = configured_output(&config_path)?;
+        let output = configured_destination(&config_path)?;
         let expected = source_root.join(&output);
         let original = read_artifact(&expected).ok();
 
@@ -127,7 +127,7 @@ fn assert_drift_is_detected_without_rewrite(
     environment: &BTreeMap<String, String>,
 ) -> Result<()> {
     let config_path = project_root.join("dbmd.toml");
-    let output_path = project_root.join(configured_output(&config_path)?);
+    let output_path = project_root.join(configured_destination(&config_path)?);
     ensure!(
         output_path.is_file(),
         "drift example must own a single-file artifact"
@@ -187,7 +187,7 @@ fn assert_example_structure(examples_root: &Path, example: &Example) -> Result<(
     );
     for config in &configs {
         assert_config_sources(&root.join(config), example)?;
-        let output = configured_output(&root.join(config))?;
+        let output = configured_destination(&root.join(config))?;
         if !should_update_examples() {
             ensure!(
                 root.join(&output).exists(),
@@ -412,15 +412,23 @@ fn is_dbmd_config(path: &Path) -> bool {
             .is_some_and(|stem| stem == "dbmd" || stem.starts_with("dbmd."))
 }
 
-fn configured_output(config_path: &Path) -> Result<PathBuf> {
+fn configured_destination(config_path: &Path) -> Result<PathBuf> {
     let config = parse_toml(config_path)?;
-    let output = config
-        .get("output")
+    let destination = config
+        .get("artifact")
         .and_then(toml::Value::as_table)
-        .and_then(|output| output.get("path"))
-        .and_then(toml::Value::as_str)
-        .context("config has no output path")?;
-    let output = PathBuf::from(output);
+        .and_then(|artifact| artifact.get("destination"))
+        .and_then(toml::Value::as_table)
+        .context("config has no artifact destination")?;
+    let paths = ["file", "directory"]
+        .into_iter()
+        .filter_map(|key| destination.get(key).and_then(toml::Value::as_str))
+        .collect::<Vec<_>>();
+    ensure!(
+        paths.len() == 1,
+        "artifact destination must declare exactly one of `file` or `directory`"
+    );
+    let output = PathBuf::from(paths[0]);
     ensure!(
         !output.is_absolute()
             && !output

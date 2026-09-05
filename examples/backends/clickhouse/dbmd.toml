@@ -4,6 +4,7 @@ backend = "clickhouse"
 url = "${CLICKHOUSE_URL}"
 database = "analytics"
 
-[output]
-path = "DATABASE.md"
+[artifact]
 sources = ["analytics"]
+format = { kind = "dbmd" }
+destination = { file = "DATABASE.md" }

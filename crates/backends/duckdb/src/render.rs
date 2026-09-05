@@ -3,7 +3,9 @@ use dbmd_relational::presentation::{
     self, ColumnView, ConstraintView, FactView, IndexView, NamespaceView, TableDetailsView,
     TableView, ViewPresentation,
 };
-use dbmd_render::{code_block, inline_code, object_file_name, text, RenderSource, TemplateFile};
+use dbmd_render::{
+    code_block, inline_code, object_file_name, text, ConceptType, RenderSource, TemplateFile,
+};
 use serde::Serialize;
 
 use super::{Catalog, Column, Constraint, Function, Index, Secret, Table, View};
@@ -30,6 +32,8 @@ struct ObjectView {
     comment: Option<String>,
     facts: Vec<FactView>,
     definition: Option<String>,
+    #[serde(skip)]
+    concept_type: ConceptType,
 }
 #[derive(Serialize)]
 struct SourceData {
@@ -93,6 +97,7 @@ pub(crate) fn source(
                 .chain(tag_facts(&value.tags))
                 .collect(),
             definition: None,
+            concept_type: ConceptType::new("DuckDB Type"),
         })
         .collect::<Vec<_>>();
     objects.extend(catalog.sequences.iter().map(|value| {
@@ -121,6 +126,7 @@ pub(crate) fn source(
                 .definition
                 .as_deref()
                 .map(|sql| code_block("sql", sql)),
+            concept_type: ConceptType::new("DuckDB Sequence"),
         }
     }));
     objects.extend(catalog.functions.iter().map(render_function));
@@ -157,6 +163,7 @@ pub(crate) fn source(
                 ),
             ],
             definition: None,
+            concept_type: ConceptType::new("DuckDB Extension"),
         }
     }));
     objects.extend(catalog.secrets.iter().map(render_secret));
@@ -220,13 +227,31 @@ pub(crate) fn source(
         .tables
         .iter()
         .map(|value| {
-            presentation::directory_object("tables", "table.md.j2", &value.file_name, value)
+            presentation::directory_object(
+                "tables",
+                ConceptType::new("DuckDB Table"),
+                "table.md.j2",
+                &value.file_name,
+                value,
+            )
         })
         .chain(data.views.iter().map(|value| {
-            presentation::directory_object("views", "view.md.j2", &value.file_name, value)
+            presentation::directory_object(
+                "views",
+                ConceptType::new("DuckDB View"),
+                "view.md.j2",
+                &value.file_name,
+                value,
+            )
         }))
         .chain(data.objects.iter().map(|value| {
-            presentation::directory_object("objects", "function.md.j2", &value.file_name, value)
+            presentation::directory_object(
+                "objects",
+                value.concept_type,
+                "function.md.j2",
+                &value.file_name,
+                value,
+            )
         }))
         .collect();
     RenderSource::builder(
@@ -404,6 +429,7 @@ fn render_function(value: &Function) -> ObjectView {
             .definition
             .as_deref()
             .map(|definition| code_block("sql", definition)),
+        concept_type: ConceptType::new("DuckDB Function"),
     }
 }
 
@@ -445,5 +471,6 @@ fn render_secret(value: &Secret) -> ObjectView {
             FactView::new("Scope", inline_code(&scope)),
         ],
         definition: None,
+        concept_type: ConceptType::new("DuckDB Secret"),
     }
 }

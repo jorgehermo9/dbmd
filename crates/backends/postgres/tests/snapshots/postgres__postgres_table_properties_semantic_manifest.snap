@@ -1,0 +1,28 @@
+---
+source: crates/backends/postgres/tests/postgres.rs
+expression: semantic_manifest(&context)
+---
+- - database/database.dbmd_test_39d76eb4c498b23b.md
+  - PostgreSQL Database
+- - composite-types/storage.device_row.md
+  - PostgreSQL Composite Type
+- - tables/storage.event_payloads.md
+  - PostgreSQL Table
+- - tables/storage.remote_events.md
+  - PostgreSQL Table
+- - tables/storage.typed_devices.md
+  - PostgreSQL Table
+- - foreign-data-wrappers/foreign-data-wrappers.fixture_wrapper.md
+  - PostgreSQL Foreign Data Wrapper
+- - foreign-servers/foreign-servers.fixture_server.md
+  - PostgreSQL Foreign Server
+- - user-mappings/fixture_server.PUBLIC.md
+  - PostgreSQL User Mapping
+- - privileges/schema.public-pg_database_owner-PUBLIC-USAGE.md
+  - PostgreSQL Privilege
+- - privileges/schema.public-pg_database_owner-pg_database_owner-CREATE.md
+  - PostgreSQL Privilege
+- - privileges/schema.public-pg_database_owner-pg_database_owner-USAGE.md
+  - PostgreSQL Privilege
+- - extensions/extensions.plpgsql.md
+  - PostgreSQL Extension

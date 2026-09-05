@@ -5,7 +5,9 @@ use dbmd_backend_clickhouse::{
     ResourceOperation, TableKind, TtlAction, TtlDestination, ViewSqlSecurity,
 };
 use dbmd_core::SourceId;
-use dbmd_render::{OutputLayout, RenderContext, RenderOptions, RenderedArtifact, Renderer};
+use dbmd_render::{
+    OkfVersion, RenderContext, RenderFormat, RenderedArtifact, Renderer, SourceLayout,
+};
 use dbmd_test_support::ClickHouseServer;
 
 #[test]
@@ -462,15 +464,18 @@ fn introspects_the_clickhouse_schema_surface_deterministically() {
         first.catalog(),
         false,
     )]);
+    insta::assert_yaml_snapshot!("clickhouse_semantic_manifest", semantic_manifest(&context));
     let renderer =
         Renderer::embedded(template_files()).expect("ClickHouse embedded templates should compile");
-    let RenderedArtifact::SingleFile(markdown) = renderer
+    let RenderedArtifact::File(markdown) = renderer
         .render(&context)
         .expect("ClickHouse presentation should render")
     else {
         panic!("default ClickHouse rendering should produce one file");
     };
-    let markdown = String::from_utf8(markdown).expect("rendered Markdown should be UTF-8");
+    let markdown = markdown
+        .into_text()
+        .expect("rendered Markdown should be UTF-8");
     assert!(markdown.contains("ReplacingMergeTree"));
     assert!(markdown.contains("payload_tokens"));
     assert!(markdown.contains("analytics_normalize"));
@@ -514,7 +519,20 @@ fn introspects_the_clickhouse_schema_surface_deterministically() {
     let repeated = renderer
         .render(&context)
         .expect("repeat ClickHouse presentation should render");
-    assert_eq!(repeated.as_single_file(), Some(markdown.as_bytes()));
+    assert_eq!(repeated.as_file_bytes(), Some(markdown.as_bytes()));
+    let okf_context = RenderContext::new(vec![render_source(
+        first.id(),
+        first.display_name(),
+        first.catalog(),
+        true,
+    )]);
+    let RenderedArtifact::Directory(okf) = renderer
+        .render_with_format(&okf_context, RenderFormat::Okf(OkfVersion::V0_2))
+        .expect("ClickHouse catalog should compose into OKF")
+    else {
+        panic!("OKF should produce a directory bundle");
+    };
+    assert_eq!(okf.len(), okf_context.sources()[0].objects().len() + 2);
     assert_directory_render(&renderer, &context, "tables/analytics.events.md");
     assert_directory_render(
         &renderer,
@@ -523,13 +541,27 @@ fn introspects_the_clickhouse_schema_surface_deterministically() {
     );
 }
 
+fn semantic_manifest(context: &RenderContext) -> Vec<(String, String)> {
+    context
+        .sources()
+        .iter()
+        .flat_map(|source| source.objects())
+        .map(|object| {
+            assert!(object.concept_type().starts_with("ClickHouse "));
+            (
+                object.relative_path().to_string(),
+                object.concept_type().to_string(),
+            )
+        })
+        .collect()
+}
+
 fn assert_directory_render(renderer: &Renderer, context: &RenderContext, object_path: &str) {
     let RenderedArtifact::Directory(files) = renderer
-        .render_with_options(
+        .render_with_format(
             context,
-            RenderOptions {
-                layout: OutputLayout::Directory,
-                ..RenderOptions::default()
+            RenderFormat::DbmdDirectory {
+                source_layout: SourceLayout::Auto,
             },
         )
         .expect("ClickHouse directory profile should render")
@@ -539,7 +571,10 @@ fn assert_directory_render(renderer: &Renderer, context: &RenderContext, object_
     let index_path = "index.md"
         .parse()
         .expect("static artifact path should parse");
-    let index = String::from_utf8(files[&index_path].clone()).expect("index should be UTF-8");
+    let index = files[&index_path]
+        .clone()
+        .into_text()
+        .expect("index should be UTF-8");
     assert!(index.contains("tables/analytics.events.md"));
     assert!(files.keys().any(|path| path.as_str() == object_path));
 }

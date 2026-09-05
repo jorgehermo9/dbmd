@@ -1,0 +1,56 @@
+---
+source: crates/backends/postgres/tests/postgres.rs
+expression: semantic_manifest(&context)
+---
+- - database/database.dbmd_test_408d5f230f335760.md
+  - PostgreSQL Database
+- - enums/infrastructure.label_a.md
+  - PostgreSQL Enum
+- - enums/infrastructure.label_b.md
+  - PostgreSQL Enum
+- - base-types/infrastructure.label_c.md
+  - PostgreSQL Base Type
+- - functions/infrastructure.fixture_btree_handler%28internal%29.md
+  - PostgreSQL Function
+- - functions/infrastructure.label_a_to_b%28infrastructure%2Elabel_a%29.md
+  - PostgreSQL Function
+- - functions/infrastructure.label_c_in%28cstring%29.md
+  - PostgreSQL Function
+- - functions/infrastructure.label_c_out%28infrastructure%2Elabel_c%29.md
+  - PostgreSQL Function
+- - functions/infrastructure.nonzero%28integer%29.md
+  - PostgreSQL Function
+- - functions/infrastructure.same_integer%28integer%2C%20integer%29.md
+  - PostgreSQL Function
+- - procedures/infrastructure.accept_integer%28IN%20value%20integer%29.md
+  - PostgreSQL Procedure
+- - casts/casts.infrastructure%2Elabel_a%20AS%20infrastructure%2Elabel_b.md
+  - PostgreSQL Cast
+- - casts/casts.infrastructure%2Elabel_b%20AS%20infrastructure%2Elabel_c.md
+  - PostgreSQL Cast
+- - casts/casts.infrastructure%2Elabel_c%20AS%20integer.md
+  - PostgreSQL Cast
+- - conversions/infrastructure.utf8_to_latin1.md
+  - PostgreSQL Conversion
+- - operators/infrastructure.%21%21%28NONE%2C%20integer%29.md
+  - PostgreSQL Operator
+- - operators/infrastructure.%3D%3D%3D%28integer%2C%20integer%29.md
+  - PostgreSQL Operator
+- - operator-families/infrastructure.btree%2Einteger_family.md
+  - PostgreSQL Operator Family
+- - operator-classes/infrastructure.btree%2Einteger_class.md
+  - PostgreSQL Operator Class
+- - access-methods/access-methods.fixture_btree.md
+  - PostgreSQL Access Method
+- - languages/languages.fixture_pl.md
+  - PostgreSQL Procedural Language
+- - transforms/transforms.integer%20FOR%20fixture_pl.md
+  - PostgreSQL Transform
+- - privileges/schema.public-pg_database_owner-PUBLIC-USAGE.md
+  - PostgreSQL Privilege
+- - privileges/schema.public-pg_database_owner-pg_database_owner-CREATE.md
+  - PostgreSQL Privilege
+- - privileges/schema.public-pg_database_owner-pg_database_owner-USAGE.md
+  - PostgreSQL Privilege
+- - extensions/extensions.plpgsql.md
+  - PostgreSQL Extension

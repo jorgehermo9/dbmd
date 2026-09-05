@@ -4,13 +4,15 @@ use dbmd_relational::presentation::{
     TableView, TriggerView, ViewPresentation,
 };
 use dbmd_relational::{ForeignKeyAction, ForeignKeyMatch, IndexSortOrder};
-use dbmd_render::{code_block, inline_code, object_file_name, text, RenderSource, TemplateFile};
+use dbmd_render::{
+    code_block, inline_code, object_file_name, text, ConceptType, RenderSource, TemplateFile,
+};
 use serde::Serialize;
 
 use super::{
     Account, AccountKind, Catalog, Column, Constraint, ConstraintKind, Index, LoadableFunction,
-    Package, Plugin, Privilege, PrivilegeObjectKind, Routine, ServerDefinition, Table, Trigger,
-    View,
+    Package, Plugin, Privilege, PrivilegeObjectKind, Routine, RoutineKind, ServerDefinition, Table,
+    Trigger, View,
 };
 
 const SINGLE_FILE_TEMPLATE: &str = "backends/mariadb/single_file/source.md.j2";
@@ -35,6 +37,8 @@ struct FunctionView {
     comment: Option<String>,
     facts: Vec<FactView>,
     definition: Option<String>,
+    #[serde(skip)]
+    concept_type: ConceptType,
 }
 #[derive(Serialize)]
 struct SourceData {
@@ -87,6 +91,7 @@ pub(crate) fn source(
             facts
         },
         definition: Some(code_block("sql", &value.definition)),
+        concept_type: ConceptType::new("MariaDB Sequence"),
     }));
     functions.extend(catalog.events.iter().map(|value| FunctionView {
         qualified_name: inline_code(&format!("{}.{}", value.schema, value.name)),
@@ -130,6 +135,7 @@ pub(crate) fn source(
             facts
         },
         definition: Some(code_block("sql", &value.create_statement)),
+        concept_type: ConceptType::new("MariaDB Event"),
     }));
     functions.extend(catalog.servers.iter().map(render_server));
     functions.extend(
@@ -175,16 +181,40 @@ pub(crate) fn source(
         .tables
         .iter()
         .map(|value| {
-            presentation::directory_object("tables", "table.md.j2", &value.file_name, value)
+            presentation::directory_object(
+                "tables",
+                ConceptType::new("MariaDB Table"),
+                "table.md.j2",
+                &value.file_name,
+                value,
+            )
         })
         .chain(data.views.iter().map(|value| {
-            presentation::directory_object("views", "view.md.j2", &value.file_name, value)
+            presentation::directory_object(
+                "views",
+                ConceptType::new("MariaDB View"),
+                "view.md.j2",
+                &value.file_name,
+                value,
+            )
         }))
         .chain(data.triggers.iter().map(|value| {
-            presentation::directory_object("triggers", "trigger.md.j2", &value.file_name, value)
+            presentation::directory_object(
+                "triggers",
+                ConceptType::new("MariaDB Trigger"),
+                "trigger.md.j2",
+                &value.file_name,
+                value,
+            )
         }))
         .chain(data.functions.iter().map(|value| {
-            presentation::directory_object("objects", "function.md.j2", &value.file_name, value)
+            presentation::directory_object(
+                "objects",
+                value.concept_type,
+                "function.md.j2",
+                &value.file_name,
+                value,
+            )
         }))
         .collect();
     RenderSource::builder(
@@ -565,6 +595,10 @@ fn render_routine(routine: &Routine) -> FunctionView {
             ),
         ],
         definition: Some(code_block("sql", &routine.create_statement)),
+        concept_type: match routine.kind {
+            RoutineKind::Function => ConceptType::new("MariaDB Function"),
+            RoutineKind::Procedure => ConceptType::new("MariaDB Procedure"),
+        },
     }
 }
 
@@ -579,6 +613,7 @@ fn render_loadable_function(function: &LoadableFunction) -> FunctionView {
             FactView::new("Library", inline_code(&function.library)),
         ],
         definition: None,
+        concept_type: ConceptType::new("MariaDB Loadable Function"),
     }
 }
 
@@ -613,6 +648,7 @@ fn render_plugin(plugin: &Plugin) -> FunctionView {
         comment: plugin.description.as_deref().map(text),
         facts,
         definition: None,
+        concept_type: ConceptType::new("MariaDB Plugin"),
     }
 }
 
@@ -655,6 +691,7 @@ fn render_server(server: &ServerDefinition) -> FunctionView {
         comment: None,
         facts,
         definition: None,
+        concept_type: ConceptType::new("MariaDB Foreign Server"),
     }
 }
 
@@ -676,6 +713,7 @@ fn render_package(package: &Package) -> FunctionView {
             FactView::new("Body", if package.body.is_some() { "yes" } else { "no" }),
         ],
         definition: Some(code_block("sql", &definition)),
+        concept_type: ConceptType::new("MariaDB Package"),
     }
 }
 
@@ -762,6 +800,10 @@ fn render_account(account: &Account, catalog: &Catalog) -> FunctionView {
         comment: None,
         facts,
         definition: None,
+        concept_type: match account.kind {
+            AccountKind::User => ConceptType::new("MariaDB User"),
+            AccountKind::Role => ConceptType::new("MariaDB Role"),
+        },
     }
 }
 

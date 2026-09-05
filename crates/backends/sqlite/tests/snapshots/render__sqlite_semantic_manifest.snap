@@ -1,0 +1,26 @@
+---
+source: crates/backends/sqlite/tests/render.rs
+expression: semantic_manifest(&context)
+---
+- - tables/main.document_search.md
+  - SQLite Table
+- - tables/main.document_search_config.md
+  - SQLite Table
+- - tables/main.document_search_data.md
+  - SQLite Table
+- - tables/main.document_search_docsize.md
+  - SQLite Table
+- - tables/main.document_search_idx.md
+  - SQLite Table
+- - tables/main.documents.md
+  - SQLite Table
+- - views/main.document_summaries.md
+  - SQLite View
+- - views/main.document_titles.md
+  - SQLite View
+- - triggers/main.document_summaries%2Edocument_summaries_insert.md
+  - SQLite Trigger
+- - triggers/main.documents%2Edocuments_prevent_root_delete.md
+  - SQLite Trigger
+- - triggers/main.documents%2Edocuments_touch_updated_at.md
+  - SQLite Trigger

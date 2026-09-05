@@ -10,6 +10,17 @@ const SCHEMA: &str = include_str!("fixtures/sqlite/full_schema/schema.sql");
 const ANALYTICS_SCHEMA: &str = include_str!("fixtures/sqlite/full_schema/analytics.sql");
 const MULTI_SOURCE_CONFIG: &str = include_str!("fixtures/sqlite/multi_source/dbmd.toml");
 const DIRECTORY_CONFIG: &str = include_str!("fixtures/sqlite/directory/dbmd.toml");
+const OKF_CONFIG: &str = r#"
+[sources.app]
+backend = "sqlite"
+path = "${DBMD_TEST_DATABASE}"
+display_name = "Application"
+
+[artifact]
+sources = ["app"]
+format = { kind = "okf", version = "0.2" }
+destination = { directory = "database.okf" }
+"#;
 
 #[test]
 fn request_debug_lists_environment_names_without_values() {
@@ -140,6 +151,68 @@ fn atomically_renders_a_directory_artifact_without_stale_files() {
 }
 
 #[test]
+fn renders_a_deterministic_okf_v02_bundle_with_semantic_concepts() {
+    let project = TestProject::from_sqlite_fixture(OKF_CONFIG, SCHEMA, ANALYTICS_SCHEMA);
+    let output = project.path().join("database.okf");
+
+    let first = render(project.request()).expect("OKF bundle should render");
+    let first_files = read_tree(&output);
+    let second = render(project.request()).expect("OKF bundle should repeat");
+    let second_files = read_tree(&output);
+
+    assert_eq!(first, second);
+    assert_eq!(first_files, second_files);
+    assert!(first_files["index.md"].starts_with("---\nokf_version: \"0.2\"\n---\n\n"));
+    assert!(first_files.contains_key("app/index.md"));
+    assert!(first_files.contains_key("app/tables/main.accounts.md"));
+    assert!(first_files.contains_key("app/views/main.account_balances.md"));
+    for (path, contents) in &first_files {
+        if path.ends_with("index.md") {
+            continue;
+        }
+        assert!(contents.starts_with("---\ntype: \"SQLite "), "{path}");
+        assert!(contents.contains("\n---\n\n# "), "{path}");
+        for forbidden in ["Generated at", "stale_after", "log.md", "secret"] {
+            assert!(!contents.contains(forbidden), "{path} contains {forbidden}");
+        }
+    }
+}
+
+fn read_tree(root: &std::path::Path) -> BTreeMap<String, String> {
+    fn visit(
+        root: &std::path::Path,
+        directory: &std::path::Path,
+        files: &mut BTreeMap<String, String>,
+    ) {
+        let mut entries = fs::read_dir(directory)
+            .expect("artifact directory should be readable")
+            .collect::<Result<Vec<_>, _>>()
+            .expect("artifact entries should be readable");
+        entries.sort_by_key(std::fs::DirEntry::file_name);
+        for entry in entries {
+            let path = entry.path();
+            if path.is_dir() {
+                visit(root, &path, files);
+            } else {
+                let relative = path
+                    .strip_prefix(root)
+                    .expect("artifact path should be relative")
+                    .to_string_lossy()
+                    .replace(std::path::MAIN_SEPARATOR, "/");
+                files.insert(
+                    relative,
+                    fs::read_to_string(path).expect("OKF files should be UTF-8"),
+                );
+            }
+        }
+    }
+
+    let mut files = BTreeMap::new();
+    visit(root, root, &mut files);
+    files
+}
+
+#[test]
 fn configured_stdout_returns_single_file_without_writing_the_canonical_artifact() {
     let project = TestProject::from_sqlite_fixture(CONFIG, SCHEMA, ANALYTICS_SCHEMA);
 
@@ -175,8 +248,9 @@ fn output_override_does_not_require_environment_used_only_by_canonical_path() {
 backend = "sqlite"
 path = "app.db"
 
-[output]
-path = "${CANONICAL_OUTPUT}"
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "${CANONICAL_OUTPUT}" }
 "#;
     let project = TestProject::from_sqlite_fixture(config, SCHEMA, ANALYTICS_SCHEMA);
     let output = project.path().join("ALTERNATE.md");
@@ -220,11 +294,9 @@ fn directory_output_refuses_to_replace_the_project_root() {
 backend = "sqlite"
 path = "${DBMD_TEST_DATABASE}"
 
-[output]
-path = "."
-
-[output.layout]
-kind = "directory"
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { directory = "." }
 "#;
     let project = TestProject::from_sqlite_fixture(config, SCHEMA, ANALYTICS_SCHEMA);
     let marker = project.path().join("user-owned.txt");
@@ -257,11 +329,9 @@ fn directory_output_rejects_every_lexically_dangerous_destination() {
 backend = "sqlite"
 path = "{}"
 
-[output]
-path = "{}"
-
-[output.layout]
-kind = "directory"
+[artifact]
+format = {{ kind = "dbmd", source_layout = "auto" }}
+destination = {{ directory = "{}" }}
 "#,
             project.path().join("app.db").display(),
             destination
@@ -294,11 +364,9 @@ fn nested_config_refuses_to_replace_the_discovered_repository_root() {
 backend = "sqlite"
 path = "{}"
 
-[output]
-path = "{}"
-
-[output.layout]
-kind = "directory"
+[artifact]
+format = {{ kind = "dbmd", source_layout = "auto" }}
+destination = {{ directory = "{}" }}
 "#,
             project.path().join("app.db").display(),
             project.path().display()
@@ -328,11 +396,9 @@ fn directory_output_refuses_paths_inside_git_metadata() {
 backend = "sqlite"
 path = "${DBMD_TEST_DATABASE}"
 
-[output]
-path = ".git/generated-schema"
-
-[output.layout]
-kind = "directory"
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { directory = ".git/generated-schema" }
 "#;
     let project = TestProject::from_sqlite_fixture(config, SCHEMA, ANALYTICS_SCHEMA);
 
@@ -372,11 +438,9 @@ fn directory_output_refuses_a_symlinked_ancestor() {
 backend = "sqlite"
 path = "${DBMD_TEST_DATABASE}"
 
-[output]
-path = "linked/generated"
-
-[output.layout]
-kind = "directory"
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { directory = "linked/generated" }
 "#;
     let project = TestProject::from_sqlite_fixture(config, SCHEMA, ANALYTICS_SCHEMA);
     let target = project.path().join("user-owned");
@@ -397,10 +461,10 @@ fn configured_custom_template_profile_controls_rendering() {
 backend = "sqlite"
 path = "${DBMD_TEST_DATABASE}"
 
-[output]
-path = "DATABASE.md"
+[artifact]
 profile = "agent"
-
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 [templates]
 dir = "templates/dbmd"
 "#;
@@ -422,15 +486,49 @@ dir = "templates/dbmd"
 }
 
 #[test]
+fn okf_assembly_keeps_required_frontmatter_outside_custom_templates() {
+    let config = r#"
+[sources.app]
+backend = "sqlite"
+path = "${DBMD_TEST_DATABASE}"
+
+[artifact]
+format = { kind = "okf", version = "0.2" }
+destination = { directory = "database.okf" }
+[templates]
+dir = "templates/dbmd"
+"#;
+    let project = TestProject::from_sqlite_fixture(config, SCHEMA, ANALYTICS_SCHEMA);
+    let root = project.path().join("templates/dbmd");
+    write_complete_template_profile(&root);
+    fs::write(
+        root.join("agent/directory/table.md.j2"),
+        "# Custom {{ object.qualified_name }}\n",
+    )
+    .expect("custom table template should be written");
+
+    render(project.request()).expect("custom OKF profile should render");
+
+    let table = fs::read_to_string(
+        project
+            .path()
+            .join("database.okf/app/tables/main.accounts.md"),
+    )
+    .expect("custom OKF table should exist");
+    assert!(table.starts_with("---\ntype: \"SQLite Table\"\n---\n\n"));
+    assert!(table.contains("# Custom `main.accounts`"));
+}
+
+#[test]
 fn custom_template_preflight_fails_before_database_introspection() {
     let config = r#"
 [sources.app]
 backend = "sqlite"
 path = "missing.db"
 
-[output]
-path = "DATABASE.md"
-
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 [templates]
 dir = "templates/dbmd"
 "#;
@@ -459,16 +557,34 @@ fn stdout_layout_preflight_fails_before_database_introspection() {
 backend = "sqlite"
 path = "missing.db"
 
-[output]
-path = "database"
-
-[output.layout]
-kind = "directory"
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { directory = "database" }
 "#;
     let project = TestProject::from_sqlite_fixture(config, SCHEMA, ANALYTICS_SCHEMA);
 
     let error = render(project.request().to_stdout())
         .expect_err("directory stdout should fail during local preflight");
+
+    assert!(error.to_string().contains("stdout is available only"));
+    assert!(!error.to_string().contains("failed to open SQLite source"));
+}
+
+#[test]
+fn okf_stdout_preflight_fails_before_database_introspection() {
+    let config = r#"
+[sources.app]
+backend = "sqlite"
+path = "missing.db"
+
+[artifact]
+format = { kind = "okf", version = "0.2" }
+destination = { directory = "database.okf" }
+"#;
+    let project = TestProject::from_sqlite_fixture(config, SCHEMA, ANALYTICS_SCHEMA);
+
+    let error = render(project.request().to_stdout())
+        .expect_err("OKF stdout should fail during local preflight");
 
     assert!(error.to_string().contains("stdout is available only"));
     assert!(!error.to_string().contains("failed to open SQLite source"));
@@ -481,11 +597,9 @@ fn unsafe_output_preflight_fails_before_database_introspection() {
 backend = "sqlite"
 path = "missing.db"
 
-[output]
-path = "."
-
-[output.layout]
-kind = "directory"
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { directory = "." }
 "#;
     let project = TestProject::from_sqlite_fixture(config, SCHEMA, ANALYTICS_SCHEMA);
 
@@ -502,12 +616,9 @@ fn directory_render_failure_preserves_the_previous_complete_artifact() {
 backend = "sqlite"
 path = "${DBMD_TEST_DATABASE}"
 
-[output]
-path = "database"
-
-[output.layout]
-kind = "directory"
-
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { directory = "database" }
 [templates]
 dir = "templates/dbmd"
 "#;
@@ -541,6 +652,76 @@ dir = "templates/dbmd"
 }
 
 #[test]
+fn okf_template_failure_preserves_the_previous_complete_bundle() {
+    let config = r#"
+[sources.app]
+backend = "sqlite"
+path = "${DBMD_TEST_DATABASE}"
+
+[artifact]
+format = { kind = "okf", version = "0.2" }
+destination = { directory = "database.okf" }
+[templates]
+dir = "templates/dbmd"
+"#;
+    let project = TestProject::from_sqlite_fixture(config, SCHEMA, ANALYTICS_SCHEMA);
+    let root = project.path().join("templates/dbmd");
+    write_complete_template_profile(&root);
+    fs::write(
+        root.join("agent/directory/backends/sqlite/source.md.j2"),
+        "{{ source.data.value_that_does_not_exist }}",
+    )
+    .expect("failing OKF source template should be written");
+    let output = project.path().join("database.okf");
+    fs::create_dir(&output).expect("previous OKF bundle should be created");
+    fs::write(output.join("previous.md"), "previous OKF bundle\n")
+        .expect("previous OKF file should be written");
+
+    let error = render(project.request()).expect_err("OKF template execution should fail");
+
+    assert!(error.to_string().contains("template error"));
+    assert_eq!(
+        read_tree(&output),
+        BTreeMap::from([(
+            "previous.md".to_string(),
+            "previous OKF bundle\n".to_string(),
+        )])
+    );
+}
+
+#[test]
+fn multi_source_okf_root_index_preserves_configured_source_order() {
+    let config = r#"
+[sources.app]
+display_name = "Application"
+backend = "sqlite"
+path = "${DBMD_TEST_DATABASE}"
+
+[sources.analytics]
+display_name = "Analytics"
+backend = "sqlite"
+path = "${DBMD_TEST_ANALYTICS_DATABASE}"
+
+[artifact]
+sources = ["analytics", "app"]
+format = { kind = "okf", version = "0.2" }
+destination = { directory = "database.okf" }
+"#;
+    let project = TestProject::from_sqlite_fixture(config, SCHEMA, ANALYTICS_SCHEMA);
+
+    render(project.request()).expect("multi-source OKF bundle should render");
+
+    let root = fs::read_to_string(project.path().join("database.okf/index.md"))
+        .expect("OKF root index should exist");
+    let analytics = root.find("analytics/index.md").expect("analytics link");
+    let app = root.find("app/index.md").expect("app link");
+    assert!(
+        analytics < app,
+        "configured source order should be preserved: {root}"
+    );
+}
+
+#[test]
 fn nested_directory_layout_uses_source_identity_not_display_name_for_paths() {
     let config = r#"
 [sources.app]
@@ -548,12 +729,9 @@ backend = "sqlite"
 path = "${DBMD_TEST_DATABASE}"
 display_name = "Production Database"
 
-[output]
-path = "database"
-
-[output.layout]
-kind = "directory"
-source_layout = "nested"
+[artifact]
+format = { kind = "dbmd", source_layout = "nested" }
+destination = { directory = "database" }
 "#;
     let project = TestProject::from_sqlite_fixture(config, SCHEMA, ANALYTICS_SCHEMA);
 

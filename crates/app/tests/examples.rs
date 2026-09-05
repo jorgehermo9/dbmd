@@ -185,3 +185,10 @@ fn canonical_lifecycle_example_is_exact_fresh_deterministic_and_safe() {
     )
     .expect("canonical lifecycle example should execute");
 }
+
+#[test]
+fn okf_bundle_example_is_exact_fresh_deterministic_and_safe() {
+    let suite = load_suite();
+    run_example(suite.example("workflows/okf"), BTreeMap::new())
+        .expect("OKF bundle example should execute");
+}

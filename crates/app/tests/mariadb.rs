@@ -17,8 +17,9 @@ backend = "mariadb"
 url = "{}"
 schema = "test"
 
-[output]
-path = "DATABASE.md"
+[artifact]
+format = {{ kind = "dbmd", source_layout = "auto" }}
+destination = {{ file = "DATABASE.md" }}
 "#,
         server.url()
     ));

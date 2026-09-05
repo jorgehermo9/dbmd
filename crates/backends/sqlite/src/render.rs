@@ -1,6 +1,8 @@
 use std::fmt::Write as _;
 
-use dbmd_render::{code_block, inline_code, object_file_name, text, RenderSource, TemplateFile};
+use dbmd_render::{
+    code_block, inline_code, object_file_name, text, ConceptType, RenderSource, TemplateFile,
+};
 use serde::Serialize;
 
 use super::catalog::{
@@ -63,13 +65,31 @@ pub(crate) fn source(
         .tables
         .iter()
         .map(|object| {
-            presentation::directory_object("tables", "table.md.j2", &object.file_name, object)
+            presentation::directory_object(
+                "tables",
+                ConceptType::new("SQLite Table"),
+                "table.md.j2",
+                &object.file_name,
+                object,
+            )
         })
         .chain(data.views.iter().map(|object| {
-            presentation::directory_object("views", "view.md.j2", &object.file_name, object)
+            presentation::directory_object(
+                "views",
+                ConceptType::new("SQLite View"),
+                "view.md.j2",
+                &object.file_name,
+                object,
+            )
         }))
         .chain(data.triggers.iter().map(|object| {
-            presentation::directory_object("triggers", "trigger.md.j2", &object.file_name, object)
+            presentation::directory_object(
+                "triggers",
+                ConceptType::new("SQLite Trigger"),
+                "trigger.md.j2",
+                &object.file_name,
+                object,
+            )
         }))
         .collect();
     RenderSource::builder(

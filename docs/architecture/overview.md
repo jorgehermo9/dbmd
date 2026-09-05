@@ -23,6 +23,12 @@ Catalog adapters establish stable ordering and effective semantics before
 templates run. Templates choose layout; they do not repair catalog order or
 infer database rules.
 
+### Separate format from materialization
+
+Artifact formats own document conventions and internal organization.
+Destinations own physical shape and path. Text formats remain `String` through
+assembly; the filesystem and verifier consume explicit content byte views.
+
 ### Deep operation interfaces
 
 The CLI is a presentation layer over small application operations. The
@@ -107,11 +113,12 @@ CLI + dbmd.toml
   → RenderSource envelope
   → versioned RenderContext
   → common + selected backend template manifests
+  → selected format assembly
   → in-memory RenderedArtifact
   → stdout, atomic replacement, or verification comparison
 ```
 
-Template completeness and output-path safety are validated before connection
+Template completeness, format/destination compatibility, and destination-path safety are validated before connection
 where selected backend manifests are known from configuration. Expanded secrets
 never enter catalogs, render contexts, diagnostics, or generated artifacts.
 
@@ -140,10 +147,11 @@ dispatch, but no database driver, catalog query, or backend template body.
 ### Render
 
 `dbmd-render` owns the versioned presentation envelope, Markdown escaping and
-code fencing, strict MiniJinja execution, safe artifact-relative paths, and the
-single-file/directory in-memory artifact. It receives already-prepared
+code fencing, strict MiniJinja execution, safe artifact-relative paths, native
+dbmd and OKF assembly, and encoding-aware in-memory artifacts. It receives already-prepared
 `RenderSource` values containing opaque backend data and generic object
-manifests. It has no table/view/trigger/function branches.
+manifests with semantic concept types. It has no
+table/view/trigger/function branches.
 
 ### Application and CLI
 
@@ -165,3 +173,4 @@ code nor application orchestration reaches into concrete catalog fields.
 - [MariaDB backend coverage](../../crates/backends/mariadb/README.md)
 - [DuckDB backend coverage](../../crates/backends/duckdb/README.md)
 - [ADR-0005](../adr/0005-backend-owned-catalogs-and-templates.md)
+- [ADR-0006](../adr/0006-separate-artifact-format-and-destination.md)

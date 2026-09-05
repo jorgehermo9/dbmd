@@ -22,7 +22,7 @@ The initial product is a CLI lifecycle, not an MCP server or hosted service. Liv
 - Schema changes appear in normal pull-request diffs.
 - Deterministic ordering and compact presentation become product-critical.
 - Teams must regenerate and verify artifacts to avoid staleness.
-- Markdown cannot carry every machine-readable detail efficiently; optional companion formats require separate justification.
+- New machine-readable conventions require an explicit artifact-format contract rather than invisible metadata in native Markdown.
 
 ## Alternatives considered
 

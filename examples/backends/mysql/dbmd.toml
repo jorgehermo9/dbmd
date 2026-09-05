@@ -4,6 +4,7 @@ backend = "mysql"
 url = "${MYSQL_URL}"
 schema = "test"
 
-[output]
-path = "DATABASE.md"
+[artifact]
 sources = ["commerce"]
+format = { kind = "dbmd" }
+destination = { file = "DATABASE.md" }

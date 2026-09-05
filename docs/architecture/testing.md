@@ -54,13 +54,13 @@ database, template, filesystem dependency, or concrete backend catalog.
 
 Table-driven tests cover:
 
-- Valid single- and multi-source TOML.
+- Valid native-file, native-directory, and OKF-bundle TOML.
 - Source-ID validation.
 - Missing, duplicate, and empty selection.
 - CLI/config/default precedence.
 - Environment expansion and redaction.
-- Layout/flag incompatibilities.
-- Output-path resolution.
+- Format/version/destination and flag incompatibilities.
+- Destination-path resolution without shape changes.
 
 ### Backend compatibility integrations
 
@@ -80,7 +80,11 @@ semantic/model regressions from presentation changes.
 
 ### Golden Markdown tests
 
-Golden fixtures cover complete artifacts for each profile/layout/backend combination. Review output changes as product changes, not mechanical snapshot updates.
+Golden fixtures cover complete artifacts for each meaningful
+profile/format/backend combination. Review output changes as product changes,
+not mechanical snapshot updates. OKF coverage additionally checks reserved
+indexes, exact version frontmatter, semantic concept types, source-nested path
+stability, and preservation of backend Markdown bodies.
 
 Include difficult content:
 
@@ -134,6 +138,7 @@ Exercise the compiled binary through the CLI crate's `tests/e2e.rs` target for:
 - Credential-free explain output and render-override precedence.
 - Doctor's local default, explicit connection mode, all-source scope, and exit status.
 - Agent-instruction preview and explicit safe file update.
+- Representative OKF render, verify, unsupported-version, and incompatible-destination behavior.
 
 End-to-end tests remain deliberately focused on command coordination. Domain,
 introspection, rendering, configuration, and filesystem depth belong to their
@@ -211,15 +216,38 @@ SQL directories read-only into exact-version Compose services for humans, while
 CI applies them through the shared Testcontainers fixtures. Documentation and
 verification therefore cannot acquire separate schemas.
 
-The harness captures committed output before rendering, compares exact bytes
+The harness captures each committed artifact before rendering, compares exact bytes
 and file sets, verifies freshness, renders again for determinism, and rejects
 credentials, mapped endpoints, and temporary paths. Example cases remain
 application integrations; the SQLite quickstart additionally crosses the
 compiled CLI boundary as one representative E2E case. The full six-backend
 showcase runs in its own CI lane because execution cost does not redefine its
-test layer.
+test layer. A zero-container SQLite workflow demonstrates and verifies the OKF
+v0.2 bundle contract.
 
-Use Insta for structural and Markdown snapshots. Commit `.snap` files, review changes intentionally with `cargo insta review`, and run CI with snapshot updates disabled. Prefer ordinary assertions when a value is small enough to understand more clearly without a snapshot.
+Use Insta for structural and Markdown snapshots. Commit `.snap` files, review
+changes intentionally with `cargo insta review`, and run CI with snapshot
+updates disabled. Prefer ordinary assertions when a value is small enough to
+understand more clearly without a snapshot.
+
+Snapshot rendered output at the seam that owns the contract:
+
+- Renderer integrations own the complete file map and text for each artifact
+  format. These are the canonical native dbmd and OKF format snapshots.
+- Backend compatibility integrations own the ordered artifact-path to semantic-
+  type manifest. Backend Markdown remains covered by the backend's existing
+  focused presentation snapshots.
+- Application integrations snapshot materialized trees, drift reports, or
+  orchestration output only when filesystem or cross-layer behavior changes the
+  observable contract.
+- CLI E2E tests snapshot process output or one representative generated artifact
+  only when the process boundary adds behavior; they do not duplicate every
+  renderer snapshot.
+- Unit tests use direct assertions for path validation, encoding, frontmatter
+  escaping, and other small invariants.
+
+A format change therefore updates one complete renderer snapshot and only the
+additional layer snapshots whose own observable contracts changed.
 
 ## SQLite fixture matrix
 
@@ -302,7 +330,8 @@ test taxonomy:
   backend's compatibility integration and matching application integration in
   parallel.
 - **Tests / Integration / Application / Full example** composes all six
-  backends and verifies both canonical layouts from one example project.
+  backends and verifies the native file and directory artifacts from one
+  example project.
 - **CI** is the stable aggregate status for branch protection.
 
 Every Rust lane has a distinct dependency cache because its enabled features

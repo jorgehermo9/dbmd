@@ -6,7 +6,19 @@ This file defines the canonical product language for dbmd. It intentionally cont
 
 ### Agent-readable artifact
 
-The Markdown output produced by dbmd. It prioritizes explicit database semantics, compact navigation, deterministic diffs, and efficient use of an agent's context window. Use this term instead of the broader “database documentation” when referring to dbmd's primary output.
+The generated file or bundle produced by dbmd. It prioritizes explicit database semantics, compact navigation, deterministic diffs, and efficient use of an agent's context window. Current artifact formats contain UTF-8 Markdown. Use this term instead of the broader “database documentation” when referring to dbmd's primary output.
+
+### Artifact content
+
+The encoding-aware content of one generated artifact file. Text content is known-valid UTF-8; binary content is opaque bytes. Materialization and verification use the exact byte representation of either kind.
+
+### Artifact destination
+
+The paired physical shape and path where a canonical artifact is materialized. A destination is either one file path or one directory path. It does not define the document convention or organization inside that shape.
+
+### Artifact format
+
+The convention used to organize and describe an agent-readable artifact. A format owns its compatible physical shapes, internal organization, and any external version contract. The native `dbmd` format is intentionally unversioned; OKF requires an exact supported version.
 
 ### Backend
 
@@ -40,9 +52,17 @@ A backend-defined container used to qualify schema objects. PostgreSQL schemas, 
 
 A fact read directly from database catalog metadata.
 
-### Output layout
+### Format organization
 
-The file organization of an agent-readable artifact. The supported product concepts are `single_file` and `directory`; directory output may further use object-oriented or section-oriented files.
+The format-owned arrangement of sources, indexes, and concepts inside an artifact. Native dbmd organization includes its source-layout policy. OKF organization is fixed by the selected OKF contract and is always source-nested.
+
+### OKF bundle
+
+A directory artifact conforming to the exact Open Knowledge Format version selected in project configuration. It contains reserved index documents and semantic concept documents with required YAML frontmatter.
+
+### Physical shape
+
+Whether an artifact destination is one file or a directory tree. Physical shape is part of the destination and is distinct from format organization.
 
 ### Profile
 
@@ -81,5 +101,6 @@ A relevant fact that dbmd cannot determine confidently. Unknown is distinct from
 - A project configuration declares one or more sources and one canonical artifact.
 - Introspecting a source produces a source snapshot.
 - Selecting and ordering source snapshots produces a database context.
-- A profile, output layout, and template set transform a database context into an agent-readable artifact.
+- An artifact format, profile, and template set transform a database context into an agent-readable artifact.
+- The artifact destination pairs the generated artifact's physical shape with its canonical path.
 - Comparing a fresh artifact with the canonical artifact detects drift.

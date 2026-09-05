@@ -1,0 +1,9 @@
+[sources.app]
+display_name = "Application database"
+backend = "sqlite"
+path = "runtime/app.db"
+
+[artifact]
+sources = ["app"]
+format = { kind = "okf", version = "0.2" }
+destination = { directory = "database.okf" }

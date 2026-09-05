@@ -23,8 +23,9 @@ backend = "{backend}"
 url = "{url}"
 schema = "test"
 
-[output]
-path = "DATABASE.md"
+[artifact]
+format = {{ kind = "dbmd", source_layout = "auto" }}
+destination = {{ file = "DATABASE.md" }}
 "#
     ));
     let report = render(RenderRequest::new(config).to_stdout())

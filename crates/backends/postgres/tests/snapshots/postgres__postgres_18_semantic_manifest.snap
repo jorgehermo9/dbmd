@@ -1,0 +1,30 @@
+---
+source: crates/backends/postgres/tests/postgres.rs
+expression: semantic_manifest(&context)
+---
+- - database/database.dbmd_test_a0c534142c209f42.md
+  - PostgreSQL Database
+- - tables/temporal.accounts.md
+  - PostgreSQL Table
+- - tables/temporal.plan_assignments.md
+  - PostgreSQL Table
+- - tables/temporal.plan_versions.md
+  - PostgreSQL Table
+- - publications/publications.all_tables.md
+  - PostgreSQL Publication
+- - publications/publications.temporal_changes.md
+  - PostgreSQL Publication
+- - publications/publications.temporal_schema.md
+  - PostgreSQL Publication
+- - privileges/schema.public-pg_database_owner-PUBLIC-USAGE.md
+  - PostgreSQL Privilege
+- - privileges/schema.public-pg_database_owner-pg_database_owner-CREATE.md
+  - PostgreSQL Privilege
+- - privileges/schema.public-pg_database_owner-pg_database_owner-USAGE.md
+  - PostgreSQL Privilege
+- - collations/temporal.unicode_fast.md
+  - PostgreSQL Collation
+- - extensions/extensions.btree_gist.md
+  - PostgreSQL Extension
+- - extensions/extensions.plpgsql.md
+  - PostgreSQL Extension

@@ -3,10 +3,7 @@ display_name = "Application database"
 backend = "sqlite"
 path = "runtime/app.db"
 
-[output]
-path = "database"
+[artifact]
 sources = ["app"]
-
-[output.layout]
-kind = "directory"
-source_layout = "nested"
+format = { kind = "dbmd", source_layout = "nested" }
+destination = { directory = "database" }

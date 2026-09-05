@@ -5,14 +5,15 @@ use dbmd_relational::presentation::{
 };
 use dbmd_relational::{ForeignKeyAction, ForeignKeyMatch, IndexSortOrder};
 use dbmd_render::{
-    code_block, inline_code, object_file_name, text, RenderObject, RenderSource, TemplateFile,
+    code_block, inline_code, object_file_name, text, ConceptType, RenderObject, RenderSource,
+    TemplateFile,
 };
 use serde::Serialize;
 
 use super::{
     Account, Catalog, Column, Component, Constraint, ConstraintKind, DefaultRole, Index, Library,
-    LoadableFunction, Plugin, Privilege, ResourceGroup, RoleGrant, Routine, ServerDefinition,
-    SpatialReferenceSystem, Table, Tablespace, Trigger, View, ViewKind,
+    LoadableFunction, Plugin, Privilege, ResourceGroup, RoleGrant, Routine, RoutineKind,
+    ServerDefinition, SpatialReferenceSystem, Table, Tablespace, Trigger, View, ViewKind,
 };
 
 const SINGLE_FILE_TEMPLATE: &str = "backends/mysql/single_file/source.md.j2";
@@ -172,38 +173,118 @@ pub(crate) fn source(
         .tables
         .iter()
         .map(|value| {
-            presentation::directory_object("tables", "table.md.j2", &value.file_name, value)
+            presentation::directory_object(
+                "tables",
+                ConceptType::new("MySQL Table"),
+                "table.md.j2",
+                &value.file_name,
+                value,
+            )
         })
         .chain(data.views.iter().map(|value| {
-            presentation::directory_object("views", "view.md.j2", &value.file_name, value)
+            presentation::directory_object(
+                "views",
+                ConceptType::new("MySQL View"),
+                "view.md.j2",
+                &value.file_name,
+                value,
+            )
         }))
         .chain(data.triggers.iter().map(|value| {
-            presentation::directory_object("triggers", "trigger.md.j2", &value.file_name, value)
+            presentation::directory_object(
+                "triggers",
+                ConceptType::new("MySQL Trigger"),
+                "trigger.md.j2",
+                &value.file_name,
+                value,
+            )
         }))
-        .chain(data.routines.iter().map(|value| {
-            presentation::directory_object("routines", "function.md.j2", &value.file_name, value)
-        }))
+        .chain(
+            data.routines
+                .iter()
+                .zip(&catalog.routines)
+                .map(|(value, routine)| {
+                    presentation::directory_object(
+                        "routines",
+                        match routine.kind {
+                            RoutineKind::Function => ConceptType::new("MySQL Function"),
+                            RoutineKind::Procedure => ConceptType::new("MySQL Procedure"),
+                        },
+                        "function.md.j2",
+                        &value.file_name,
+                        value,
+                    )
+                }),
+        )
         .chain(data.events.iter().map(|value| {
-            presentation::directory_object("events", "function.md.j2", &value.file_name, value)
+            presentation::directory_object(
+                "events",
+                ConceptType::new("MySQL Event"),
+                "function.md.j2",
+                &value.file_name,
+                value,
+            )
         }))
-        .chain(directory_objects("libraries", &data.libraries))
-        .chain(directory_objects("servers", &data.servers))
+        .chain(directory_objects(
+            "libraries",
+            ConceptType::new("MySQL Component Library"),
+            &data.libraries,
+        ))
+        .chain(directory_objects(
+            "servers",
+            ConceptType::new("MySQL Foreign Server"),
+            &data.servers,
+        ))
         .chain(directory_objects(
             "spatial-reference-systems",
+            ConceptType::new("MySQL Spatial Reference System"),
             &data.spatial_reference_systems,
         ))
-        .chain(directory_objects("tablespaces", &data.tablespaces))
-        .chain(directory_objects("resource-groups", &data.resource_groups))
+        .chain(directory_objects(
+            "tablespaces",
+            ConceptType::new("MySQL Tablespace"),
+            &data.tablespaces,
+        ))
+        .chain(directory_objects(
+            "resource-groups",
+            ConceptType::new("MySQL Resource Group"),
+            &data.resource_groups,
+        ))
         .chain(directory_objects(
             "loadable-functions",
+            ConceptType::new("MySQL Loadable Function"),
             &data.loadable_functions,
         ))
-        .chain(directory_objects("plugins", &data.plugins))
-        .chain(directory_objects("components", &data.components))
-        .chain(directory_objects("accounts", &data.accounts))
-        .chain(directory_objects("role-grants", &data.role_grants))
-        .chain(directory_objects("default-roles", &data.default_roles))
-        .chain(directory_objects("privileges", &data.privileges))
+        .chain(directory_objects(
+            "plugins",
+            ConceptType::new("MySQL Plugin"),
+            &data.plugins,
+        ))
+        .chain(directory_objects(
+            "components",
+            ConceptType::new("MySQL Component"),
+            &data.components,
+        ))
+        .chain(directory_objects(
+            "accounts",
+            ConceptType::new("MySQL Account"),
+            &data.accounts,
+        ))
+        .chain(directory_objects(
+            "role-grants",
+            ConceptType::new("MySQL Role Grant"),
+            &data.role_grants,
+        ))
+        .chain(directory_objects(
+            "default-roles",
+            ConceptType::new("MySQL Default Role"),
+            &data.default_roles,
+        ))
+        .chain(directory_objects(
+            "privileges",
+            ConceptType::new("MySQL Privilege"),
+            &data.privileges,
+        ))
         .collect();
     RenderSource::builder(
         id.as_str(),
@@ -219,10 +300,17 @@ pub(crate) fn source(
 
 fn directory_objects<'a>(
     directory: &'static str,
+    concept_type: ConceptType,
     objects: &'a [RoutineView],
 ) -> impl Iterator<Item = RenderObject> + 'a {
     objects.iter().map(move |value| {
-        presentation::directory_object(directory, "function.md.j2", &value.file_name, value)
+        presentation::directory_object(
+            directory,
+            concept_type,
+            "function.md.j2",
+            &value.file_name,
+            value,
+        )
     })
 }
 

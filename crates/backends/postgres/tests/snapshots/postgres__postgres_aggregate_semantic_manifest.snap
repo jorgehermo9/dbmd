@@ -1,0 +1,34 @@
+---
+source: crates/backends/postgres/tests/postgres.rs
+expression: semantic_manifest(&context)
+---
+- - database/database.dbmd_test_97d6c320c70be050.md
+  - PostgreSQL Database
+- - functions/aggregates.collect_integer%28state%20integer%5B%5D%2C%20value%20integer%29.md
+  - PostgreSQL Function
+- - functions/aggregates.hypothetical_position%28state%20integer%5B%5D%2C%20hypothetical%20integer%29.md
+  - PostgreSQL Function
+- - functions/aggregates.pick_integer%28state%20integer%5B%5D%2C%20fraction%20double%20precision%29.md
+  - PostgreSQL Function
+- - functions/aggregates.total_combine%28left_state%20bigint%2C%20right_state%20bigint%29.md
+  - PostgreSQL Function
+- - functions/aggregates.total_final%28state%20bigint%29.md
+  - PostgreSQL Function
+- - functions/aggregates.total_inverse%28state%20bigint%2C%20value%20integer%29.md
+  - PostgreSQL Function
+- - functions/aggregates.total_step%28state%20bigint%2C%20value%20integer%29.md
+  - PostgreSQL Function
+- - aggregates/aggregates.hypothetical_position%28integer%20ORDER%20BY%20integer%29.md
+  - PostgreSQL Aggregate
+- - aggregates/aggregates.integer_total%28integer%29.md
+  - PostgreSQL Aggregate
+- - aggregates/aggregates.percentile_pick%28double%20precision%20ORDER%20BY%20integer%29.md
+  - PostgreSQL Aggregate
+- - privileges/schema.public-pg_database_owner-PUBLIC-USAGE.md
+  - PostgreSQL Privilege
+- - privileges/schema.public-pg_database_owner-pg_database_owner-CREATE.md
+  - PostgreSQL Privilege
+- - privileges/schema.public-pg_database_owner-pg_database_owner-USAGE.md
+  - PostgreSQL Privilege
+- - extensions/extensions.plpgsql.md
+  - PostgreSQL Extension

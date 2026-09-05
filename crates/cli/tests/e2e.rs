@@ -49,7 +49,7 @@ fn root_help_succeeds_without_project_state() {
     assert!(help.status.success());
     assert!(String::from_utf8(help.stdout)
         .expect("help should be UTF-8")
-        .contains("Generate agent-readable database schema markdown"));
+        .contains("Generate agent-readable database schema artifacts"));
 }
 
 #[test]
@@ -209,8 +209,9 @@ fn configured_stdout_prints_only_markdown_and_does_not_write_canonical_output() 
 backend = "sqlite"
 path = "app.db"
 
-[output]
-path = "DATABASE.md"
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 "#,
     );
 
@@ -228,6 +229,97 @@ path = "DATABASE.md"
 }
 
 #[test]
+fn okf_render_and_verify_cross_the_cli_process_boundary() {
+    let project = CliProject::new();
+    project.sqlite(
+        "app.db",
+        "CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT NOT NULL);",
+    );
+    project.write(
+        "dbmd.toml",
+        r#"
+[sources.app]
+backend = "sqlite"
+path = "app.db"
+
+[artifact]
+format = { kind = "okf", version = "0.2" }
+destination = { directory = "database.okf" }
+"#,
+    );
+
+    let explain = project.run(["explain"]);
+    let plan = String::from_utf8(explain.stdout).expect("OKF plan should be UTF-8");
+    assert!(explain.status.success());
+    assert!(plan.contains("database.okf (directory)"), "{plan}");
+    assert!(plan.contains("Format: okf 0.2"), "{plan}");
+    assert!(plan.contains("Organization: okf_bundle"), "{plan}");
+    assert!(plan.contains("Source layout: nested"), "{plan}");
+
+    let render = project.run(["render"]);
+
+    assert!(
+        render.status.success(),
+        "{}",
+        String::from_utf8_lossy(&render.stderr)
+    );
+    assert!(
+        fs::read_to_string(project.path().join("database.okf/index.md"))
+            .expect("OKF root index should exist")
+            .starts_with("---\nokf_version: \"0.2\"\n---")
+    );
+    assert!(
+        fs::read_to_string(project.path().join("database.okf/app/tables/main.users.md"))
+            .expect("OKF table concept should exist")
+            .starts_with("---\ntype: \"SQLite Table\"\n---")
+    );
+
+    let verify = project.run(["verify"]);
+    assert!(
+        verify.status.success(),
+        "{}",
+        String::from_utf8_lossy(&verify.stderr)
+    );
+}
+
+#[rstest]
+#[case::unsupported_version(
+    r#"format = { kind = "okf", version = "9.9" }
+destination = { directory = "database.okf" }"#,
+    "does not support version `9.9`"
+)]
+#[case::file_destination(
+    r#"format = { kind = "okf", version = "0.2" }
+destination = { file = "DATABASE.md" }"#,
+    "does not support a `file` destination"
+)]
+fn invalid_okf_contracts_fail_before_introspection(#[case] artifact: &str, #[case] expected: &str) {
+    let project = CliProject::new();
+    project.write(
+        "dbmd.toml",
+        format!(
+            r#"
+[sources.app]
+backend = "sqlite"
+path = "missing.db"
+
+[artifact]
+{artifact}
+"#
+        ),
+    );
+
+    let render = project.run(["render"]);
+    let stderr = String::from_utf8(render.stderr).expect("diagnostic should be UTF-8");
+
+    assert_eq!(render.status.code(), Some(1));
+    assert!(stderr.contains(expected), "{stderr}");
+    assert!(!stderr.contains("failed to open SQLite source"), "{stderr}");
+    assert!(!project.path().join("database.okf").exists());
+    assert!(!project.path().join("DATABASE.md").exists());
+}
+
+#[test]
 fn render_template_root_flag_replaces_the_configured_template_source() {
     let project = CliProject::new();
     project.sqlite("app.db", "CREATE TABLE users (id INTEGER PRIMARY KEY);");
@@ -238,8 +330,9 @@ fn render_template_root_flag_replaces_the_configured_template_source() {
 backend = "sqlite"
 path = "app.db"
 
-[output]
-path = "DATABASE.md"
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 "#,
     );
     let root = project.path().join("custom-templates");
@@ -337,9 +430,10 @@ path = "app.db"
 backend = "sqlite"
 path = "analytics.db"
 
-[output]
-path = "DATABASE.md"
+[artifact]
 sources = ["analytics", "app"]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 "#,
     );
 
@@ -414,8 +508,9 @@ fn verify_without_diff_reports_drift_compactly() {
 backend = "sqlite"
 path = "app.db"
 
-[output]
-path = "DATABASE.md"
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 "#,
     );
     fs::write(project.path().join("DATABASE.md"), "manual edit\n")
@@ -446,8 +541,9 @@ fn explain_prints_a_credential_free_local_plan() {
 backend = "postgres"
 url = "${DATABASE_URL}"
 
-[output]
-path = "DATABASE.md"
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 "#,
     );
 
@@ -480,9 +576,9 @@ fn explain_redacts_expanded_path_values_and_malformed_config_source_lines() {
 backend = "sqlite"
 path = "app.db"
 
-[output]
-path = "${OUTPUT_SECRET}/DATABASE.md"
-
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "${OUTPUT_SECRET}/DATABASE.md" }
 [templates]
 dir = "${TEMPLATE_SECRET}/dbmd"
 "#,
@@ -522,8 +618,9 @@ fn doctor_requires_explicit_connection_checks_and_uses_failure_exit_status() {
 backend = "sqlite"
 path = "missing.db"
 
-[output]
-path = "DATABASE.md"
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 "#,
     );
 
@@ -550,8 +647,9 @@ fn init_agents_prints_or_safely_updates_an_explicit_instruction_file() {
 backend = "sqlite"
 path = "app.db"
 
-[output]
-path = "DATABASE.md"
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 "#,
     );
 
