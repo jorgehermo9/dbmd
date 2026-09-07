@@ -2,507 +2,1263 @@
 source: crates/backends/mysql/tests/mysql.rs
 expression: semantic_manifest(&context)
 ---
-- - tables/test.accounts.md
-  - MySQL Table
-- - routines/test.rotate_accounts.md
-  - MySQL Procedure
-- - servers/server.dbmd_remote.md
-  - MySQL Foreign Server
-- - spatial-reference-systems/srs.33001.md
-  - MySQL Spatial Reference System
-- - tablespaces/tablespace.dbmd_general.md
-  - MySQL Tablespace
-- - tablespaces/tablespace.mysql.md
-  - MySQL Tablespace
-- - resource-groups/resource-group.dbmd_batch.md
-  - MySQL Resource Group
-- - loadable-functions/loadable-function.asynchronous_connection_failover_add_managed.md
-  - MySQL Loadable Function
-- - loadable-functions/loadable-function.asynchronous_connection_failover_add_source.md
-  - MySQL Loadable Function
-- - loadable-functions/loadable-function.asynchronous_connection_failover_delete_managed.md
-  - MySQL Loadable Function
-- - loadable-functions/loadable-function.asynchronous_connection_failover_delete_source.md
-  - MySQL Loadable Function
-- - loadable-functions/loadable-function.asynchronous_connection_failover_reset.md
-  - MySQL Loadable Function
-- - loadable-functions/loadable-function.innodb_redo_log_archive_flush.md
-  - MySQL Loadable Function
-- - loadable-functions/loadable-function.innodb_redo_log_archive_start.md
-  - MySQL Loadable Function
-- - loadable-functions/loadable-function.innodb_redo_log_archive_stop.md
-  - MySQL Loadable Function
-- - loadable-functions/loadable-function.innodb_redo_log_consumer_advance.md
-  - MySQL Loadable Function
-- - loadable-functions/loadable-function.innodb_redo_log_consumer_register.md
-  - MySQL Loadable Function
-- - loadable-functions/loadable-function.innodb_redo_log_consumer_unregister.md
-  - MySQL Loadable Function
-- - loadable-functions/loadable-function.innodb_redo_log_sharp_checkpoint.md
-  - MySQL Loadable Function
-- - loadable-functions/loadable-function.innodb_set_open_files_limit.md
-  - MySQL Loadable Function
-- - loadable-functions/loadable-function.mysqlx_error.md
-  - MySQL Loadable Function
-- - loadable-functions/loadable-function.mysqlx_generate_document_id.md
-  - MySQL Loadable Function
-- - loadable-functions/loadable-function.mysqlx_get_prepared_statement_id.md
-  - MySQL Loadable Function
-- - plugins/plugin.ARCHIVE.md
-  - MySQL Plugin
-- - plugins/plugin.auth_socket.md
-  - MySQL Plugin
-- - plugins/plugin.binlog.md
-  - MySQL Plugin
-- - plugins/plugin.BLACKHOLE.md
-  - MySQL Plugin
-- - plugins/plugin.caching_sha2_password.md
-  - MySQL Plugin
-- - plugins/plugin.CSV.md
-  - MySQL Plugin
-- - plugins/plugin.daemon_keyring_proxy_plugin.md
-  - MySQL Plugin
-- - plugins/plugin.FEDERATED.md
-  - MySQL Plugin
-- - plugins/plugin.InnoDB.md
-  - MySQL Plugin
-- - plugins/plugin.INNODB_BUFFER_PAGE.md
-  - MySQL Plugin
-- - plugins/plugin.INNODB_BUFFER_PAGE_LRU.md
-  - MySQL Plugin
-- - plugins/plugin.INNODB_BUFFER_POOL_STATS.md
-  - MySQL Plugin
-- - plugins/plugin.INNODB_CACHED_INDEXES.md
-  - MySQL Plugin
-- - plugins/plugin.INNODB_CMP.md
-  - MySQL Plugin
-- - plugins/plugin.INNODB_CMPMEM.md
-  - MySQL Plugin
-- - plugins/plugin.INNODB_CMPMEM_RESET.md
-  - MySQL Plugin
-- - plugins/plugin.INNODB_CMP_PER_INDEX.md
-  - MySQL Plugin
-- - plugins/plugin.INNODB_CMP_PER_INDEX_RESET.md
-  - MySQL Plugin
-- - plugins/plugin.INNODB_CMP_RESET.md
-  - MySQL Plugin
-- - plugins/plugin.INNODB_COLUMNS.md
-  - MySQL Plugin
-- - plugins/plugin.INNODB_FT_BEING_DELETED.md
-  - MySQL Plugin
-- - plugins/plugin.INNODB_FT_CONFIG.md
-  - MySQL Plugin
-- - plugins/plugin.INNODB_FT_DEFAULT_STOPWORD.md
-  - MySQL Plugin
-- - plugins/plugin.INNODB_FT_DELETED.md
-  - MySQL Plugin
-- - plugins/plugin.INNODB_FT_INDEX_CACHE.md
-  - MySQL Plugin
-- - plugins/plugin.INNODB_FT_INDEX_TABLE.md
-  - MySQL Plugin
-- - plugins/plugin.INNODB_INDEXES.md
-  - MySQL Plugin
-- - plugins/plugin.INNODB_METRICS.md
-  - MySQL Plugin
-- - plugins/plugin.INNODB_SESSION_TEMP_TABLESPACES.md
-  - MySQL Plugin
-- - plugins/plugin.INNODB_TABLES.md
-  - MySQL Plugin
-- - plugins/plugin.INNODB_TABLESPACES.md
-  - MySQL Plugin
-- - plugins/plugin.INNODB_TABLESTATS.md
-  - MySQL Plugin
-- - plugins/plugin.INNODB_TEMP_TABLE_INFO.md
-  - MySQL Plugin
-- - plugins/plugin.INNODB_TRX.md
-  - MySQL Plugin
-- - plugins/plugin.INNODB_VIRTUAL.md
-  - MySQL Plugin
-- - plugins/plugin.MEMORY.md
-  - MySQL Plugin
-- - plugins/plugin.MRG_MYISAM.md
-  - MySQL Plugin
-- - plugins/plugin.MyISAM.md
-  - MySQL Plugin
-- - plugins/plugin.mysqlx.md
-  - MySQL Plugin
-- - plugins/plugin.mysqlx_cache_cleaner.md
-  - MySQL Plugin
-- - plugins/plugin.ndbcluster.md
-  - MySQL Plugin
-- - plugins/plugin.ndbinfo.md
-  - MySQL Plugin
-- - plugins/plugin.ndb_transid_mysql_connection_map.md
-  - MySQL Plugin
-- - plugins/plugin.ngram.md
-  - MySQL Plugin
-- - plugins/plugin.PERFORMANCE_SCHEMA.md
-  - MySQL Plugin
-- - plugins/plugin.sha256_password.md
-  - MySQL Plugin
-- - plugins/plugin.TempTable.md
-  - MySQL Plugin
-- - components/component.file%3A%2F%2Fcomponent_validate_password.md
-  - MySQL Component
-- - accounts/account.dbmd_app%40%25.md
-  - MySQL Account
-- - accounts/account.dbmd_reader%40%25.md
-  - MySQL Account
-- - accounts/account.root%40%25.md
-  - MySQL Account
-- - accounts/account.root%40localhost.md
-  - MySQL Account
-- - role-grants/role-grant.dbmd_reader%40%25%20%E2%86%92%20dbmd_app%40%25.md
-  - MySQL Role Grant
-- - default-roles/default-role.dbmd_app%40%25%20defaults%20to%20dbmd_reader%40%25.md
-  - MySQL Default Role
-- - privileges/privilege.%27dbmd_app%27%40%27%25%27%20USAGE%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27dbmd_app%27%40%27%25%27%20PROXY%20on%20proxy%20account%20%27dbmd_reader%27%40%27%25%27.md
-  - MySQL Privilege
-- - privileges/privilege.%27dbmd_reader%27%40%27%25%27%20UPDATE%20on%20column%20test%2Eaccounts%2Eemail.md
-  - MySQL Privilege
-- - privileges/privilege.%27dbmd_reader%27%40%27%25%27%20USAGE%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27dbmd_reader%27%40%27%25%27%20Execute%20on%20procedure%20test%2Erotate_accounts.md
-  - MySQL Privilege
-- - privileges/privilege.%27dbmd_reader%27%40%27%25%27%20SELECT%20on%20schema%20test.md
-  - MySQL Privilege
-- - privileges/privilege.%27mysql%2Einfoschema%27%40%27localhost%27%20AUDIT_ABORT_EXEMPT%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27mysql%2Einfoschema%27%40%27localhost%27%20FIREWALL_EXEMPT%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27mysql%2Einfoschema%27%40%27localhost%27%20SELECT%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27mysql%2Einfoschema%27%40%27localhost%27%20SYSTEM_USER%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20AUDIT_ABORT_EXEMPT%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20AUTHENTICATION_POLICY_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20BACKUP_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20CLONE_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20CONNECTION_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20FIREWALL_EXEMPT%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20PERSIST_RO_VARIABLES_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20SESSION_VARIABLES_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20SHUTDOWN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20SUPER%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20SYSTEM_USER%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20SYSTEM_VARIABLES_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20SELECT%20on%20schema%20performance_schema.md
-  - MySQL Privilege
-- - privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20SELECT%20on%20table%20mysql%2Euser.md
-  - MySQL Privilege
-- - privileges/privilege.%27mysql%2Esys%27%40%27localhost%27%20AUDIT_ABORT_EXEMPT%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27mysql%2Esys%27%40%27localhost%27%20FIREWALL_EXEMPT%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27mysql%2Esys%27%40%27localhost%27%20SYSTEM_USER%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27mysql%2Esys%27%40%27localhost%27%20USAGE%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27mysql%2Esys%27%40%27localhost%27%20TRIGGER%20on%20schema%20sys.md
-  - MySQL Privilege
-- - privileges/privilege.%27mysql%2Esys%27%40%27localhost%27%20SELECT%20on%20table%20sys%2Esys_config.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20ALLOW_NONEXISTENT_DEFINER%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20ALTER%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20ALTER%20ROUTINE%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20APPLICATION_PASSWORD_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20AUDIT_ABORT_EXEMPT%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20AUDIT_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20AUTHENTICATION_POLICY_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20BACKUP_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20BINLOG_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20BINLOG_ENCRYPTION_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20CLONE_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20CONNECTION_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20CREATE%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20CREATE%20ROLE%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20CREATE%20ROUTINE%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20CREATE%20TABLESPACE%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20CREATE%20TEMPORARY%20TABLES%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20CREATE%20USER%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20CREATE%20VIEW%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20CREATE_SPATIAL_REFERENCE_SYSTEM%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20DELETE%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20DROP%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20DROP%20ROLE%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20ENCRYPTION_KEY_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20EVENT%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20EXECUTE%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20FILE%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20FIREWALL_EXEMPT%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20FLUSH_OPTIMIZER_COSTS%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20FLUSH_PRIVILEGES%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20FLUSH_STATUS%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20FLUSH_TABLES%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20FLUSH_USER_RESOURCES%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20GROUP_REPLICATION_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20GROUP_REPLICATION_STREAM%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20INDEX%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20INNODB_REDO_LOG_ARCHIVE%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20INNODB_REDO_LOG_ENABLE%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20INSERT%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20LOCK%20TABLES%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20MANAGE_DATA_MASKING_POLICY%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20OPTIMIZE_LOCAL_TABLE%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20PASSWORDLESS_USER_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20PERSIST_RO_VARIABLES_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20PROCESS%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20REFERENCES%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20RELOAD%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20REPLICATION%20CLIENT%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20REPLICATION%20SLAVE%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20REPLICATION_APPLIER%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20REPLICATION_SLAVE_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20RESOURCE_GROUP_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20RESOURCE_GROUP_USER%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20ROLE_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20SELECT%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20SENSITIVE_VARIABLES_OBSERVER%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20SERVICE_CONNECTION_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20SESSION_VARIABLES_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20SET_ANY_DEFINER%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20SHOW%20DATABASES%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20SHOW%20VIEW%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20SHOW_ROUTINE%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20SHUTDOWN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20SUPER%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20SYSTEM_USER%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20SYSTEM_VARIABLES_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20TABLE_ENCRYPTION_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20TELEMETRY_LOG_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20TRANSACTION_GTID_TAG%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20TRIGGER%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20UPDATE%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27%25%27%20XA_RECOVER_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20ALLOW_NONEXISTENT_DEFINER%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20ALTER%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20ALTER%20ROUTINE%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20APPLICATION_PASSWORD_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20AUDIT_ABORT_EXEMPT%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20AUDIT_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20AUTHENTICATION_POLICY_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20BACKUP_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20BINLOG_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20BINLOG_ENCRYPTION_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20CLONE_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20CONNECTION_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20CREATE%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20CREATE%20ROLE%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20CREATE%20ROUTINE%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20CREATE%20TABLESPACE%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20CREATE%20TEMPORARY%20TABLES%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20CREATE%20USER%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20CREATE%20VIEW%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20CREATE_SPATIAL_REFERENCE_SYSTEM%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20DELETE%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20DROP%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20DROP%20ROLE%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20ENCRYPTION_KEY_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20EVENT%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20EXECUTE%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20FILE%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20FIREWALL_EXEMPT%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20FLUSH_OPTIMIZER_COSTS%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20FLUSH_PRIVILEGES%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20FLUSH_STATUS%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20FLUSH_TABLES%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20FLUSH_USER_RESOURCES%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20GROUP_REPLICATION_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20GROUP_REPLICATION_STREAM%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20INDEX%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20INNODB_REDO_LOG_ARCHIVE%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20INNODB_REDO_LOG_ENABLE%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20INSERT%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20LOCK%20TABLES%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20MANAGE_DATA_MASKING_POLICY%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20OPTIMIZE_LOCAL_TABLE%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20PASSWORDLESS_USER_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20PERSIST_RO_VARIABLES_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20PROCESS%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20REFERENCES%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20RELOAD%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20REPLICATION%20CLIENT%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20REPLICATION%20SLAVE%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20REPLICATION_APPLIER%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20REPLICATION_SLAVE_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20RESOURCE_GROUP_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20RESOURCE_GROUP_USER%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20ROLE_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20SELECT%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20SENSITIVE_VARIABLES_OBSERVER%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20SERVICE_CONNECTION_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20SESSION_VARIABLES_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20SET_ANY_DEFINER%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20SHOW%20DATABASES%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20SHOW%20VIEW%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20SHOW_ROUTINE%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20SHUTDOWN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20SUPER%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20SYSTEM_USER%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20SYSTEM_VARIABLES_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20TABLE_ENCRYPTION_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20TELEMETRY_LOG_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20TRANSACTION_GTID_TAG%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20TRIGGER%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20UPDATE%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20XA_RECOVER_ADMIN%20on%20global%20%2A%2E%2A.md
-  - MySQL Privilege
-- - privileges/privilege.%27root%27%40%27localhost%27%20PROXY%20on%20proxy%20account%20%27%27%40%27%27.md
-  - MySQL Privilege
+- description: ~
+  path: tables/test.accounts.md
+  relationships: []
+  title: test.accounts
+  type: MySQL Table
+- description: ~
+  path: routines/test.rotate_accounts.md
+  relationships: []
+  title: test.rotate_accounts
+  type: MySQL Procedure
+- description: ~
+  path: servers/server.dbmd_remote.md
+  relationships: []
+  title: dbmd_remote
+  type: MySQL Foreign Server
+- description: Application-defined fixture SRS
+  path: spatial-reference-systems/srs.33001.md
+  relationships: []
+  title: dbmd geographic (33001)
+  type: MySQL Spatial Reference System
+- description: ~
+  path: tablespaces/tablespace.dbmd_general.md
+  relationships: []
+  title: dbmd_general
+  type: MySQL Tablespace
+- description: ~
+  path: tablespaces/tablespace.mysql.md
+  relationships: []
+  title: mysql
+  type: MySQL Tablespace
+- description: ~
+  path: resource-groups/resource-group.dbmd_batch.md
+  relationships: []
+  title: dbmd_batch
+  type: MySQL Resource Group
+- description: ~
+  path: loadable-functions/loadable-function.asynchronous_connection_failover_add_managed.md
+  relationships: []
+  title: asynchronous_connection_failover_add_managed
+  type: MySQL Loadable Function
+- description: ~
+  path: loadable-functions/loadable-function.asynchronous_connection_failover_add_source.md
+  relationships: []
+  title: asynchronous_connection_failover_add_source
+  type: MySQL Loadable Function
+- description: ~
+  path: loadable-functions/loadable-function.asynchronous_connection_failover_delete_managed.md
+  relationships: []
+  title: asynchronous_connection_failover_delete_managed
+  type: MySQL Loadable Function
+- description: ~
+  path: loadable-functions/loadable-function.asynchronous_connection_failover_delete_source.md
+  relationships: []
+  title: asynchronous_connection_failover_delete_source
+  type: MySQL Loadable Function
+- description: ~
+  path: loadable-functions/loadable-function.asynchronous_connection_failover_reset.md
+  relationships: []
+  title: asynchronous_connection_failover_reset
+  type: MySQL Loadable Function
+- description: ~
+  path: loadable-functions/loadable-function.innodb_redo_log_archive_flush.md
+  relationships: []
+  title: innodb_redo_log_archive_flush
+  type: MySQL Loadable Function
+- description: ~
+  path: loadable-functions/loadable-function.innodb_redo_log_archive_start.md
+  relationships: []
+  title: innodb_redo_log_archive_start
+  type: MySQL Loadable Function
+- description: ~
+  path: loadable-functions/loadable-function.innodb_redo_log_archive_stop.md
+  relationships: []
+  title: innodb_redo_log_archive_stop
+  type: MySQL Loadable Function
+- description: ~
+  path: loadable-functions/loadable-function.innodb_redo_log_consumer_advance.md
+  relationships: []
+  title: innodb_redo_log_consumer_advance
+  type: MySQL Loadable Function
+- description: ~
+  path: loadable-functions/loadable-function.innodb_redo_log_consumer_register.md
+  relationships: []
+  title: innodb_redo_log_consumer_register
+  type: MySQL Loadable Function
+- description: ~
+  path: loadable-functions/loadable-function.innodb_redo_log_consumer_unregister.md
+  relationships: []
+  title: innodb_redo_log_consumer_unregister
+  type: MySQL Loadable Function
+- description: ~
+  path: loadable-functions/loadable-function.innodb_redo_log_sharp_checkpoint.md
+  relationships: []
+  title: innodb_redo_log_sharp_checkpoint
+  type: MySQL Loadable Function
+- description: ~
+  path: loadable-functions/loadable-function.innodb_set_open_files_limit.md
+  relationships: []
+  title: innodb_set_open_files_limit
+  type: MySQL Loadable Function
+- description: ~
+  path: loadable-functions/loadable-function.mysqlx_error.md
+  relationships: []
+  title: mysqlx_error
+  type: MySQL Loadable Function
+- description: ~
+  path: loadable-functions/loadable-function.mysqlx_generate_document_id.md
+  relationships: []
+  title: mysqlx_generate_document_id
+  type: MySQL Loadable Function
+- description: ~
+  path: loadable-functions/loadable-function.mysqlx_get_prepared_statement_id.md
+  relationships: []
+  title: mysqlx_get_prepared_statement_id
+  type: MySQL Loadable Function
+- description: Archive storage engine
+  path: plugins/plugin.ARCHIVE.md
+  relationships: []
+  title: ARCHIVE
+  type: MySQL Plugin
+- description: Unix Socket based authentication
+  path: plugins/plugin.auth_socket.md
+  relationships: []
+  title: auth_socket
+  type: MySQL Plugin
+- description: This is a pseudo storage engine to represent the binlog in a transaction
+  path: plugins/plugin.binlog.md
+  relationships: []
+  title: binlog
+  type: MySQL Plugin
+- description: /dev/null storage engine (anything you write to it disappears)
+  path: plugins/plugin.BLACKHOLE.md
+  relationships: []
+  title: BLACKHOLE
+  type: MySQL Plugin
+- description: Caching sha2 authentication
+  path: plugins/plugin.caching_sha2_password.md
+  relationships: []
+  title: caching_sha2_password
+  type: MySQL Plugin
+- description: CSV storage engine
+  path: plugins/plugin.CSV.md
+  relationships: []
+  title: CSV
+  type: MySQL Plugin
+- description: A plugin that implements the keyring component services atop of the keyring plugin
+  path: plugins/plugin.daemon_keyring_proxy_plugin.md
+  relationships: []
+  title: daemon_keyring_proxy_plugin
+  type: MySQL Plugin
+- description: Federated MySQL storage engine
+  path: plugins/plugin.FEDERATED.md
+  relationships: []
+  title: FEDERATED
+  type: MySQL Plugin
+- description: "Supports transactions, row-level locking, and foreign keys"
+  path: plugins/plugin.InnoDB.md
+  relationships: []
+  title: InnoDB
+  type: MySQL Plugin
+- description: InnoDB Buffer Page Information
+  path: plugins/plugin.INNODB_BUFFER_PAGE.md
+  relationships: []
+  title: INNODB_BUFFER_PAGE
+  type: MySQL Plugin
+- description: InnoDB Buffer Page in LRU
+  path: plugins/plugin.INNODB_BUFFER_PAGE_LRU.md
+  relationships: []
+  title: INNODB_BUFFER_PAGE_LRU
+  type: MySQL Plugin
+- description: InnoDB Buffer Pool Statistics Information
+  path: plugins/plugin.INNODB_BUFFER_POOL_STATS.md
+  relationships: []
+  title: INNODB_BUFFER_POOL_STATS
+  type: MySQL Plugin
+- description: InnoDB cached indexes
+  path: plugins/plugin.INNODB_CACHED_INDEXES.md
+  relationships: []
+  title: INNODB_CACHED_INDEXES
+  type: MySQL Plugin
+- description: Statistics for the InnoDB compression
+  path: plugins/plugin.INNODB_CMP.md
+  relationships: []
+  title: INNODB_CMP
+  type: MySQL Plugin
+- description: Statistics for the InnoDB compressed buffer pool
+  path: plugins/plugin.INNODB_CMPMEM.md
+  relationships: []
+  title: INNODB_CMPMEM
+  type: MySQL Plugin
+- description: Statistics for the InnoDB compressed buffer pool; reset cumulated counts
+  path: plugins/plugin.INNODB_CMPMEM_RESET.md
+  relationships: []
+  title: INNODB_CMPMEM_RESET
+  type: MySQL Plugin
+- description: Statistics for the InnoDB compression (per index)
+  path: plugins/plugin.INNODB_CMP_PER_INDEX.md
+  relationships: []
+  title: INNODB_CMP_PER_INDEX
+  type: MySQL Plugin
+- description: Statistics for the InnoDB compression (per index); reset cumulated counts
+  path: plugins/plugin.INNODB_CMP_PER_INDEX_RESET.md
+  relationships: []
+  title: INNODB_CMP_PER_INDEX_RESET
+  type: MySQL Plugin
+- description: Statistics for the InnoDB compression; reset cumulated counts
+  path: plugins/plugin.INNODB_CMP_RESET.md
+  relationships: []
+  title: INNODB_CMP_RESET
+  type: MySQL Plugin
+- description: InnoDB INNODB_COLUMNS
+  path: plugins/plugin.INNODB_COLUMNS.md
+  relationships: []
+  title: INNODB_COLUMNS
+  type: MySQL Plugin
+- description: INNODB AUXILIARY FTS BEING DELETED TABLE
+  path: plugins/plugin.INNODB_FT_BEING_DELETED.md
+  relationships: []
+  title: INNODB_FT_BEING_DELETED
+  type: MySQL Plugin
+- description: INNODB AUXILIARY FTS CONFIG TABLE
+  path: plugins/plugin.INNODB_FT_CONFIG.md
+  relationships: []
+  title: INNODB_FT_CONFIG
+  type: MySQL Plugin
+- description: Default stopword list for InnDB Full Text Search
+  path: plugins/plugin.INNODB_FT_DEFAULT_STOPWORD.md
+  relationships: []
+  title: INNODB_FT_DEFAULT_STOPWORD
+  type: MySQL Plugin
+- description: INNODB AUXILIARY FTS DELETED TABLE
+  path: plugins/plugin.INNODB_FT_DELETED.md
+  relationships: []
+  title: INNODB_FT_DELETED
+  type: MySQL Plugin
+- description: INNODB AUXILIARY FTS INDEX CACHED
+  path: plugins/plugin.INNODB_FT_INDEX_CACHE.md
+  relationships: []
+  title: INNODB_FT_INDEX_CACHE
+  type: MySQL Plugin
+- description: INNODB AUXILIARY FTS INDEX TABLE
+  path: plugins/plugin.INNODB_FT_INDEX_TABLE.md
+  relationships: []
+  title: INNODB_FT_INDEX_TABLE
+  type: MySQL Plugin
+- description: InnoDB INNODB_INDEXES
+  path: plugins/plugin.INNODB_INDEXES.md
+  relationships: []
+  title: INNODB_INDEXES
+  type: MySQL Plugin
+- description: InnoDB Metrics Info
+  path: plugins/plugin.INNODB_METRICS.md
+  relationships: []
+  title: INNODB_METRICS
+  type: MySQL Plugin
+- description: InnoDB Session Temporary tablespaces
+  path: plugins/plugin.INNODB_SESSION_TEMP_TABLESPACES.md
+  relationships: []
+  title: INNODB_SESSION_TEMP_TABLESPACES
+  type: MySQL Plugin
+- description: InnoDB INNODB_TABLES
+  path: plugins/plugin.INNODB_TABLES.md
+  relationships: []
+  title: INNODB_TABLES
+  type: MySQL Plugin
+- description: InnoDB INNODB_TABLESPACES
+  path: plugins/plugin.INNODB_TABLESPACES.md
+  relationships: []
+  title: INNODB_TABLESPACES
+  type: MySQL Plugin
+- description: InnoDB INNODB_TABLESTATS
+  path: plugins/plugin.INNODB_TABLESTATS.md
+  relationships: []
+  title: INNODB_TABLESTATS
+  type: MySQL Plugin
+- description: InnoDB Temp Table Stats
+  path: plugins/plugin.INNODB_TEMP_TABLE_INFO.md
+  relationships: []
+  title: INNODB_TEMP_TABLE_INFO
+  type: MySQL Plugin
+- description: InnoDB transactions
+  path: plugins/plugin.INNODB_TRX.md
+  relationships: []
+  title: INNODB_TRX
+  type: MySQL Plugin
+- description: InnoDB INNODB_VIRTUAL
+  path: plugins/plugin.INNODB_VIRTUAL.md
+  relationships: []
+  title: INNODB_VIRTUAL
+  type: MySQL Plugin
+- description: "Hash based, stored in memory, useful for temporary tables"
+  path: plugins/plugin.MEMORY.md
+  relationships: []
+  title: MEMORY
+  type: MySQL Plugin
+- description: Collection of identical MyISAM tables
+  path: plugins/plugin.MRG_MYISAM.md
+  relationships: []
+  title: MRG_MYISAM
+  type: MySQL Plugin
+- description: MyISAM storage engine
+  path: plugins/plugin.MyISAM.md
+  relationships: []
+  title: MyISAM
+  type: MySQL Plugin
+- description: X Plugin for MySQL
+  path: plugins/plugin.mysqlx.md
+  relationships: []
+  title: mysqlx
+  type: MySQL Plugin
+- description: Cache cleaner for sha2 authentication in X plugin
+  path: plugins/plugin.mysqlx_cache_cleaner.md
+  relationships: []
+  title: mysqlx_cache_cleaner
+  type: MySQL Plugin
+- description: "Clustered, fault-tolerant tables"
+  path: plugins/plugin.ndbcluster.md
+  relationships: []
+  title: ndbcluster
+  type: MySQL Plugin
+- description: MySQL Cluster system information storage engine
+  path: plugins/plugin.ndbinfo.md
+  relationships: []
+  title: ndbinfo
+  type: MySQL Plugin
+- description: Map between MySQL connection ID and NDB transaction ID
+  path: plugins/plugin.ndb_transid_mysql_connection_map.md
+  relationships: []
+  title: ndb_transid_mysql_connection_map
+  type: MySQL Plugin
+- description: Ngram Full-Text Parser
+  path: plugins/plugin.ngram.md
+  relationships: []
+  title: ngram
+  type: MySQL Plugin
+- description: Performance Schema
+  path: plugins/plugin.PERFORMANCE_SCHEMA.md
+  relationships: []
+  title: PERFORMANCE_SCHEMA
+  type: MySQL Plugin
+- description: SHA256 password authentication
+  path: plugins/plugin.sha256_password.md
+  relationships: []
+  title: sha256_password
+  type: MySQL Plugin
+- description: InnoDB temporary storage engine
+  path: plugins/plugin.TempTable.md
+  relationships: []
+  title: TempTable
+  type: MySQL Plugin
+- description: ~
+  path: components/component.file%3A%2F%2Fcomponent_validate_password.md
+  relationships: []
+  title: "file://component_validate_password"
+  type: MySQL Component
+- description: dbmd application account
+  path: accounts/account.dbmd_app%40%25.md
+  relationships: []
+  title: dbmd_app@%
+  type: MySQL Account
+- description: ~
+  path: accounts/account.dbmd_reader%40%25.md
+  relationships: []
+  title: dbmd_reader@%
+  type: MySQL Account
+- description: ~
+  path: accounts/account.root%40%25.md
+  relationships: []
+  title: root@%
+  type: MySQL Account
+- description: ~
+  path: accounts/account.root%40localhost.md
+  relationships: []
+  title: root@localhost
+  type: MySQL Account
+- description: ~
+  path: role-grants/role-grant.dbmd_reader%40%25%20%E2%86%92%20dbmd_app%40%25.md
+  relationships: []
+  title: dbmd_reader@% → dbmd_app@%
+  type: MySQL Role Grant
+- description: ~
+  path: default-roles/default-role.dbmd_app%40%25%20defaults%20to%20dbmd_reader%40%25.md
+  relationships: []
+  title: dbmd_app@% defaults to dbmd_reader@%
+  type: MySQL Default Role
+- description: ~
+  path: privileges/privilege.%27dbmd_app%27%40%27%25%27%20USAGE%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'dbmd_app'@'%' USAGE on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27dbmd_app%27%40%27%25%27%20PROXY%20on%20proxy%20account%20%27dbmd_reader%27%40%27%25%27.md
+  relationships: []
+  title: "'dbmd_app'@'%' PROXY on proxy account 'dbmd_reader'@'%'"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27dbmd_reader%27%40%27%25%27%20UPDATE%20on%20column%20test%2Eaccounts%2Eemail.md
+  relationships: []
+  title: "'dbmd_reader'@'%' UPDATE on column test.accounts.email"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27dbmd_reader%27%40%27%25%27%20USAGE%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'dbmd_reader'@'%' USAGE on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27dbmd_reader%27%40%27%25%27%20Execute%20on%20procedure%20test%2Erotate_accounts.md
+  relationships: []
+  title: "'dbmd_reader'@'%' Execute on procedure test.rotate_accounts"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27dbmd_reader%27%40%27%25%27%20SELECT%20on%20schema%20test.md
+  relationships: []
+  title: "'dbmd_reader'@'%' SELECT on schema test"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27mysql%2Einfoschema%27%40%27localhost%27%20AUDIT_ABORT_EXEMPT%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'mysql.infoschema'@'localhost' AUDIT_ABORT_EXEMPT on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27mysql%2Einfoschema%27%40%27localhost%27%20FIREWALL_EXEMPT%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'mysql.infoschema'@'localhost' FIREWALL_EXEMPT on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27mysql%2Einfoschema%27%40%27localhost%27%20SELECT%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'mysql.infoschema'@'localhost' SELECT on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27mysql%2Einfoschema%27%40%27localhost%27%20SYSTEM_USER%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'mysql.infoschema'@'localhost' SYSTEM_USER on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20AUDIT_ABORT_EXEMPT%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'mysql.session'@'localhost' AUDIT_ABORT_EXEMPT on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20AUTHENTICATION_POLICY_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'mysql.session'@'localhost' AUTHENTICATION_POLICY_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20BACKUP_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'mysql.session'@'localhost' BACKUP_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20CLONE_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'mysql.session'@'localhost' CLONE_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20CONNECTION_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'mysql.session'@'localhost' CONNECTION_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20FIREWALL_EXEMPT%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'mysql.session'@'localhost' FIREWALL_EXEMPT on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20PERSIST_RO_VARIABLES_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'mysql.session'@'localhost' PERSIST_RO_VARIABLES_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20SESSION_VARIABLES_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'mysql.session'@'localhost' SESSION_VARIABLES_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20SHUTDOWN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'mysql.session'@'localhost' SHUTDOWN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20SUPER%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'mysql.session'@'localhost' SUPER on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20SYSTEM_USER%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'mysql.session'@'localhost' SYSTEM_USER on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20SYSTEM_VARIABLES_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'mysql.session'@'localhost' SYSTEM_VARIABLES_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20SELECT%20on%20schema%20performance_schema.md
+  relationships: []
+  title: "'mysql.session'@'localhost' SELECT on schema performance_schema"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27mysql%2Esession%27%40%27localhost%27%20SELECT%20on%20table%20mysql%2Euser.md
+  relationships: []
+  title: "'mysql.session'@'localhost' SELECT on table mysql.user"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27mysql%2Esys%27%40%27localhost%27%20AUDIT_ABORT_EXEMPT%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'mysql.sys'@'localhost' AUDIT_ABORT_EXEMPT on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27mysql%2Esys%27%40%27localhost%27%20FIREWALL_EXEMPT%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'mysql.sys'@'localhost' FIREWALL_EXEMPT on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27mysql%2Esys%27%40%27localhost%27%20SYSTEM_USER%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'mysql.sys'@'localhost' SYSTEM_USER on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27mysql%2Esys%27%40%27localhost%27%20USAGE%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'mysql.sys'@'localhost' USAGE on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27mysql%2Esys%27%40%27localhost%27%20TRIGGER%20on%20schema%20sys.md
+  relationships: []
+  title: "'mysql.sys'@'localhost' TRIGGER on schema sys"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27mysql%2Esys%27%40%27localhost%27%20SELECT%20on%20table%20sys%2Esys_config.md
+  relationships: []
+  title: "'mysql.sys'@'localhost' SELECT on table sys.sys_config"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20ALLOW_NONEXISTENT_DEFINER%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' ALLOW_NONEXISTENT_DEFINER on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20ALTER%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' ALTER on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20ALTER%20ROUTINE%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' ALTER ROUTINE on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20APPLICATION_PASSWORD_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' APPLICATION_PASSWORD_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20AUDIT_ABORT_EXEMPT%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' AUDIT_ABORT_EXEMPT on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20AUDIT_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' AUDIT_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20AUTHENTICATION_POLICY_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' AUTHENTICATION_POLICY_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20BACKUP_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' BACKUP_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20BINLOG_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' BINLOG_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20BINLOG_ENCRYPTION_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' BINLOG_ENCRYPTION_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20CLONE_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' CLONE_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20CONNECTION_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' CONNECTION_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20CREATE%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' CREATE on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20CREATE%20ROLE%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' CREATE ROLE on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20CREATE%20ROUTINE%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' CREATE ROUTINE on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20CREATE%20TABLESPACE%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' CREATE TABLESPACE on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20CREATE%20TEMPORARY%20TABLES%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' CREATE TEMPORARY TABLES on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20CREATE%20USER%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' CREATE USER on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20CREATE%20VIEW%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' CREATE VIEW on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20CREATE_SPATIAL_REFERENCE_SYSTEM%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' CREATE_SPATIAL_REFERENCE_SYSTEM on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20DELETE%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' DELETE on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20DROP%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' DROP on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20DROP%20ROLE%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' DROP ROLE on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20ENCRYPTION_KEY_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' ENCRYPTION_KEY_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20EVENT%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' EVENT on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20EXECUTE%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' EXECUTE on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20FILE%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' FILE on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20FIREWALL_EXEMPT%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' FIREWALL_EXEMPT on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20FLUSH_OPTIMIZER_COSTS%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' FLUSH_OPTIMIZER_COSTS on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20FLUSH_PRIVILEGES%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' FLUSH_PRIVILEGES on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20FLUSH_STATUS%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' FLUSH_STATUS on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20FLUSH_TABLES%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' FLUSH_TABLES on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20FLUSH_USER_RESOURCES%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' FLUSH_USER_RESOURCES on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20GROUP_REPLICATION_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' GROUP_REPLICATION_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20GROUP_REPLICATION_STREAM%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' GROUP_REPLICATION_STREAM on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20INDEX%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' INDEX on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20INNODB_REDO_LOG_ARCHIVE%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' INNODB_REDO_LOG_ARCHIVE on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20INNODB_REDO_LOG_ENABLE%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' INNODB_REDO_LOG_ENABLE on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20INSERT%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' INSERT on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20LOCK%20TABLES%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' LOCK TABLES on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20MANAGE_DATA_MASKING_POLICY%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' MANAGE_DATA_MASKING_POLICY on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20OPTIMIZE_LOCAL_TABLE%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' OPTIMIZE_LOCAL_TABLE on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20PASSWORDLESS_USER_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' PASSWORDLESS_USER_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20PERSIST_RO_VARIABLES_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' PERSIST_RO_VARIABLES_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20PROCESS%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' PROCESS on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20REFERENCES%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' REFERENCES on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20RELOAD%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' RELOAD on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20REPLICATION%20CLIENT%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' REPLICATION CLIENT on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20REPLICATION%20SLAVE%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' REPLICATION SLAVE on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20REPLICATION_APPLIER%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' REPLICATION_APPLIER on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20REPLICATION_SLAVE_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' REPLICATION_SLAVE_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20RESOURCE_GROUP_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' RESOURCE_GROUP_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20RESOURCE_GROUP_USER%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' RESOURCE_GROUP_USER on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20ROLE_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' ROLE_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20SELECT%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' SELECT on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20SENSITIVE_VARIABLES_OBSERVER%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' SENSITIVE_VARIABLES_OBSERVER on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20SERVICE_CONNECTION_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' SERVICE_CONNECTION_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20SESSION_VARIABLES_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' SESSION_VARIABLES_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20SET_ANY_DEFINER%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' SET_ANY_DEFINER on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20SHOW%20DATABASES%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' SHOW DATABASES on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20SHOW%20VIEW%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' SHOW VIEW on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20SHOW_ROUTINE%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' SHOW_ROUTINE on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20SHUTDOWN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' SHUTDOWN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20SUPER%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' SUPER on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20SYSTEM_USER%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' SYSTEM_USER on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20SYSTEM_VARIABLES_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' SYSTEM_VARIABLES_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20TABLE_ENCRYPTION_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' TABLE_ENCRYPTION_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20TELEMETRY_LOG_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' TELEMETRY_LOG_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20TRANSACTION_GTID_TAG%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' TRANSACTION_GTID_TAG on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20TRIGGER%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' TRIGGER on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20UPDATE%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' UPDATE on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27%25%27%20XA_RECOVER_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'%' XA_RECOVER_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20ALLOW_NONEXISTENT_DEFINER%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' ALLOW_NONEXISTENT_DEFINER on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20ALTER%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' ALTER on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20ALTER%20ROUTINE%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' ALTER ROUTINE on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20APPLICATION_PASSWORD_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' APPLICATION_PASSWORD_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20AUDIT_ABORT_EXEMPT%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' AUDIT_ABORT_EXEMPT on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20AUDIT_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' AUDIT_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20AUTHENTICATION_POLICY_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' AUTHENTICATION_POLICY_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20BACKUP_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' BACKUP_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20BINLOG_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' BINLOG_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20BINLOG_ENCRYPTION_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' BINLOG_ENCRYPTION_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20CLONE_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' CLONE_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20CONNECTION_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' CONNECTION_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20CREATE%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' CREATE on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20CREATE%20ROLE%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' CREATE ROLE on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20CREATE%20ROUTINE%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' CREATE ROUTINE on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20CREATE%20TABLESPACE%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' CREATE TABLESPACE on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20CREATE%20TEMPORARY%20TABLES%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' CREATE TEMPORARY TABLES on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20CREATE%20USER%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' CREATE USER on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20CREATE%20VIEW%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' CREATE VIEW on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20CREATE_SPATIAL_REFERENCE_SYSTEM%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' CREATE_SPATIAL_REFERENCE_SYSTEM on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20DELETE%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' DELETE on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20DROP%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' DROP on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20DROP%20ROLE%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' DROP ROLE on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20ENCRYPTION_KEY_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' ENCRYPTION_KEY_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20EVENT%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' EVENT on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20EXECUTE%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' EXECUTE on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20FILE%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' FILE on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20FIREWALL_EXEMPT%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' FIREWALL_EXEMPT on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20FLUSH_OPTIMIZER_COSTS%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' FLUSH_OPTIMIZER_COSTS on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20FLUSH_PRIVILEGES%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' FLUSH_PRIVILEGES on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20FLUSH_STATUS%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' FLUSH_STATUS on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20FLUSH_TABLES%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' FLUSH_TABLES on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20FLUSH_USER_RESOURCES%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' FLUSH_USER_RESOURCES on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20GROUP_REPLICATION_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' GROUP_REPLICATION_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20GROUP_REPLICATION_STREAM%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' GROUP_REPLICATION_STREAM on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20INDEX%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' INDEX on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20INNODB_REDO_LOG_ARCHIVE%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' INNODB_REDO_LOG_ARCHIVE on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20INNODB_REDO_LOG_ENABLE%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' INNODB_REDO_LOG_ENABLE on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20INSERT%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' INSERT on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20LOCK%20TABLES%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' LOCK TABLES on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20MANAGE_DATA_MASKING_POLICY%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' MANAGE_DATA_MASKING_POLICY on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20OPTIMIZE_LOCAL_TABLE%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' OPTIMIZE_LOCAL_TABLE on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20PASSWORDLESS_USER_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' PASSWORDLESS_USER_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20PERSIST_RO_VARIABLES_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' PERSIST_RO_VARIABLES_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20PROCESS%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' PROCESS on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20REFERENCES%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' REFERENCES on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20RELOAD%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' RELOAD on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20REPLICATION%20CLIENT%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' REPLICATION CLIENT on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20REPLICATION%20SLAVE%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' REPLICATION SLAVE on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20REPLICATION_APPLIER%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' REPLICATION_APPLIER on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20REPLICATION_SLAVE_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' REPLICATION_SLAVE_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20RESOURCE_GROUP_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' RESOURCE_GROUP_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20RESOURCE_GROUP_USER%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' RESOURCE_GROUP_USER on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20ROLE_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' ROLE_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20SELECT%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' SELECT on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20SENSITIVE_VARIABLES_OBSERVER%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' SENSITIVE_VARIABLES_OBSERVER on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20SERVICE_CONNECTION_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' SERVICE_CONNECTION_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20SESSION_VARIABLES_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' SESSION_VARIABLES_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20SET_ANY_DEFINER%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' SET_ANY_DEFINER on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20SHOW%20DATABASES%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' SHOW DATABASES on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20SHOW%20VIEW%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' SHOW VIEW on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20SHOW_ROUTINE%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' SHOW_ROUTINE on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20SHUTDOWN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' SHUTDOWN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20SUPER%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' SUPER on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20SYSTEM_USER%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' SYSTEM_USER on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20SYSTEM_VARIABLES_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' SYSTEM_VARIABLES_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20TABLE_ENCRYPTION_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' TABLE_ENCRYPTION_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20TELEMETRY_LOG_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' TELEMETRY_LOG_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20TRANSACTION_GTID_TAG%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' TRANSACTION_GTID_TAG on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20TRIGGER%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' TRIGGER on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20UPDATE%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' UPDATE on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20XA_RECOVER_ADMIN%20on%20global%20%2A%2E%2A.md
+  relationships: []
+  title: "'root'@'localhost' XA_RECOVER_ADMIN on global *.*"
+  type: MySQL Privilege
+- description: ~
+  path: privileges/privilege.%27root%27%40%27localhost%27%20PROXY%20on%20proxy%20account%20%27%27%40%27%27.md
+  relationships: []
+  title: "'root'@'localhost' PROXY on proxy account ''@''"
+  type: MySQL Privilege

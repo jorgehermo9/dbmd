@@ -2,63 +2,183 @@
 source: crates/backends/clickhouse/tests/clickhouse.rs
 expression: semantic_manifest(&context)
 ---
-- - tables/analytics.country_names.md
-  - ClickHouse Table
-- - tables/analytics.country_rates.md
-  - ClickHouse Table
-- - tables/analytics.country_source.md
-  - ClickHouse Table
-- - tables/analytics.event_counts.md
-  - ClickHouse Table
-- - tables/analytics.events.md
-  - ClickHouse Table
-- - tables/analytics.modern_storage.md
-  - ClickHouse Table
-- - tables/analytics.refresh_rollups.md
-  - ClickHouse Table
-- - tables/analytics.refresh_snapshots.md
-  - ClickHouse Table
-- - tables/analytics.remote_accounts.md
-  - ClickHouse Table
-- - tables/analytics.retention_matrix.md
-  - ClickHouse Table
-- - tables/analytics.retention_rollup.md
-  - ClickHouse Table
-- - tables/analytics.s3_archive.md
-  - ClickHouse Table
-- - tables/analytics.window_event_counts.md
-  - ClickHouse Table
-- - views/analytics.active_events.md
-  - ClickHouse View
-- - views/analytics.event_counts_mv.md
-  - ClickHouse View
-- - views/analytics.events_by_tenant.md
-  - ClickHouse View
-- - views/analytics.refresh_base.md
-  - ClickHouse View
-- - views/analytics.refresh_dependent.md
-  - ClickHouse View
-- - views/analytics.windowed_events.md
-  - ClickHouse View
-- - views/analytics.windowed_events_owned.md
-  - ClickHouse View
-- - functions/global.analytics_normalize.md
-  - ClickHouse Function
-- - access-and-workloads/user.analytics_service.md
-  - ClickHouse User
-- - access-and-workloads/role.analytics_reader.md
-  - ClickHouse Role
-- - access-and-workloads/row-policy.tenant_events%20ON%20analytics%2Eevents.md
-  - ClickHouse Row Policy
-- - access-and-workloads/quota.analytics_quota.md
-  - ClickHouse Quota
-- - access-and-workloads/settings-profile.analytics_profile.md
-  - ClickHouse Settings Profile
-- - access-and-workloads/named-collection.analytics_remote.md
-  - ClickHouse Named Collection
-- - access-and-workloads/resource.analytics_cpu.md
-  - ClickHouse Resource
-- - access-and-workloads/workload.analytics_all.md
-  - ClickHouse Workload
-- - access-and-workloads/workload.analytics_interactive.md
-  - ClickHouse Workload
+- description: ~
+  path: tables/analytics.country_names.md
+  relationships:
+    - relation: Loads after
+      target: tables/analytics.country_source.md
+  title: analytics.country_names
+  type: ClickHouse Dictionary
+- description: ~
+  path: tables/analytics.country_rates.md
+  relationships:
+    - relation: Loads after
+      target: tables/analytics.country_source.md
+  title: analytics.country_rates
+  type: ClickHouse Dictionary
+- description: ~
+  path: tables/analytics.country_source.md
+  relationships:
+    - relation: Loads before
+      target: tables/analytics.country_names.md
+    - relation: Loads before
+      target: tables/analytics.country_rates.md
+  title: analytics.country_source
+  type: ClickHouse Table
+- description: ~
+  path: tables/analytics.event_counts.md
+  relationships: []
+  title: analytics.event_counts
+  type: ClickHouse Table
+- description: Immutable analytical events
+  path: tables/analytics.events.md
+  relationships:
+    - relation: Feeds materialized view
+      target: views/analytics.event_counts_mv.md
+  title: analytics.events
+  type: ClickHouse Table
+- description: ~
+  path: tables/analytics.modern_storage.md
+  relationships: []
+  title: analytics.modern_storage
+  type: ClickHouse Table
+- description: ~
+  path: tables/analytics.refresh_rollups.md
+  relationships: []
+  title: analytics.refresh_rollups
+  type: ClickHouse Table
+- description: ~
+  path: tables/analytics.refresh_snapshots.md
+  relationships: []
+  title: analytics.refresh_snapshots
+  type: ClickHouse Table
+- description: ~
+  path: tables/analytics.remote_accounts.md
+  relationships: []
+  title: analytics.remote_accounts
+  type: ClickHouse Table
+- description: ~
+  path: tables/analytics.retention_matrix.md
+  relationships: []
+  title: analytics.retention_matrix
+  type: ClickHouse Table
+- description: ~
+  path: tables/analytics.retention_rollup.md
+  relationships: []
+  title: analytics.retention_rollup
+  type: ClickHouse Table
+- description: ~
+  path: tables/analytics.s3_archive.md
+  relationships: []
+  title: analytics.s3_archive
+  type: ClickHouse Table
+- description: ~
+  path: tables/analytics.window_event_counts.md
+  relationships: []
+  title: analytics.window_event_counts
+  type: ClickHouse Table
+- description: Non-deleted events
+  path: views/analytics.active_events.md
+  relationships: []
+  title: analytics.active_events
+  type: ClickHouse View
+- description: ~
+  path: views/analytics.event_counts_mv.md
+  relationships:
+    - relation: Triggered by
+      target: tables/analytics.events.md
+    - relation: Materializes into
+      target: tables/analytics.event_counts.md
+  title: analytics.event_counts_mv
+  type: ClickHouse Materialized View
+- description: ~
+  path: views/analytics.events_by_tenant.md
+  relationships: []
+  title: analytics.events_by_tenant
+  type: ClickHouse View
+- description: ~
+  path: views/analytics.refresh_base.md
+  relationships:
+    - relation: Materializes into
+      target: tables/analytics.refresh_snapshots.md
+  title: analytics.refresh_base
+  type: ClickHouse Materialized View
+- description: ~
+  path: views/analytics.refresh_dependent.md
+  relationships:
+    - relation: Materializes into
+      target: tables/analytics.refresh_rollups.md
+    - relation: Refreshes after
+      target: views/analytics.refresh_base.md
+  title: analytics.refresh_dependent
+  type: ClickHouse Materialized View
+- description: ~
+  path: views/analytics.windowed_events.md
+  relationships:
+    - relation: Materializes into
+      target: tables/analytics.window_event_counts.md
+  title: analytics.windowed_events
+  type: ClickHouse Window View
+- description: ~
+  path: views/analytics.windowed_events_owned.md
+  relationships: []
+  title: analytics.windowed_events_owned
+  type: ClickHouse Window View
+- description: ~
+  path: functions/global.analytics_normalize.md
+  relationships: []
+  title: analytics_normalize
+  type: ClickHouse Function
+- description: ~
+  path: access-and-workloads/user.analytics_service.md
+  relationships:
+    - relation: Granted role
+      target: access-and-workloads/role.analytics_reader.md
+  title: analytics_service
+  type: ClickHouse User
+- description: ~
+  path: access-and-workloads/role.analytics_reader.md
+  relationships: []
+  title: analytics_reader
+  type: ClickHouse Role
+- description: ~
+  path: access-and-workloads/row-policy.tenant_events%20ON%20analytics%2Eevents.md
+  relationships:
+    - relation: Governs
+      target: tables/analytics.events.md
+  title: tenant_events ON analytics.events
+  type: ClickHouse Row Policy
+- description: ~
+  path: access-and-workloads/quota.analytics_quota.md
+  relationships: []
+  title: analytics_quota
+  type: ClickHouse Quota
+- description: ~
+  path: access-and-workloads/settings-profile.analytics_profile.md
+  relationships: []
+  title: analytics_profile
+  type: ClickHouse Settings Profile
+- description: ~
+  path: access-and-workloads/named-collection.analytics_remote.md
+  relationships: []
+  title: analytics_remote
+  type: ClickHouse Named Collection
+- description: ~
+  path: access-and-workloads/resource.analytics_cpu.md
+  relationships: []
+  title: analytics_cpu
+  type: ClickHouse Resource
+- description: ~
+  path: access-and-workloads/workload.analytics_all.md
+  relationships: []
+  title: analytics_all
+  type: ClickHouse Workload
+- description: ~
+  path: access-and-workloads/workload.analytics_interactive.md
+  relationships:
+    - relation: Child workload of
+      target: access-and-workloads/workload.analytics_all.md
+    - relation: Uses resource
+      target: access-and-workloads/resource.analytics_cpu.md
+  title: analytics_interactive
+  type: ClickHouse Workload

@@ -1,5 +1,27 @@
 ---
 type: "SQLite Table"
+title: "Organization accounts"
+description: "One account per organization and email; disabled accounts remain for history."
+resource: "/references/account-policy.md"
+tags:
+  - "application"
+  - "identity"
+  - "accounts"
+sources:
+  -
+    resource: "Catalog metadata from configured dbmd source app (sqlite)"
+    id: "dbmd-catalog"
+    title: "sqlite catalog"
+  -
+    resource: "/references/account-policy.md"
+    id: "account-policy"
+    title: "Account lifecycle policy"
+    author: "team:identity"
+generated:
+  by: "dbmd/0.1.0"
+status: "stable"
+"dbmd_content_sha256": "bb7b43a4414b7c22d1cb23d468968d926132a9930acd9d8e36bd98f6acc8fc5b"
+owner: "team:identity"
 ---
 
 # `main.accounts`
@@ -54,3 +76,7 @@ CREATE TABLE accounts (
     UNIQUE (organization_id, email)
 ) STRICT
 ```
+
+## Relationships
+
+- References: [main.organizations](main.organizations.md)

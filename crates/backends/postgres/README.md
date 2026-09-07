@@ -351,3 +351,7 @@ Raw server definitions remain a fidelity backstop for represented objects.
 ```sh
 just test-integration-backend postgres
 ```
+
+## Knowledge metadata and relationships
+
+Every emitted object carries its raw title and catalog comment independently of Markdown escaping. The knowledge manifest maps foreign keys, trigger targets and called functions, sequence ownership, inheritance and partition parents, known types and extension-backed index facilities, foreign servers and wrappers, text-search components, and explicit publication membership to source-relative relationships. A dependency on a modeled extension-owned support object navigates to that extension's summary. PostgreSQL's existing view catalog model does not expose query dependencies; SQL definitions are not parsed to invent those links. Server-formatted object addresses are compared against known identifier components without splitting quoted names. Semantic manifests, raw multiline comments, quoted ownership, and extension-filtered view identities have backend compatibility coverage.

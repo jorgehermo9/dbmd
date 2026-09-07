@@ -12,13 +12,14 @@
 - Canonical versus overridden destination path and its physical shape.
 - Artifact format, exact external version when present, and format organization.
 - Profile and template root.
+- Configured OKF metadata and authored-content input paths.
 - Required template entrypoints.
 - Output files that can be determined before introspection.
 - Environment variable names that were required, never their values.
 
 ## Behavior
 
-Explain performs local parsing and resolution only. It does not connect to a
+Explain performs local parsing, resolution, and authored OKF input validation. It does not connect to a
 database; connection and compatibility diagnosis belongs to `doctor --connect`.
 
 Destination-path overrides accepted by `render` are also accepted by `explain`

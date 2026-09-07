@@ -14,6 +14,8 @@ It diagnoses setup and execution prerequisites without applying schema-quality o
 - Backend-specific connection fields.
 - Output path safety and writability.
 - Template root, profile, entrypoints, and compilation under strict undefined behavior where possible.
+- Local OKF metadata, authored concepts and assets, input limits, and ownership
+  safety. Invalid authored inputs prevent connection checks even with `--connect`.
 - Connection ability when connection checks are enabled.
 - Introspection permissions.
 - Backend-version compatibility with required metadata queries.

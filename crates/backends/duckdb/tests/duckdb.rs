@@ -318,7 +318,12 @@ fn introspects_and_renders_the_duckdb_schema_surface_deterministically() {
     else {
         panic!("OKF should produce a directory bundle");
     };
-    assert_eq!(okf.len(), okf_context.sources()[0].objects().len() + 2);
+    assert_eq!(
+        okf.keys()
+            .filter(|path| path.as_str().rsplit('/').next() != Some("index.md"))
+            .count(),
+        okf_context.sources()[0].objects().len(),
+    );
     let RenderedArtifact::Directory(files) = renderer
         .render_with_format(
             &context,
@@ -343,19 +348,21 @@ fn introspects_and_renders_the_duckdb_schema_surface_deterministically() {
         .any(|path| path.as_str() == "tables/app%2Eanalytics.accounts.md"));
 }
 
-fn semantic_manifest(context: &RenderContext) -> Vec<(String, String)> {
-    context
-        .sources()
-        .iter()
-        .flat_map(|source| source.objects())
-        .map(|object| {
-            assert!(object.concept_type().starts_with("DuckDB "));
-            (
-                object.relative_path().to_string(),
-                object.concept_type().to_string(),
-            )
+fn semantic_manifest(context: &RenderContext) -> Vec<serde_json::Value> {
+    context.sources().iter().flat_map(|source| source.objects()).map(|object| {
+        let metadata = object.metadata().expect("every backend object must supply raw knowledge metadata");
+        assert!(!metadata.title.is_empty(), "object titles must not be empty");
+        serde_json::json!({
+            "path": object.relative_path(),
+            "type": object.concept_type(),
+            "title": metadata.title,
+            "description": metadata.description,
+            "relationships": object.relationships().iter().map(|relationship| serde_json::json!({
+                "relation": relationship.relation,
+                "target": relationship.target,
+            })).collect::<Vec<_>>(),
         })
-        .collect()
+    }).collect()
 }
 
 #[test]

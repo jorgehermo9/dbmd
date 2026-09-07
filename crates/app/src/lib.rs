@@ -7,6 +7,7 @@ mod init;
 mod init_agents;
 mod init_ci;
 mod init_templates;
+mod knowledge;
 mod output;
 
 pub use config::{ConfigError, ConfigParseKind};
@@ -23,6 +24,7 @@ pub use init_ci::{init_ci, InitCiError, InitCiReport, InitCiRequest};
 pub use init_templates::{
     init_templates, InitTemplatesError, InitTemplatesReport, InitTemplatesRequest,
 };
+pub use knowledge::KnowledgeError;
 pub use output::OutputError;
 
 use std::{collections::BTreeMap, fs, path::Path, path::PathBuf, str::FromStr};
@@ -463,6 +465,7 @@ fn generate(
             )?)
         }
     };
+    let knowledge = knowledge::load(&plan.artifact, plan.project_root.as_deref())?;
     let template_files = backends::all_template_files();
     let renderer = match &plan.template_root {
         Some(root) => Renderer::from_template_root(root, &plan.profile, &template_files)?,
@@ -483,7 +486,12 @@ fn generate(
     let nested = source_layout == SourceLayout::Nested
         || (source_layout == SourceLayout::Auto && context.sources().len() > 1);
     let render_context = backends::render_context(&context, nested);
-    let artifact = renderer.render_with_format(&render_context, plan.artifact.render_format())?;
+    let artifact = match plan.artifact.render_format() {
+        dbmd_render::RenderFormat::Okf(version) => {
+            renderer.render_okf(&render_context, version, &knowledge)?
+        }
+        format => renderer.render_with_format(&render_context, format)?,
+    };
     Ok(GeneratedArtifact {
         output_path,
         source_ids,
@@ -508,6 +516,8 @@ pub enum ArtifactBuildError {
     },
     #[error(transparent)]
     Config(#[from] ConfigError),
+    #[error(transparent)]
+    Knowledge(#[from] KnowledgeError),
     #[error(transparent)]
     Introspection(#[from] IntrospectionError),
     #[error(transparent)]

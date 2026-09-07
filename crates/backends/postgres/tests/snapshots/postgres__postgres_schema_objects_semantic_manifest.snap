@@ -2,27 +2,69 @@
 source: crates/backends/postgres/tests/postgres.rs
 expression: semantic_manifest(&context)
 ---
-- - database/database.dbmd_test_ea669c1aa57a606b.md
-  - PostgreSQL Database
-- - enums/catalog.account_state.md
-  - PostgreSQL Enum
-- - tables/catalog.accounts.md
-  - PostgreSQL Table
-- - sequences/catalog.accounts_id_seq.md
-  - PostgreSQL Sequence
-- - views/catalog.account_counts.md
-  - PostgreSQL Materialized View
-- - views/catalog.active_accounts.md
-  - PostgreSQL View
-- - functions/catalog.normalize_email%28value%20text%29.md
-  - PostgreSQL Function
-- - procedures/catalog.archive_account%28IN%20account_id%20bigint%2C%20INOUT%20archived%20boolean%2C%20IN%20reason%20text%29.md
-  - PostgreSQL Procedure
-- - privileges/schema.public-pg_database_owner-PUBLIC-USAGE.md
-  - PostgreSQL Privilege
-- - privileges/schema.public-pg_database_owner-pg_database_owner-CREATE.md
-  - PostgreSQL Privilege
-- - privileges/schema.public-pg_database_owner-pg_database_owner-USAGE.md
-  - PostgreSQL Privilege
-- - extensions/extensions.plpgsql.md
-  - PostgreSQL Extension
+- description: ~
+  path: database/database.dbmd_test_ea669c1aa57a606b.md
+  relationships: []
+  title: dbmd_test_ea669c1aa57a606b
+  type: PostgreSQL Database
+- description: Lifecycle of an account
+  path: enums/catalog.account_state.md
+  relationships: []
+  title: catalog.account_state
+  type: PostgreSQL Enum
+- description: ~
+  path: tables/catalog.accounts.md
+  relationships:
+    - relation: Uses type
+      target: enums/catalog.account_state.md
+  title: catalog.accounts
+  type: PostgreSQL Table
+- description: ~
+  path: sequences/catalog.accounts_id_seq.md
+  relationships:
+    - relation: Owned by
+      target: tables/catalog.accounts.md
+  title: catalog.accounts_id_seq
+  type: PostgreSQL Sequence
+- description: ~
+  path: views/catalog.account_counts.md
+  relationships: []
+  title: catalog.account_counts
+  type: PostgreSQL Materialized View
+- description: Accounts allowed to sign in
+  path: views/catalog.active_accounts.md
+  relationships: []
+  title: catalog.active_accounts
+  type: PostgreSQL View
+- description: Normalizes an email address
+  path: functions/catalog.normalize_email%28value%20text%29.md
+  relationships:
+    - relation: Uses language
+      target: languages/languages.sql.md
+  title: catalog.normalize_email(value text)
+  type: PostgreSQL Function
+- description: Marks an account archive request
+  path: procedures/catalog.archive_account%28IN%20account_id%20bigint%2C%20INOUT%20archived%20boolean%2C%20IN%20reason%20text%29.md
+  relationships: []
+  title: "catalog.archive_account(IN account_id bigint, INOUT archived boolean, IN reason text)"
+  type: PostgreSQL Procedure
+- description: ~
+  path: privileges/schema.public-pg_database_owner-PUBLIC-USAGE.md
+  relationships: []
+  title: schema public → PUBLIC USAGE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/schema.public-pg_database_owner-pg_database_owner-CREATE.md
+  relationships: []
+  title: schema public → pg_database_owner CREATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/schema.public-pg_database_owner-pg_database_owner-USAGE.md
+  relationships: []
+  title: schema public → pg_database_owner USAGE
+  type: PostgreSQL Privilege
+- description: PL/pgSQL procedural language
+  path: extensions/extensions.plpgsql.md
+  relationships: []
+  title: plpgsql
+  type: PostgreSQL Extension

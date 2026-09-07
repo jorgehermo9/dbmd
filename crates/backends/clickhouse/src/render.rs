@@ -6,7 +6,8 @@ use dbmd_relational::presentation::{
     TableView, ViewPresentation,
 };
 use dbmd_render::{
-    code_block, inline_code, object_file_name, text, ConceptType, RenderSource, TemplateFile,
+    code_block, inline_code, object_file_name, text, ConceptType, ObjectMetadata,
+    ObjectRelationship, RenderSource, TemplateFile,
 };
 use serde::Serialize;
 
@@ -32,6 +33,8 @@ pub(crate) const TEMPLATES: &[TemplateFile] = &[
 
 #[derive(Serialize)]
 struct FunctionView {
+    #[serde(skip)]
+    metadata: ObjectMetadata,
     qualified_name: String,
     file_name: String,
     comment: Option<String>,
@@ -64,6 +67,48 @@ pub(crate) fn source(
     } else {
         ("##", "###", "####")
     };
+    let (tables, table_objects): (Vec<_>, Vec<_>) = catalog
+        .tables
+        .iter()
+        .filter(|raw| matches!(raw.kind, TableKind::Table | TableKind::Dictionary))
+        .map(|raw| {
+            let value = render_table(raw);
+            let object = presentation::directory_object(
+                "tables",
+                concept_type(raw.kind),
+                "table.md.j2",
+                &value.file_name,
+                &value,
+            )
+            .with_metadata(ObjectMetadata::new(
+                format!("{}.{}", raw.database, raw.name),
+                raw.comment.clone(),
+            ))
+            .with_relationships(table_relationships(raw, catalog));
+            (value, object)
+        })
+        .unzip();
+    let (views, view_objects): (Vec<_>, Vec<_>) = catalog
+        .tables
+        .iter()
+        .filter(|raw| !matches!(raw.kind, TableKind::Table | TableKind::Dictionary))
+        .map(|raw| {
+            let value = render_view(raw);
+            let object = presentation::directory_object(
+                "views",
+                concept_type(raw.kind),
+                "view.md.j2",
+                &value.file_name,
+                &value,
+            )
+            .with_metadata(ObjectMetadata::new(
+                format!("{}.{}", raw.database, raw.name),
+                raw.comment.clone(),
+            ))
+            .with_relationships(table_relationships(raw, catalog));
+            (value, object)
+        })
+        .unzip();
     let data = SourceData {
         section_heading,
         object_heading,
@@ -100,22 +145,13 @@ pub(crate) fn source(
                 )
             })
             .collect(),
-        tables: catalog
-            .tables
-            .iter()
-            .filter(|table| matches!(table.kind, TableKind::Table | TableKind::Dictionary))
-            .map(render_table)
-            .collect(),
-        views: catalog
-            .tables
-            .iter()
-            .filter(|table| !matches!(table.kind, TableKind::Table | TableKind::Dictionary))
-            .map(render_view)
-            .collect(),
+        tables,
+        views,
         functions: catalog
             .functions
             .iter()
             .map(|function| FunctionView {
+                metadata: ObjectMetadata::new(function.name.to_string(), None),
                 qualified_name: inline_code(&function.name),
                 file_name: object_file_name("global", &function.name),
                 comment: None,
@@ -126,27 +162,9 @@ pub(crate) fn source(
             .collect(),
         access_objects: render_access_objects(catalog),
     };
-    let objects = data
-        .tables
-        .iter()
-        .map(|object| {
-            presentation::directory_object(
-                "tables",
-                ConceptType::new("ClickHouse Table"),
-                "table.md.j2",
-                &object.file_name,
-                object,
-            )
-        })
-        .chain(data.views.iter().map(|object| {
-            presentation::directory_object(
-                "views",
-                ConceptType::new("ClickHouse View"),
-                "view.md.j2",
-                &object.file_name,
-                object,
-            )
-        }))
+    let objects = table_objects
+        .into_iter()
+        .chain(view_objects)
         .chain(data.functions.iter().map(|object| {
             presentation::directory_object(
                 "functions",
@@ -155,6 +173,7 @@ pub(crate) fn source(
                 &object.file_name,
                 object,
             )
+            .with_metadata(object.metadata.clone())
         }))
         .chain(data.access_objects.iter().map(|object| {
             presentation::directory_object(
@@ -164,6 +183,8 @@ pub(crate) fn source(
                 &object.file_name,
                 object,
             )
+            .with_metadata(object.metadata.clone())
+            .with_relationships(access_relationships(object, catalog))
         }))
         .collect();
     RenderSource::builder(
@@ -176,6 +197,135 @@ pub(crate) fn source(
     .nested(nested)
     .objects(objects)
     .build()
+}
+
+fn concept_type(kind: TableKind) -> ConceptType {
+    ConceptType::new(match kind {
+        TableKind::Table => "ClickHouse Table",
+        TableKind::View => "ClickHouse View",
+        TableKind::MaterializedView => "ClickHouse Materialized View",
+        TableKind::LiveView => "ClickHouse Live View",
+        TableKind::WindowView => "ClickHouse Window View",
+        TableKind::Dictionary => "ClickHouse Dictionary",
+    })
+}
+
+fn table_path(table: &Table) -> String {
+    let family = if matches!(table.kind, TableKind::Table | TableKind::Dictionary) {
+        "tables"
+    } else {
+        "views"
+    };
+    format!(
+        "{family}/{}",
+        object_file_name(&table.database, &table.name)
+    )
+}
+
+fn table_relationships(table: &Table, catalog: &Catalog) -> Vec<ObjectRelationship> {
+    let mut relationships = Vec::new();
+    for (relation, references) in [
+        ("Feeds materialized view", table.dependencies.as_slice()),
+        ("Loads after", table.loading_dependencies.as_slice()),
+        ("Loads before", table.loading_dependents.as_slice()),
+    ] {
+        for reference in references {
+            if let Some(target) = catalog.tables.iter().find(|target| {
+                target.database == reference.database && target.name == reference.table
+            }) {
+                relationships.push(ObjectRelationship::new(relation, table_path(target)));
+            }
+        }
+    }
+    for source in &catalog.tables {
+        if source
+            .dependencies
+            .iter()
+            .any(|dependent| dependent.database == table.database && dependent.table == table.name)
+        {
+            relationships.push(ObjectRelationship::new("Triggered by", table_path(source)));
+        }
+    }
+    if let Some(target) = &table.target {
+        if let Some(target) = catalog
+            .tables
+            .iter()
+            .find(|candidate| format!("{}.{}", candidate.database, candidate.name) == *target)
+        {
+            relationships.push(ObjectRelationship::new(
+                "Materializes into",
+                table_path(target),
+            ));
+        }
+    }
+    if let Some(refresh) = &table.refresh {
+        for dependency in &refresh.dependencies {
+            if let Some(target) = catalog.tables.iter().find(|target| {
+                target.database == dependency.database && target.name == dependency.table
+            }) {
+                relationships.push(ObjectRelationship::new(
+                    "Refreshes after",
+                    table_path(target),
+                ));
+            }
+        }
+    }
+    relationships
+}
+
+fn access_relationships(object: &FunctionView, catalog: &Catalog) -> Vec<ObjectRelationship> {
+    let path =
+        |kind: &str, name: &str| format!("access-and-workloads/{}", object_file_name(kind, name));
+    let mut relationships = Vec::new();
+    for workload in &catalog.workloads {
+        if object.file_name == object_file_name("workload", &workload.name) {
+            if let Some(parent) = &workload.parent {
+                relationships.push(ObjectRelationship::new(
+                    "Child workload of",
+                    path("workload", parent),
+                ));
+            }
+            for resource in workload
+                .settings
+                .iter()
+                .filter_map(|setting| setting.resource.as_ref())
+            {
+                relationships.push(ObjectRelationship::new(
+                    "Uses resource",
+                    path("resource", resource),
+                ));
+            }
+        }
+    }
+    for grant in &catalog.role_grants {
+        if grant
+            .user
+            .as_ref()
+            .is_some_and(|user| object.file_name == object_file_name("user", user))
+            || grant
+                .role
+                .as_ref()
+                .is_some_and(|role| object.file_name == object_file_name("role", role))
+        {
+            relationships.push(ObjectRelationship::new(
+                "Granted role",
+                path("role", &grant.granted_role),
+            ));
+        }
+    }
+    for policy in &catalog.row_policies {
+        if object.file_name == object_file_name("row-policy", &policy.name) {
+            if let Some(target) = policy.table.as_ref().and_then(|table| {
+                catalog
+                    .tables
+                    .iter()
+                    .find(|target| target.database == policy.database && target.name == *table)
+            }) {
+                relationships.push(ObjectRelationship::new("Governs", table_path(target)));
+            }
+        }
+    }
+    relationships
 }
 
 fn function_facts(function: &super::UserDefinedFunction) -> Vec<FactView> {
@@ -462,6 +612,7 @@ fn object_view(
     definition: Option<String>,
 ) -> FunctionView {
     FunctionView {
+        metadata: ObjectMetadata::new(name.to_string(), None),
         qualified_name: inline_code(name),
         file_name: object_file_name(kind, name),
         comment: None,

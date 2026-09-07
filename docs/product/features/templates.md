@@ -26,6 +26,11 @@ Profiles do not select an artifact format. Native dbmd and OKF use the same
 backend presentation templates; format assembly adds any required bundle
 structure and OKF frontmatter after template execution.
 
+OKF executes the backend-declared object templates for catalog concept bodies.
+Its progressive indexes and metadata are format-owned: native directory root
+and source-index templates do not control them. Complete custom roots still
+include all native entrypoints so the same profile can serve either format.
+
 ## Custom template roots
 
 A custom root is a complete, independent template set:

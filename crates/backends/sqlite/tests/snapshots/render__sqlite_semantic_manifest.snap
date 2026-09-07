@@ -2,25 +2,72 @@
 source: crates/backends/sqlite/tests/render.rs
 expression: semantic_manifest(&context)
 ---
-- - tables/main.document_search.md
-  - SQLite Table
-- - tables/main.document_search_config.md
-  - SQLite Table
-- - tables/main.document_search_data.md
-  - SQLite Table
-- - tables/main.document_search_docsize.md
-  - SQLite Table
-- - tables/main.document_search_idx.md
-  - SQLite Table
-- - tables/main.documents.md
-  - SQLite Table
-- - views/main.document_summaries.md
-  - SQLite View
-- - views/main.document_titles.md
-  - SQLite View
-- - triggers/main.document_summaries%2Edocument_summaries_insert.md
-  - SQLite Trigger
-- - triggers/main.documents%2Edocuments_prevent_root_delete.md
-  - SQLite Trigger
-- - triggers/main.documents%2Edocuments_touch_updated_at.md
-  - SQLite Trigger
+- description: ~
+  path: tables/main.document_search.md
+  relationships: []
+  title: main.document_search
+  type: SQLite Table
+- description: ~
+  path: tables/main.document_search_config.md
+  relationships:
+    - relation: Shadow of
+      target: tables/main.document_search.md
+  title: main.document_search_config
+  type: SQLite Table
+- description: ~
+  path: tables/main.document_search_data.md
+  relationships:
+    - relation: Shadow of
+      target: tables/main.document_search.md
+  title: main.document_search_data
+  type: SQLite Table
+- description: ~
+  path: tables/main.document_search_docsize.md
+  relationships:
+    - relation: Shadow of
+      target: tables/main.document_search.md
+  title: main.document_search_docsize
+  type: SQLite Table
+- description: ~
+  path: tables/main.document_search_idx.md
+  relationships:
+    - relation: Shadow of
+      target: tables/main.document_search.md
+  title: main.document_search_idx
+  type: SQLite Table
+- description: ~
+  path: tables/main.documents.md
+  relationships: []
+  title: main.documents
+  type: SQLite Table
+- description: ~
+  path: views/main.document_summaries.md
+  relationships: []
+  title: main.document_summaries
+  type: SQLite View
+- description: ~
+  path: views/main.document_titles.md
+  relationships: []
+  title: main.document_titles
+  type: SQLite View
+- description: ~
+  path: triggers/main.document_summaries%2Edocument_summaries_insert.md
+  relationships:
+    - relation: Triggered on
+      target: views/main.document_summaries.md
+  title: main.document_summaries.document_summaries_insert
+  type: SQLite Trigger
+- description: ~
+  path: triggers/main.documents%2Edocuments_prevent_root_delete.md
+  relationships:
+    - relation: Triggered on
+      target: tables/main.documents.md
+  title: main.documents.documents_prevent_root_delete
+  type: SQLite Trigger
+- description: ~
+  path: triggers/main.documents%2Edocuments_touch_updated_at.md
+  relationships:
+    - relation: Triggered on
+      target: tables/main.documents.md
+  title: main.documents.documents_touch_updated_at
+  type: SQLite Trigger

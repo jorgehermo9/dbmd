@@ -1,0 +1,9 @@
+---
+source: crates/render/tests/okf.rs
+expression: text
+---
+app/index.md: "# app\n\n- [tables](tables/index.md)\n"
+app/tables/index.md: "# app/tables\n\n- [main.orders](main.orders.md) - One row per order.\n- [main.users](main.users.md)\n"
+app/tables/main.orders.md: "---\ntype: \"SQLite Table\"\ntitle: \"main.orders\"\ndescription: \"One row per order.\"\nsources:\n  -\n    resource: \"Catalog metadata from configured dbmd source app (sqlite)\"\n    id: \"dbmd-catalog\"\n    title: \"sqlite catalog\"\ngenerated:\n  by: \"dbmd/0.1.0\"\n\"dbmd_content_sha256\": \"1d821f7016c170cad8a100b4ce3f783edc1b217fef38c877feef2f923e71f87e\"\n---\n\n# orders\n\nColumns and constraints.\n\n## Relationships\n\n- References: [main.users](main.users.md)\n"
+app/tables/main.users.md: "---\ntype: \"SQLite Table\"\ntitle: \"main.users\"\nsources:\n  -\n    resource: \"Catalog metadata from configured dbmd source app (sqlite)\"\n    id: \"dbmd-catalog\"\n    title: \"sqlite catalog\"\ngenerated:\n  by: \"dbmd/0.1.0\"\n\"dbmd_content_sha256\": \"d33e5bd2f84841cab6b86757b77a76636ff5817090f7c8ccba6822d00e60d05e\"\n---\n\n# users\n\nUser identities.\n"
+index.md: "---\nokf_version: \"0.2\"\n---\n\n# Database Context\n\n- [app (sqlite)](app/index.md)\n"

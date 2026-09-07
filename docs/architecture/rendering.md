@@ -56,6 +56,12 @@ presentation translation, never inferred from directory names and never raw
 vendor catalog codes. The context never contains credentials, connection
 settings, environment values, driver handles, or internal errors.
 
+Objects separately carry raw `ObjectMetadata` (title and optional comment) and
+observed `ObjectRelationship` entries (semantic relation label and source-relative
+target). These values are not recovered from Markdown-escaped presentation data.
+Backends own translation and evidence; the format owns YAML encoding, navigation,
+and links. Unknown relationship targets are labeled as outside coverage.
+
 `dbmd-render` validates and assembles declared paths without knowing whether an
 object is a table, trigger, extension, policy, or a future backend-only concept.
 Adding a catalog family changes only the owning backend mapping and templates.
@@ -83,6 +89,19 @@ materialization and verification.
   semantic `type` frontmatter to non-reserved concept documents outside
   template control.
 
+OKF knowledge inputs cross the filesystem boundary in `dbmd-app::knowledge`.
+The loader bounds reads, rejects unsafe ownership and special files, parses
+committed metadata, and constructs `OkfKnowledge` before introspection. The
+backend-neutral renderer validates typed metadata and authored concepts, applies
+overlays, binds explicit review events to semantic content hashes, merges
+supporting files, and creates progressive indexes. Native rendering does not
+consume OKF knowledge inputs.
+
+The YAML boundary quotes strings for both YAML 1.1 and 1.2 consumers. Optional
+metadata uses typed fields; consumer extensions remain YAML values. Filesystem
+writing, network access, SQL execution, clocks, and attestation runtimes never
+enter format assembly.
+
 Format assembly finishes completely in memory before output replacement. The
 application owns stdout, atomic file/tree replacement, and exact byte/file-set
 comparison. The renderer never owns canonical filesystem policy.
@@ -95,5 +114,6 @@ comparison. The renderer never owns canonical filesystem policy.
 - Code fences expand around stored SQL containing backticks.
 - Generated paths use encoded safe components and reject absolute/traversal
   forms.
-- Artifacts contain no timestamps or connection details. External version
-  metadata appears only when the selected format contract requires it.
+- Artifacts contain no acquisition timestamps or connection details. Explicit
+  authored timestamps are stable inputs, not clock-derived output. External
+  version metadata appears only when the selected format contract requires it.

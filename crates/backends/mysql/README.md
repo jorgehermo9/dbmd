@@ -93,3 +93,7 @@ All values are Markdown-ready and deterministically ordered. See the
 ```sh
 just test-integration-backend mysql
 ```
+
+## Knowledge metadata and relationships
+
+Every emitted object carries a raw title and its available comment or description independently of Markdown escaping. Foreign keys and trigger targets produce source-relative relationships; JSON relational duality views link to their observed component tables, and stored routines link to imported libraries. Semantic types distinguish ordinary views from JSON relational duality views. The backend compatibility suite snapshots complete metadata and relationship manifests for schema and global objects. SQL bodies are retained as definitions and are not parsed to guess dependencies.

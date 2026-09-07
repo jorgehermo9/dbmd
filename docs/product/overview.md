@@ -109,7 +109,10 @@ has a separate specification under [features](features/README.md).
 - Source model: one or more named connection-backed sources.
 - Template model: embedded defaults or a complete custom template set.
 - Verification model: byte-for-byte files and file-set comparison.
-- Artifact metadata: schema context only by default; no timestamps, fingerprints, or generated-by headers. External format-version metadata is emitted only where its contract requires it.
+- Native artifact metadata: schema context only by default; no timestamps,
+  fingerprints, or generated-by headers. OKF adds stable producer/provenance and
+  content-binding metadata, and accepts explicit curated knowledge without
+  inventing verification, usage statistics, or acquisition timestamps.
 
 ## Success criteria
 

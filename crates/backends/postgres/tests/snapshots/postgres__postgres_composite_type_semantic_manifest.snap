@@ -2,17 +2,40 @@
 source: crates/backends/postgres/tests/postgres.rs
 expression: semantic_manifest(&context)
 ---
-- - database/database.dbmd_test_4ac682f0a5d3d4cb.md
-  - PostgreSQL Database
-- - composite-types/types.postal_address.md
-  - PostgreSQL Composite Type
-- - tables/types.contacts.md
-  - PostgreSQL Table
-- - privileges/schema.public-pg_database_owner-PUBLIC-USAGE.md
-  - PostgreSQL Privilege
-- - privileges/schema.public-pg_database_owner-pg_database_owner-CREATE.md
-  - PostgreSQL Privilege
-- - privileges/schema.public-pg_database_owner-pg_database_owner-USAGE.md
-  - PostgreSQL Privilege
-- - extensions/extensions.plpgsql.md
-  - PostgreSQL Extension
+- description: ~
+  path: database/database.dbmd_test_4ac682f0a5d3d4cb.md
+  relationships: []
+  title: dbmd_test_4ac682f0a5d3d4cb
+  type: PostgreSQL Database
+- description: Reusable postal address
+  path: composite-types/types.postal_address.md
+  relationships: []
+  title: types.postal_address
+  type: PostgreSQL Composite Type
+- description: ~
+  path: tables/types.contacts.md
+  relationships:
+    - relation: Uses type
+      target: composite-types/types.postal_address.md
+  title: types.contacts
+  type: PostgreSQL Table
+- description: ~
+  path: privileges/schema.public-pg_database_owner-PUBLIC-USAGE.md
+  relationships: []
+  title: schema public → PUBLIC USAGE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/schema.public-pg_database_owner-pg_database_owner-CREATE.md
+  relationships: []
+  title: schema public → pg_database_owner CREATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/schema.public-pg_database_owner-pg_database_owner-USAGE.md
+  relationships: []
+  title: schema public → pg_database_owner USAGE
+  type: PostgreSQL Privilege
+- description: PL/pgSQL procedural language
+  path: extensions/extensions.plpgsql.md
+  relationships: []
+  title: plpgsql
+  type: PostgreSQL Extension

@@ -2,25 +2,68 @@
 source: crates/backends/postgres/tests/postgres.rs
 expression: semantic_manifest(&context)
 ---
-- - database/database.dbmd_test_8d27cbfe4ca0f203.md
-  - PostgreSQL Database
-- - tables/type_system.measurements.md
-  - PostgreSQL Table
-- - base-types/type_system.pending_value.md
-  - PostgreSQL Base Type
-- - base-types/type_system.scalar_token.md
-  - PostgreSQL Base Type
-- - range-types/type_system.measurement_range.md
-  - PostgreSQL Range Type
-- - functions/type_system.scalar_token_in%28cstring%29.md
-  - PostgreSQL Function
-- - functions/type_system.scalar_token_out%28type_system%2Escalar_token%29.md
-  - PostgreSQL Function
-- - privileges/schema.public-pg_database_owner-PUBLIC-USAGE.md
-  - PostgreSQL Privilege
-- - privileges/schema.public-pg_database_owner-pg_database_owner-CREATE.md
-  - PostgreSQL Privilege
-- - privileges/schema.public-pg_database_owner-pg_database_owner-USAGE.md
-  - PostgreSQL Privilege
-- - extensions/extensions.plpgsql.md
-  - PostgreSQL Extension
+- description: ~
+  path: database/database.dbmd_test_8d27cbfe4ca0f203.md
+  relationships: []
+  title: dbmd_test_8d27cbfe4ca0f203
+  type: PostgreSQL Database
+- description: ~
+  path: tables/type_system.measurements.md
+  relationships:
+    - relation: Uses type
+      target: base-types/type_system.scalar_token.md
+    - relation: Uses type
+      target: range-types/type_system.measurement_range.md
+  title: type_system.measurements
+  type: PostgreSQL Table
+- description: Forward-declared shell type
+  path: base-types/type_system.pending_value.md
+  relationships: []
+  title: type_system.pending_value
+  type: PostgreSQL Base Type
+- description: Integer-backed application token
+  path: base-types/type_system.scalar_token.md
+  relationships: []
+  title: type_system.scalar_token
+  type: PostgreSQL Base Type
+- description: One continuous measurement interval
+  path: range-types/type_system.measurement_range.md
+  relationships: []
+  title: type_system.measurement_range
+  type: PostgreSQL Range Type
+- description: ~
+  path: functions/type_system.scalar_token_in%28cstring%29.md
+  relationships:
+    - relation: Returns type
+      target: base-types/type_system.scalar_token.md
+    - relation: Uses language
+      target: languages/languages.internal.md
+  title: type_system.scalar_token_in(cstring)
+  type: PostgreSQL Function
+- description: ~
+  path: functions/type_system.scalar_token_out%28type_system%2Escalar_token%29.md
+  relationships:
+    - relation: Uses language
+      target: languages/languages.internal.md
+  title: type_system.scalar_token_out(type_system.scalar_token)
+  type: PostgreSQL Function
+- description: ~
+  path: privileges/schema.public-pg_database_owner-PUBLIC-USAGE.md
+  relationships: []
+  title: schema public → PUBLIC USAGE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/schema.public-pg_database_owner-pg_database_owner-CREATE.md
+  relationships: []
+  title: schema public → pg_database_owner CREATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/schema.public-pg_database_owner-pg_database_owner-USAGE.md
+  relationships: []
+  title: schema public → pg_database_owner USAGE
+  type: PostgreSQL Privilege
+- description: PL/pgSQL procedural language
+  path: extensions/extensions.plpgsql.md
+  relationships: []
+  title: plpgsql
+  type: PostgreSQL Extension

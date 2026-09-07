@@ -2,39 +2,107 @@
 source: crates/backends/postgres/tests/postgres.rs
 expression: semantic_manifest(&context)
 ---
-- - database/database.dbmd_test_df2b78feb085d431.md
-  - PostgreSQL Database
-- - tables/advanced.deleted_orders.md
-  - PostgreSQL Table
-- - tables/advanced.orders.md
-  - PostgreSQL Table
-- - functions/advanced.capture_schema_change%28%29.md
-  - PostgreSQL Function
-- - rules/advanced.orders%2Earchive_order_delete.md
-  - PostgreSQL Rewrite Rule
-- - event-triggers/event-trigger.capture_schema_change.md
-  - PostgreSQL Event Trigger
-- - statistics/advanced.orders_dependencies.md
-  - PostgreSQL Extended Statistics
-- - statistics/advanced.orders_expression.md
-  - PostgreSQL Extended Statistics
-- - text-search-parsers/advanced.default_parser.md
-  - PostgreSQL Text Search Parser
-- - text-search-templates/advanced.simple_template.md
-  - PostgreSQL Text Search Template
-- - text-search-dictionaries/advanced.simple_dictionary.md
-  - PostgreSQL Text Search Dictionary
-- - text-search-configurations/advanced.search_configuration.md
-  - PostgreSQL Text Search Configuration
-- - publications/publications.advanced_publication.md
-  - PostgreSQL Publication
-- - subscriptions/subscription.advanced_subscription.md
-  - PostgreSQL Subscription
-- - privileges/schema.public-pg_database_owner-PUBLIC-USAGE.md
-  - PostgreSQL Privilege
-- - privileges/schema.public-pg_database_owner-pg_database_owner-CREATE.md
-  - PostgreSQL Privilege
-- - privileges/schema.public-pg_database_owner-pg_database_owner-USAGE.md
-  - PostgreSQL Privilege
-- - extensions/extensions.plpgsql.md
-  - PostgreSQL Extension
+- description: ~
+  path: database/database.dbmd_test_df2b78feb085d431.md
+  relationships: []
+  title: dbmd_test_df2b78feb085d431
+  type: PostgreSQL Database
+- description: ~
+  path: tables/advanced.deleted_orders.md
+  relationships: []
+  title: advanced.deleted_orders
+  type: PostgreSQL Table
+- description: ~
+  path: tables/advanced.orders.md
+  relationships: []
+  title: advanced.orders
+  type: PostgreSQL Table
+- description: ~
+  path: functions/advanced.capture_schema_change%28%29.md
+  relationships:
+    - relation: Uses language
+      target: languages/languages.plpgsql.md
+  title: advanced.capture_schema_change()
+  type: PostgreSQL Function
+- description: Archives replicated deletes
+  path: rules/advanced.orders%2Earchive_order_delete.md
+  relationships:
+    - relation: Rewrites
+      target: tables/advanced.orders.md
+  title: advanced.orders.archive_order_delete
+  type: PostgreSQL Rewrite Rule
+- description: Captures selected schema changes
+  path: event-triggers/event-trigger.capture_schema_change.md
+  relationships:
+    - relation: Calls
+      target: functions/advanced.capture_schema_change%28%29.md
+  title: capture_schema_change
+  type: PostgreSQL Event Trigger
+- description: Cross-column order distribution
+  path: statistics/advanced.orders_dependencies.md
+  relationships: []
+  title: advanced.orders_dependencies
+  type: PostgreSQL Extended Statistics
+- description: ~
+  path: statistics/advanced.orders_expression.md
+  relationships: []
+  title: advanced.orders_expression
+  type: PostgreSQL Extended Statistics
+- description: Fixture parser backed by PostgreSQL defaults
+  path: text-search-parsers/advanced.default_parser.md
+  relationships: []
+  title: advanced.default_parser
+  type: PostgreSQL Text Search Parser
+- description: Fixture simple dictionary template
+  path: text-search-templates/advanced.simple_template.md
+  relationships: []
+  title: advanced.simple_template
+  type: PostgreSQL Text Search Template
+- description: Fixture stop-word dictionary
+  path: text-search-dictionaries/advanced.simple_dictionary.md
+  relationships:
+    - relation: Uses template
+      target: text-search-templates/advanced.simple_template.md
+  title: advanced.simple_dictionary
+  type: PostgreSQL Text Search Dictionary
+- description: Fixture search pipeline
+  path: text-search-configurations/advanced.search_configuration.md
+  relationships:
+    - relation: Uses dictionary
+      target: text-search-dictionaries/advanced.simple_dictionary.md
+    - relation: Uses parser
+      target: text-search-parsers/advanced.default_parser.md
+  title: advanced.search_configuration
+  type: PostgreSQL Text Search Configuration
+- description: ~
+  path: publications/publications.advanced_publication.md
+  relationships:
+    - relation: Publishes
+      target: tables/advanced.orders.md
+  title: advanced_publication
+  type: PostgreSQL Publication
+- description: Disconnected fixture subscription
+  path: subscriptions/subscription.advanced_subscription.md
+  relationships: []
+  title: advanced_subscription
+  type: PostgreSQL Subscription
+- description: ~
+  path: privileges/schema.public-pg_database_owner-PUBLIC-USAGE.md
+  relationships: []
+  title: schema public → PUBLIC USAGE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/schema.public-pg_database_owner-pg_database_owner-CREATE.md
+  relationships: []
+  title: schema public → pg_database_owner CREATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/schema.public-pg_database_owner-pg_database_owner-USAGE.md
+  relationships: []
+  title: schema public → pg_database_owner USAGE
+  type: PostgreSQL Privilege
+- description: PL/pgSQL procedural language
+  path: extensions/extensions.plpgsql.md
+  relationships: []
+  title: plpgsql
+  type: PostgreSQL Extension

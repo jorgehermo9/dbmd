@@ -54,6 +54,16 @@ destination = { directory = "database.okf" }
 There is no `latest` format version. A destination cannot declare both `file`
 and `directory`, and OKF cannot use a file destination.
 
+Raw artifact fields are optional so omission is distinguishable from invalid
+explicit input. Parsing normalizes omitted native settings once to dbmd plus
+`DATABASE.md`; downstream plans never carry an ambiguous missing format or path.
+Explicit OKF still requires both version and directory destination.
+
+Only the OKF format accepts `metadata` and `content`. These literal config-relative
+paths identify local knowledge inputs, not connection settings, and do not expand
+environment variables. The application preflights them before introspection;
+the renderer receives only validated metadata and in-memory authored files.
+
 ## Parsing stages
 
 Keep representations distinct:

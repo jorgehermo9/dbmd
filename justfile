@@ -40,6 +40,11 @@ test-integration-application target="all" snapshots="check": (_run-integration-a
 # Run compiled CLI end-to-end tests only.
 test-e2e snapshots="check": (_run-e2e snapshots)
 
+# Run CLI-to-upstream OKF consumer end-to-end tests (requires Docker).
+test-e2e-okf:
+    @command -v cargo-nextest >/dev/null || { printf 'cargo-nextest is required: https://nexte.st/docs/installation/\n' >&2; exit 127; }
+    INSTA_UPDATE=no cargo nextest run -p dbmd --features okf-interop-tests --test okf_interop --profile "${NEXTEST_PROFILE:-default}" -E 'kind(test) & binary(=okf_interop)'
+
 # Run executable example application integrations for all targets or one selected target.
 test-examples target="all": (_run-examples target "check")
 
@@ -111,6 +116,7 @@ _run-test-suite backend snapshots:
     just _run-unit "$snapshots"
     just _run-integration-suite all "$snapshots"
     just _run-e2e "$snapshots"
+    just test-e2e-okf
 
 [positional-arguments]
 [private]
@@ -123,7 +129,7 @@ _run-unit snapshots:
         update) export INSTA_UPDATE=always ;;
         *) printf 'unknown snapshot mode: %s\nexpected one of: check, update\n' "$1" >&2; exit 2 ;;
     esac
-    cargo nextest run --workspace --all-features --profile "${NEXTEST_PROFILE:-default}" -E 'kind(lib) | kind(bin)'
+    cargo nextest run --workspace --all-features --lib --bins --profile "${NEXTEST_PROFILE:-default}" -E 'kind(lib) | kind(bin)'
 
 [positional-arguments]
 [private]
@@ -238,15 +244,15 @@ _run-integration-application target snapshots:
                 cargo nextest run -p dbmd-app --profile "$profile" -E 'kind(test)'
                 ;;
             sqlite)
-                cargo nextest run -p dbmd-app --profile "$profile" -E 'kind(test) & binary(=render)'
+                cargo nextest run -p dbmd-app --test render --profile "$profile" -E 'kind(test) & binary(=render)'
                 just _run-examples sqlite check
                 ;;
             duckdb)
-                cargo nextest run -p dbmd-app --profile "$profile" -E 'kind(test) & binary(=duckdb)'
+                cargo nextest run -p dbmd-app --test duckdb --profile "$profile" -E 'kind(test) & binary(=duckdb)'
                 just _run-examples duckdb check
                 ;;
             postgres|clickhouse|mysql|mariadb)
-                cargo nextest run -p dbmd-app --features "${selected}-tests" --profile "$profile" -E "kind(test) & (binary(=${selected}) | binary(=examples_${selected}))"
+                cargo nextest run -p dbmd-app --features "${selected}-tests" --test "$selected" --test "examples_${selected}" --profile "$profile" -E "kind(test) & (binary(=${selected}) | binary(=examples_${selected}))"
                 ;;
             full)
                 just _run-examples full check
@@ -308,19 +314,19 @@ _run-examples target update:
         local selected="$1"
         case "$selected" in
             local)
-                cargo nextest run -p dbmd-app --profile "$profile" -E 'kind(test) & binary(=examples)'
+                cargo nextest run -p dbmd-app --test examples --profile "$profile" -E 'kind(test) & binary(=examples)'
                 ;;
             sqlite)
-                cargo nextest run -p dbmd-app --profile "$profile" -E 'kind(test) & binary(=examples) & test(/sqlite|layout|custom_template|canonical_lifecycle|embedded_multi_source|example_inventory/)'
+                cargo nextest run -p dbmd-app --test examples --profile "$profile" -E 'kind(test) & binary(=examples) & test(/sqlite|layout|custom_template|canonical_lifecycle|embedded_multi_source|example_inventory/)'
                 ;;
             duckdb)
-                cargo nextest run -p dbmd-app --profile "$profile" -E 'kind(test) & binary(=examples) & test(/duckdb|embedded_multi_source|example_inventory/)'
+                cargo nextest run -p dbmd-app --test examples --profile "$profile" -E 'kind(test) & binary(=examples) & test(/duckdb|embedded_multi_source|example_inventory/)'
                 ;;
             postgres|clickhouse|mysql|mariadb)
-                cargo nextest run -p dbmd-app --features "${selected}-tests" --profile "$profile" -E "kind(test) & binary(=examples_${selected})"
+                cargo nextest run -p dbmd-app --features "${selected}-tests" --test "examples_${selected}" --profile "$profile" -E "kind(test) & binary(=examples_${selected})"
                 ;;
             full)
-                cargo nextest run -p dbmd-app --features full-examples --profile "$profile" -E 'kind(test) & binary(=examples_full)'
+                cargo nextest run -p dbmd-app --features full-examples --test examples_full --profile "$profile" -E 'kind(test) & binary(=examples_full)'
                 ;;
             *)
                 printf 'unknown example target: %s\nexpected one of: all, local, sqlite, postgres, clickhouse, mysql, mariadb, duckdb, full\n' "$selected" >&2

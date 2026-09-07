@@ -4,7 +4,8 @@ use dbmd_relational::presentation::{
     TableView, ViewPresentation,
 };
 use dbmd_render::{
-    code_block, inline_code, object_file_name, text, ConceptType, RenderSource, TemplateFile,
+    code_block, inline_code, object_file_name, text, ConceptType, ObjectMetadata,
+    ObjectRelationship, RenderSource, TemplateFile,
 };
 use serde::Serialize;
 
@@ -27,6 +28,8 @@ pub(crate) const TEMPLATES: &[TemplateFile] = &[
 
 #[derive(Serialize)]
 struct ObjectView {
+    #[serde(skip)]
+    metadata: ObjectMetadata,
     qualified_name: String,
     file_name: String,
     comment: Option<String>,
@@ -61,6 +64,10 @@ pub(crate) fn source(
         .types
         .iter()
         .map(|value| ObjectView {
+            metadata: ObjectMetadata::new(
+                format!("{}.{}.{}", value.database, value.schema, value.name),
+                value.comment.clone(),
+            ),
             qualified_name: inline_code(&format!(
                 "{}.{}.{}",
                 value.database, value.schema, value.name
@@ -102,6 +109,10 @@ pub(crate) fn source(
         .collect::<Vec<_>>();
     objects.extend(catalog.sequences.iter().map(|value| {
         ObjectView {
+            metadata: ObjectMetadata::new(
+                format!("{}.{}.{}", value.database, value.schema, value.name),
+                value.comment.clone(),
+            ),
             qualified_name: inline_code(&format!(
                 "{}.{}.{}",
                 value.database, value.schema, value.name
@@ -137,6 +148,7 @@ pub(crate) fn source(
             value.aliases.join(", ")
         };
         ObjectView {
+            metadata: ObjectMetadata::new(value.name.to_string(), value.description.clone()),
             qualified_name: inline_code(&value.name),
             file_name: object_file_name("extensions", &value.name),
             comment: value.description.as_deref().map(text),
@@ -167,6 +179,45 @@ pub(crate) fn source(
         }
     }));
     objects.extend(catalog.secrets.iter().map(render_secret));
+    let (tables, table_objects): (Vec<_>, Vec<_>) = catalog
+        .tables
+        .iter()
+        .map(|raw| {
+            let value = render_table(raw);
+            let object = presentation::directory_object(
+                "tables",
+                ConceptType::new("DuckDB Table"),
+                "table.md.j2",
+                &value.file_name,
+                &value,
+            )
+            .with_metadata(ObjectMetadata::new(
+                format!("{}.{}.{}", raw.database, raw.schema, raw.name),
+                raw.comment.clone(),
+            ))
+            .with_relationships(table_relationships(raw));
+            (value, object)
+        })
+        .unzip();
+    let (views, view_objects): (Vec<_>, Vec<_>) = catalog
+        .views
+        .iter()
+        .map(|raw| {
+            let value = render_view(raw);
+            let object = presentation::directory_object(
+                "views",
+                ConceptType::new("DuckDB View"),
+                "view.md.j2",
+                &value.file_name,
+                &value,
+            )
+            .with_metadata(ObjectMetadata::new(
+                format!("{}.{}.{}", raw.database, raw.schema, raw.name),
+                raw.comment.clone(),
+            ));
+            (value, object)
+        })
+        .unzip();
     let data = SourceData {
         section_heading,
         object_heading,
@@ -219,31 +270,13 @@ pub(crate) fn source(
                 )
             })
             .collect(),
-        tables: catalog.tables.iter().map(render_table).collect(),
-        views: catalog.views.iter().map(render_view).collect(),
+        tables,
+        views,
         objects,
     };
-    let directory_objects = data
-        .tables
-        .iter()
-        .map(|value| {
-            presentation::directory_object(
-                "tables",
-                ConceptType::new("DuckDB Table"),
-                "table.md.j2",
-                &value.file_name,
-                value,
-            )
-        })
-        .chain(data.views.iter().map(|value| {
-            presentation::directory_object(
-                "views",
-                ConceptType::new("DuckDB View"),
-                "view.md.j2",
-                &value.file_name,
-                value,
-            )
-        }))
+    let directory_objects = table_objects
+        .into_iter()
+        .chain(view_objects)
         .chain(data.objects.iter().map(|value| {
             presentation::directory_object(
                 "objects",
@@ -252,6 +285,7 @@ pub(crate) fn source(
                 &value.file_name,
                 value,
             )
+            .with_metadata(value.metadata.clone())
         }))
         .collect();
     RenderSource::builder(
@@ -264,6 +298,24 @@ pub(crate) fn source(
     .nested(nested)
     .objects(directory_objects)
     .build()
+}
+
+fn table_relationships(table: &Table) -> Vec<ObjectRelationship> {
+    table
+        .constraints
+        .iter()
+        .filter_map(|constraint| {
+            constraint.referenced_table.as_ref().map(|target| {
+                ObjectRelationship::new(
+                    "References",
+                    format!(
+                        "tables/{}",
+                        object_file_name(&format!("{}.{}", table.database, table.schema), target)
+                    ),
+                )
+            })
+        })
+        .collect()
 }
 
 fn render_table(table: &Table) -> TableView {
@@ -414,6 +466,10 @@ fn render_function(value: &Function) -> ObjectView {
     }
     facts.extend(tag_facts(&value.tags));
     ObjectView {
+        metadata: ObjectMetadata::new(
+            format!("{}.{}.{}", value.database, value.schema, value.name),
+            value.comment.clone().or_else(|| value.description.clone()),
+        ),
         qualified_name: inline_code(&format!(
             "{}.{}.{}",
             value.database, value.schema, value.name
@@ -459,6 +515,7 @@ fn render_secret(value: &Secret) -> ObjectView {
         value.scope.join(", ")
     };
     ObjectView {
+        metadata: ObjectMetadata::new(value.name.to_string(), None),
         qualified_name: inline_code(&value.name),
         file_name: object_file_name("secrets", &value.name),
         comment: None,

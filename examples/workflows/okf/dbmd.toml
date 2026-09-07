@@ -5,5 +5,5 @@ path = "runtime/app.db"
 
 [artifact]
 sources = ["app"]
-format = { kind = "okf", version = "0.2" }
+format = { kind = "okf", version = "0.2", metadata = "knowledge.toml", content = "knowledge" }
 destination = { directory = "database.okf" }

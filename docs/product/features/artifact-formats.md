@@ -2,8 +2,9 @@
 
 ## Purpose
 
-Every dbmd project declares one canonical artifact by selecting a format and a
-compatible destination. The format defines the document or bundle convention
+Every dbmd project has one canonical artifact. Omitted artifact settings resolve
+to native dbmd, the `agent` profile, and the single file `DATABASE.md`. The format
+defines the document or bundle convention
 and its internal organization. The destination pairs a physical shape with its
 path.
 
@@ -15,7 +16,7 @@ format = { kind = "dbmd", source_layout = "auto" }
 destination = { file = "DATABASE.md" }
 ```
 
-The destination declares exactly one of `file` or `directory`. An empty
+An explicit destination declares exactly one of `file` or `directory`. An empty
 destination or one containing both keys is invalid. Shape and path therefore
 cannot diverge when users change formats or organization.
 
@@ -34,6 +35,12 @@ Native dbmd accepts file and directory destinations. Its optional
 [multiple-sources specification](multi-source.md) defines those semantics. A
 native `version` field is invalid.
 
+Omitting `[artifact]`, using an empty `[artifact]`, or selecting only
+`format = { kind = "dbmd" }` gives the same defaults. A destination without a
+format selects native dbmd at that explicit file or directory. Invalid explicit
+values never fall back to defaults. Defaults are resolved before command
+overrides, so render, verify, explain, doctor, and instruction generation agree.
+
 ## Open Knowledge Format v0.2
 
 OKF is an external machine-readable bundle convention and therefore requires
@@ -50,7 +57,8 @@ The pin is part of dbmd's conformance claim because upstream has no tagged v0.2
 release and may edit the versioned document in place.
 
 OKF accepts a directory destination only. There is no `latest` alias and no
-implicit version. Unsupported versions, missing versions, native-only format
+implicit version or destination: upstream defines no standard autodiscovery
+directory name. Unsupported versions, missing versions or destinations, native-only format
 fields, and file destinations fail during local preflight before any database
 connection.
 
@@ -58,16 +66,23 @@ The generated bundle has these invariants:
 
 - Root `index.md` declares `okf_version: "0.2"` in YAML frontmatter.
 - Every source is nested beneath its stable source ID, even for one source.
-- Root and source `index.md` files are reserved indexes, not concepts.
+- Root, source, and every populated subdirectory receive reserved `index.md`
+  navigation with concept titles and descriptions; indexes are not concepts.
 - Every other generated Markdown file has non-empty, backend-qualified semantic
   `type` frontmatter, such as `SQLite Table` or `PostgreSQL View`.
 - Backend-owned Markdown bodies preserve the full supported database semantics.
 - Source order in the root index follows the resolved artifact selection.
-- Timestamps, lifecycle state, `log.md`, connection resources, endpoints,
-  credentials, and other volatile or sensitive optional metadata are omitted.
+- Catalog concepts have raw titles, available catalog comments as one-line
+  descriptions, a deterministic `generated.by`, and credential-free catalog
+  provenance. Observed relationships become labeled links; unavailable targets
+  are explicitly identified as outside catalog coverage.
+- No timestamp, verification event, lifecycle state, or empirical usage statistic
+  is invented. Optional facts can be supplied through committed knowledge inputs.
 
-Unknown OKF types and optional fields are not emitted speculatively. dbmd adds
-only stable facts it can support from its normalized catalogs.
+The [OKF knowledge contract](okf.md) covers metadata overlays, authored concepts,
+references, computations, logs, trust bindings, and independent interoperability
+verification. Backend types and relationships remain owned by their backend;
+dbmd does not infer semantics from SQL text when a catalog does not provide them.
 
 ## Templates and conformance
 

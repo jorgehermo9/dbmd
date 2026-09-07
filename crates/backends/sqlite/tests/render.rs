@@ -92,20 +92,74 @@ fn maps_the_sqlite_catalog_and_templates_into_a_renderable_source() {
     else {
         panic!("OKF should produce a directory bundle");
     };
-    assert_eq!(okf.len(), okf_context.sources()[0].objects().len() + 2);
+    assert_eq!(
+        okf.keys()
+            .filter(|path| path.as_str().rsplit('/').next() != Some("index.md"))
+            .count(),
+        okf_context.sources()[0].objects().len(),
+    );
 }
 
-fn semantic_manifest(context: &RenderContext) -> Vec<(String, String)> {
-    context
-        .sources()
+#[test]
+fn knowledge_preserves_raw_quoted_identifiers_and_links_foreign_keys_without_sql_guesses() {
+    let database = TestDatabase::from_sql(
+        r#"
+        CREATE TABLE "user.name" (id INTEGER PRIMARY KEY);
+        CREATE TABLE "订单|`[raw]" (user_id INTEGER REFERENCES "user.name"(id));
+        CREATE VIEW unrelated AS SELECT * FROM "订单|`[raw]";
+    "#,
+    );
+    let source = SqliteSource::new(SourceId::from_str("app").unwrap(), database.path());
+    let snapshot = introspect(&source).unwrap();
+    let rendered = render_source(
+        snapshot.id(),
+        snapshot.display_name(),
+        snapshot.catalog(),
+        true,
+    );
+    let table = rendered
+        .objects()
         .iter()
-        .flat_map(|source| source.objects())
-        .map(|object| {
-            assert!(object.concept_type().starts_with("SQLite "));
-            (
-                object.relative_path().to_string(),
-                object.concept_type().to_string(),
-            )
+        .find(|object| object.metadata().unwrap().title == "main.订单|`[raw]")
+        .unwrap();
+    assert_eq!(table.metadata().unwrap().description, None);
+    assert_eq!(table.relationships().len(), 1);
+    assert_eq!(table.relationships()[0].relation, "References");
+    assert_eq!(
+        table.relationships()[0].target,
+        "tables/main.user%2Ename.md"
+    );
+    let view = rendered
+        .objects()
+        .iter()
+        .find(|object| object.relative_path() == "views/main.unrelated.md")
+        .unwrap();
+    assert!(
+        view.relationships().is_empty(),
+        "SQLite has no observed durable view dependency catalog"
+    );
+    let repeated = render_source(
+        snapshot.id(),
+        snapshot.display_name(),
+        snapshot.catalog(),
+        true,
+    );
+    assert_eq!(rendered, repeated);
+}
+
+fn semantic_manifest(context: &RenderContext) -> Vec<serde_json::Value> {
+    context.sources().iter().flat_map(|source| source.objects()).map(|object| {
+        let metadata = object.metadata().expect("every backend object must supply raw knowledge metadata");
+        assert!(!metadata.title.is_empty(), "object titles must not be empty");
+        serde_json::json!({
+            "path": object.relative_path(),
+            "type": object.concept_type(),
+            "title": metadata.title,
+            "description": metadata.description,
+            "relationships": object.relationships().iter().map(|relationship| serde_json::json!({
+                "relation": relationship.relation,
+                "target": relationship.target,
+            })).collect::<Vec<_>>(),
         })
-        .collect()
+    }).collect()
 }

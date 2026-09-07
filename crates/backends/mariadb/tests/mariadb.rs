@@ -468,7 +468,12 @@ fn introspects_and_renders_the_mariadb_schema_surface_deterministically() {
     else {
         panic!("OKF should produce a directory bundle");
     };
-    assert_eq!(okf.len(), okf_context.sources()[0].objects().len() + 2);
+    assert_eq!(
+        okf.keys()
+            .filter(|path| path.as_str().rsplit('/').next() != Some("index.md"))
+            .count(),
+        okf_context.sources()[0].objects().len(),
+    );
     assert_directory_render(&renderer, &context, "objects/test.order_number_seq.md");
     assert_directory_render(&renderer, &context, "objects/server.analytics_remote.md");
     assert_directory_render(&renderer, &context, "objects/test.analytics_tools.md");
@@ -479,19 +484,21 @@ fn introspects_and_renders_the_mariadb_schema_surface_deterministically() {
     );
 }
 
-fn semantic_manifest(context: &RenderContext) -> Vec<(String, String)> {
-    context
-        .sources()
-        .iter()
-        .flat_map(|source| source.objects())
-        .map(|object| {
-            assert!(object.concept_type().starts_with("MariaDB "));
-            (
-                object.relative_path().to_string(),
-                object.concept_type().to_string(),
-            )
+fn semantic_manifest(context: &RenderContext) -> Vec<serde_json::Value> {
+    context.sources().iter().flat_map(|source| source.objects()).map(|object| {
+        let metadata = object.metadata().expect("every backend object must supply raw knowledge metadata");
+        assert!(!metadata.title.is_empty(), "object titles must not be empty");
+        serde_json::json!({
+            "path": object.relative_path(),
+            "type": object.concept_type(),
+            "title": metadata.title,
+            "description": metadata.description,
+            "relationships": object.relationships().iter().map(|relationship| serde_json::json!({
+                "relation": relationship.relation,
+                "target": relationship.target,
+            })).collect::<Vec<_>>(),
         })
-        .collect()
+    }).collect()
 }
 
 fn assert_directory_render(renderer: &Renderer, context: &RenderContext, object_path: &str) {

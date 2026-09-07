@@ -8,6 +8,7 @@ implementation ledgers.
 
 - [Render](render.md) — introspection, source selection, output writing, and artifact ownership.
 - [Artifact formats](artifact-formats.md) — native dbmd and version-pinned OKF contracts, destinations, and organization.
+- [OKF knowledge bundles](okf.md) — catalog semantics, curated concepts, provenance, trust, computations, and consumer interoperability.
 - [Initialize](init.md) — project config, template export, CI setup, and agent instructions.
 - [Verify](verify.md) — exact drift detection and CI output.
 - [Multiple sources](multi-source.md) — source identity, ordering, headings, and directory nesting.

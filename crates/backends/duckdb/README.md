@@ -71,3 +71,7 @@ just test-integration-backend duckdb
 The persistent-secret contract downloads DuckDB's official 1.5.4 `httpfs`
 extension into a temporary test-only extension directory. It never reads or
 writes the user's DuckDB extension or secret directories.
+
+## Knowledge metadata and relationships
+
+Every emitted object carries a raw title and its available catalog comment or description independently of Markdown escaping. Foreign-key catalog references produce source-relative table relationships, qualified by database and schema. The backend compatibility suite snapshots the complete semantic metadata and relationship manifest. Because reopened DuckDB files do not retain a durable dependency graph, definitions are not interpreted as observed sequence or view dependencies.

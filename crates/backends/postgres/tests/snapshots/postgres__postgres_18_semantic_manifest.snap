@@ -2,29 +2,74 @@
 source: crates/backends/postgres/tests/postgres.rs
 expression: semantic_manifest(&context)
 ---
-- - database/database.dbmd_test_a0c534142c209f42.md
-  - PostgreSQL Database
-- - tables/temporal.accounts.md
-  - PostgreSQL Table
-- - tables/temporal.plan_assignments.md
-  - PostgreSQL Table
-- - tables/temporal.plan_versions.md
-  - PostgreSQL Table
-- - publications/publications.all_tables.md
-  - PostgreSQL Publication
-- - publications/publications.temporal_changes.md
-  - PostgreSQL Publication
-- - publications/publications.temporal_schema.md
-  - PostgreSQL Publication
-- - privileges/schema.public-pg_database_owner-PUBLIC-USAGE.md
-  - PostgreSQL Privilege
-- - privileges/schema.public-pg_database_owner-pg_database_owner-CREATE.md
-  - PostgreSQL Privilege
-- - privileges/schema.public-pg_database_owner-pg_database_owner-USAGE.md
-  - PostgreSQL Privilege
-- - collations/temporal.unicode_fast.md
-  - PostgreSQL Collation
-- - extensions/extensions.btree_gist.md
-  - PostgreSQL Extension
-- - extensions/extensions.plpgsql.md
-  - PostgreSQL Extension
+- description: ~
+  path: database/database.dbmd_test_a0c534142c209f42.md
+  relationships: []
+  title: dbmd_test_a0c534142c209f42
+  type: PostgreSQL Database
+- description: ~
+  path: tables/temporal.accounts.md
+  relationships: []
+  title: temporal.accounts
+  type: PostgreSQL Table
+- description: ~
+  path: tables/temporal.plan_assignments.md
+  relationships:
+    - relation: References
+      target: tables/temporal.plan_versions.md
+  title: temporal.plan_assignments
+  type: PostgreSQL Table
+- description: ~
+  path: tables/temporal.plan_versions.md
+  relationships:
+    - relation: Uses operator class
+      target: extensions/extensions.btree_gist.md
+  title: temporal.plan_versions
+  type: PostgreSQL Table
+- description: ~
+  path: publications/publications.all_tables.md
+  relationships: []
+  title: all_tables
+  type: PostgreSQL Publication
+- description: Stored generated values for analytics
+  path: publications/publications.temporal_changes.md
+  relationships:
+    - relation: Publishes
+      target: tables/temporal.accounts.md
+  title: temporal_changes
+  type: PostgreSQL Publication
+- description: ~
+  path: publications/publications.temporal_schema.md
+  relationships: []
+  title: temporal_schema
+  type: PostgreSQL Publication
+- description: ~
+  path: privileges/schema.public-pg_database_owner-PUBLIC-USAGE.md
+  relationships: []
+  title: schema public → PUBLIC USAGE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/schema.public-pg_database_owner-pg_database_owner-CREATE.md
+  relationships: []
+  title: schema public → pg_database_owner CREATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/schema.public-pg_database_owner-pg_database_owner-USAGE.md
+  relationships: []
+  title: schema public → pg_database_owner USAGE
+  type: PostgreSQL Privilege
+- description: Fast Unicode semantics
+  path: collations/temporal.unicode_fast.md
+  relationships: []
+  title: temporal.unicode_fast
+  type: PostgreSQL Collation
+- description: Temporal exclusion operator support
+  path: extensions/extensions.btree_gist.md
+  relationships: []
+  title: btree_gist
+  type: PostgreSQL Extension
+- description: PL/pgSQL procedural language
+  path: extensions/extensions.plpgsql.md
+  relationships: []
+  title: plpgsql
+  type: PostgreSQL Extension

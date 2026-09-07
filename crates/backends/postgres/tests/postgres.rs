@@ -37,6 +37,10 @@ fn refused_connection_error_is_source_scoped_and_credential_free() {
 
 const CASES: &[PostgresCase] = &[
     PostgresCase {
+        name: "knowledge_metadata",
+        run: maps_raw_knowledge_and_preserves_extension_filtered_view_identity,
+    },
+    PostgresCase {
         name: "ordinary_table",
         run: introspects_an_ordinary_table,
     },
@@ -727,6 +731,22 @@ fn introspects_pgvector_extension_ownership() -> TestResult {
         snapshot.catalog(),
         false,
     )]);
+    let rendered_items = context.sources()[0]
+        .objects()
+        .iter()
+        .find(|object| object.relative_path() == "tables/app.items.md")
+        .unwrap();
+    assert!(
+        rendered_items
+            .relationships()
+            .iter()
+            .any(|relationship| relationship.target == "extensions/extensions.vector.md"),
+        "extension facilities should navigate to the extension summary"
+    );
+    insta::assert_yaml_snapshot!(
+        "postgres_extensions_semantic_manifest",
+        semantic_manifest(&context)
+    );
     let renderer = Renderer::embedded(template_files())?;
     let RenderedArtifact::File(markdown) = renderer.render(&context)? else {
         panic!("default PostgreSQL rendering should produce one file");
@@ -781,6 +801,76 @@ fn introspects_pgvector_extension_ownership() -> TestResult {
 
     let repeated = introspect(&source)?;
     assert_eq!(snapshot, repeated);
+    Ok(())
+}
+
+fn maps_raw_knowledge_and_preserves_extension_filtered_view_identity(
+    server: &PostgresServer,
+) -> TestResult {
+    let database = server.database(r#"
+        CREATE SCHEMA knowledge;
+        CREATE TABLE knowledge."user.name" (id integer PRIMARY KEY);
+        CREATE TABLE knowledge."订单|`[raw]" (id integer PRIMARY KEY, user_id integer REFERENCES knowledge."user.name"(id));
+        COMMENT ON TABLE knowledge."订单|`[raw]" IS 'Raw | `notes`: [链接]
+Second line';
+        CREATE SEQUENCE knowledge.order_ids OWNED BY knowledge."订单|`[raw]".id;
+        CREATE VIEW knowledge.a_owned AS SELECT id FROM knowledge."user.name";
+        ALTER EXTENSION plpgsql ADD VIEW knowledge.a_owned;
+        CREATE MATERIALIZED VIEW knowledge.z_visible AS SELECT id FROM knowledge."user.name" WITH NO DATA;
+        COMMENT ON MATERIALIZED VIEW knowledge.z_visible IS 'Visible materialized view';
+    "#)?;
+    let source = PostgresSource::new(SourceId::from_str("app")?, database.connection_string());
+    let snapshot = introspect(&source)?;
+    let rendered = render_source(
+        snapshot.id(),
+        snapshot.display_name(),
+        snapshot.catalog(),
+        true,
+    );
+    let table = rendered
+        .objects()
+        .iter()
+        .find(|object| object.metadata().unwrap().title == "knowledge.订单|`[raw]")
+        .unwrap();
+    assert_eq!(
+        table.metadata().unwrap().description.as_deref(),
+        Some("Raw | `notes`: [链接]\nSecond line")
+    );
+    assert_eq!(table.relationships()[0].relation, "References");
+    assert_eq!(
+        table.relationships()[0].target,
+        "tables/knowledge.user%2Ename.md"
+    );
+    let view = rendered
+        .objects()
+        .iter()
+        .find(|object| object.relative_path() == "views/knowledge.z_visible.md")
+        .unwrap();
+    assert_eq!(view.concept_type(), "PostgreSQL Materialized View");
+    assert_eq!(view.metadata().unwrap().title, "knowledge.z_visible");
+    assert!(!rendered
+        .objects()
+        .iter()
+        .any(|object| object.relative_path() == "views/knowledge.a_owned.md"));
+    let sequence = rendered
+        .objects()
+        .iter()
+        .find(|object| object.relative_path() == "sequences/knowledge.order_ids.md")
+        .unwrap();
+    assert_eq!(sequence.relationships().len(), 1);
+    assert_eq!(sequence.relationships()[0].relation, "Owned by");
+    assert_eq!(sequence.relationships()[0].target, table.relative_path());
+    let repeated = render_source(
+        snapshot.id(),
+        snapshot.display_name(),
+        snapshot.catalog(),
+        true,
+    );
+    assert_eq!(rendered, repeated);
+    insta::assert_yaml_snapshot!(
+        "postgres_knowledge_semantic_manifest",
+        semantic_manifest(&RenderContext::new(vec![rendered]))
+    );
     Ok(())
 }
 
@@ -1011,7 +1101,12 @@ fn introspects_namespaces_enums_views_and_functions(server: &PostgresServer) -> 
     else {
         panic!("OKF should produce a directory bundle");
     };
-    assert_eq!(okf.len(), okf_context.sources()[0].objects().len() + 2);
+    assert_eq!(
+        okf.keys()
+            .filter(|path| path.as_str().rsplit('/').next() != Some("index.md"))
+            .count(),
+        okf_context.sources()[0].objects().len(),
+    );
     let RenderedArtifact::File(markdown) = renderer.render(&context)? else {
         panic!("default PostgreSQL rendering should produce one file");
     };
@@ -2723,17 +2818,19 @@ fn assert_repeat_single_file_render(
     Ok(())
 }
 
-fn semantic_manifest(context: &RenderContext) -> Vec<(String, String)> {
-    context
-        .sources()
-        .iter()
-        .flat_map(|source| source.objects())
-        .map(|object| {
-            assert!(object.concept_type().starts_with("PostgreSQL "));
-            (
-                object.relative_path().to_string(),
-                object.concept_type().to_string(),
-            )
+fn semantic_manifest(context: &RenderContext) -> Vec<serde_json::Value> {
+    context.sources().iter().flat_map(|source| source.objects()).map(|object| {
+        let metadata = object.metadata().expect("every backend object must supply raw knowledge metadata");
+        assert!(!metadata.title.is_empty(), "object titles must not be empty");
+        serde_json::json!({
+            "path": object.relative_path(),
+            "type": object.concept_type(),
+            "title": metadata.title,
+            "description": metadata.description,
+            "relationships": object.relationships().iter().map(|relationship| serde_json::json!({
+                "relation": relationship.relation,
+                "target": relationship.target,
+            })).collect::<Vec<_>>(),
         })
-        .collect()
+    }).collect()
 }

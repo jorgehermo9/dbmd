@@ -8,9 +8,17 @@ Read [CONTEXT.md](CONTEXT.md) before naming product or domain concepts. Start wi
 
 Read [docs/product/overview.md](docs/product/overview.md) and [docs/product/concepts.md](docs/product/concepts.md) before planning product work. For observable command or feature behavior, read the owning specification under `docs/product/features/`.
 
+When adding or changing user-visible behavior, update the owning product
+specification in the same change, including defaults, configuration, errors,
+and supported capabilities. Check affected README guidance and examples;
+completion requires documentation that matches the implemented behavior.
+
 ### Architecture
 
 Read [docs/architecture/overview.md](docs/architecture/overview.md) before changing implementation boundaries, then read the relevant focused document under `docs/architecture/`. Product specifications own user-visible behavior; architecture documents own implementation design. Accepted decisions under `docs/adr/` override older exploratory prose when they overlap.
+
+Update the owning architecture document when module responsibilities or
+interfaces change; record a new ADR when changing an accepted design decision.
 
 ### Planning scratchpads
 

@@ -2,55 +2,149 @@
 source: crates/backends/postgres/tests/postgres.rs
 expression: semantic_manifest(&context)
 ---
-- - database/database.dbmd_test_408d5f230f335760.md
-  - PostgreSQL Database
-- - enums/infrastructure.label_a.md
-  - PostgreSQL Enum
-- - enums/infrastructure.label_b.md
-  - PostgreSQL Enum
-- - base-types/infrastructure.label_c.md
-  - PostgreSQL Base Type
-- - functions/infrastructure.fixture_btree_handler%28internal%29.md
-  - PostgreSQL Function
-- - functions/infrastructure.label_a_to_b%28infrastructure%2Elabel_a%29.md
-  - PostgreSQL Function
-- - functions/infrastructure.label_c_in%28cstring%29.md
-  - PostgreSQL Function
-- - functions/infrastructure.label_c_out%28infrastructure%2Elabel_c%29.md
-  - PostgreSQL Function
-- - functions/infrastructure.nonzero%28integer%29.md
-  - PostgreSQL Function
-- - functions/infrastructure.same_integer%28integer%2C%20integer%29.md
-  - PostgreSQL Function
-- - procedures/infrastructure.accept_integer%28IN%20value%20integer%29.md
-  - PostgreSQL Procedure
-- - casts/casts.infrastructure%2Elabel_a%20AS%20infrastructure%2Elabel_b.md
-  - PostgreSQL Cast
-- - casts/casts.infrastructure%2Elabel_b%20AS%20infrastructure%2Elabel_c.md
-  - PostgreSQL Cast
-- - casts/casts.infrastructure%2Elabel_c%20AS%20integer.md
-  - PostgreSQL Cast
-- - conversions/infrastructure.utf8_to_latin1.md
-  - PostgreSQL Conversion
-- - operators/infrastructure.%21%21%28NONE%2C%20integer%29.md
-  - PostgreSQL Operator
-- - operators/infrastructure.%3D%3D%3D%28integer%2C%20integer%29.md
-  - PostgreSQL Operator
-- - operator-families/infrastructure.btree%2Einteger_family.md
-  - PostgreSQL Operator Family
-- - operator-classes/infrastructure.btree%2Einteger_class.md
-  - PostgreSQL Operator Class
-- - access-methods/access-methods.fixture_btree.md
-  - PostgreSQL Access Method
-- - languages/languages.fixture_pl.md
-  - PostgreSQL Procedural Language
-- - transforms/transforms.integer%20FOR%20fixture_pl.md
-  - PostgreSQL Transform
-- - privileges/schema.public-pg_database_owner-PUBLIC-USAGE.md
-  - PostgreSQL Privilege
-- - privileges/schema.public-pg_database_owner-pg_database_owner-CREATE.md
-  - PostgreSQL Privilege
-- - privileges/schema.public-pg_database_owner-pg_database_owner-USAGE.md
-  - PostgreSQL Privilege
-- - extensions/extensions.plpgsql.md
-  - PostgreSQL Extension
+- description: ~
+  path: database/database.dbmd_test_408d5f230f335760.md
+  relationships: []
+  title: dbmd_test_408d5f230f335760
+  type: PostgreSQL Database
+- description: ~
+  path: enums/infrastructure.label_a.md
+  relationships: []
+  title: infrastructure.label_a
+  type: PostgreSQL Enum
+- description: ~
+  path: enums/infrastructure.label_b.md
+  relationships: []
+  title: infrastructure.label_b
+  type: PostgreSQL Enum
+- description: ~
+  path: base-types/infrastructure.label_c.md
+  relationships: []
+  title: infrastructure.label_c
+  type: PostgreSQL Base Type
+- description: ~
+  path: functions/infrastructure.fixture_btree_handler%28internal%29.md
+  relationships:
+    - relation: Uses language
+      target: languages/languages.internal.md
+  title: infrastructure.fixture_btree_handler(internal)
+  type: PostgreSQL Function
+- description: ~
+  path: functions/infrastructure.label_a_to_b%28infrastructure%2Elabel_a%29.md
+  relationships:
+    - relation: Returns type
+      target: enums/infrastructure.label_b.md
+    - relation: Uses language
+      target: languages/languages.sql.md
+  title: infrastructure.label_a_to_b(infrastructure.label_a)
+  type: PostgreSQL Function
+- description: ~
+  path: functions/infrastructure.label_c_in%28cstring%29.md
+  relationships:
+    - relation: Returns type
+      target: base-types/infrastructure.label_c.md
+    - relation: Uses language
+      target: languages/languages.internal.md
+  title: infrastructure.label_c_in(cstring)
+  type: PostgreSQL Function
+- description: ~
+  path: functions/infrastructure.label_c_out%28infrastructure%2Elabel_c%29.md
+  relationships:
+    - relation: Uses language
+      target: languages/languages.internal.md
+  title: infrastructure.label_c_out(infrastructure.label_c)
+  type: PostgreSQL Function
+- description: ~
+  path: functions/infrastructure.nonzero%28integer%29.md
+  relationships:
+    - relation: Uses language
+      target: languages/languages.sql.md
+  title: infrastructure.nonzero(integer)
+  type: PostgreSQL Function
+- description: ~
+  path: functions/infrastructure.same_integer%28integer%2C%20integer%29.md
+  relationships:
+    - relation: Uses language
+      target: languages/languages.sql.md
+  title: "infrastructure.same_integer(integer, integer)"
+  type: PostgreSQL Function
+- description: ~
+  path: procedures/infrastructure.accept_integer%28IN%20value%20integer%29.md
+  relationships: []
+  title: infrastructure.accept_integer(IN value integer)
+  type: PostgreSQL Procedure
+- description: Fixture implicit cast
+  path: casts/casts.infrastructure%2Elabel_a%20AS%20infrastructure%2Elabel_b.md
+  relationships: []
+  title: infrastructure.label_a AS infrastructure.label_b
+  type: PostgreSQL Cast
+- description: ~
+  path: casts/casts.infrastructure%2Elabel_b%20AS%20infrastructure%2Elabel_c.md
+  relationships: []
+  title: infrastructure.label_b AS infrastructure.label_c
+  type: PostgreSQL Cast
+- description: ~
+  path: casts/casts.infrastructure%2Elabel_c%20AS%20integer.md
+  relationships: []
+  title: infrastructure.label_c AS integer
+  type: PostgreSQL Cast
+- description: Fixture default encoding conversion
+  path: conversions/infrastructure.utf8_to_latin1.md
+  relationships: []
+  title: infrastructure.utf8_to_latin1
+  type: PostgreSQL Conversion
+- description: ~
+  path: operators/infrastructure.%21%21%28NONE%2C%20integer%29.md
+  relationships: []
+  title: "infrastructure.!!(NONE, integer)"
+  type: PostgreSQL Operator
+- description: Fixture equality operator
+  path: operators/infrastructure.%3D%3D%3D%28integer%2C%20integer%29.md
+  relationships: []
+  title: "infrastructure.===(integer, integer)"
+  type: PostgreSQL Operator
+- description: Fixture integer operator family
+  path: operator-families/infrastructure.btree%2Einteger_family.md
+  relationships: []
+  title: infrastructure.integer_family
+  type: PostgreSQL Operator Family
+- description: Fixture integer operator class
+  path: operator-classes/infrastructure.btree%2Einteger_class.md
+  relationships: []
+  title: infrastructure.integer_class
+  type: PostgreSQL Operator Class
+- description: Fixture index access method
+  path: access-methods/access-methods.fixture_btree.md
+  relationships: []
+  title: fixture_btree
+  type: PostgreSQL Access Method
+- description: Fixture procedural language
+  path: languages/languages.fixture_pl.md
+  relationships: []
+  title: fixture_pl
+  type: PostgreSQL Procedural Language
+- description: Fixture integer transform
+  path: transforms/transforms.integer%20FOR%20fixture_pl.md
+  relationships: []
+  title: integer FOR fixture_pl
+  type: PostgreSQL Transform
+- description: ~
+  path: privileges/schema.public-pg_database_owner-PUBLIC-USAGE.md
+  relationships: []
+  title: schema public → PUBLIC USAGE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/schema.public-pg_database_owner-pg_database_owner-CREATE.md
+  relationships: []
+  title: schema public → pg_database_owner CREATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/schema.public-pg_database_owner-pg_database_owner-USAGE.md
+  relationships: []
+  title: schema public → pg_database_owner USAGE
+  type: PostgreSQL Privilege
+- description: PL/pgSQL procedural language
+  path: extensions/extensions.plpgsql.md
+  relationships: []
+  title: plpgsql
+  type: PostgreSQL Extension

@@ -1,0 +1,53 @@
+---
+source: crates/backends/postgres/tests/postgres.rs
+expression: "semantic_manifest(&RenderContext::new(vec![rendered]))"
+---
+- description: ~
+  path: database/database.dbmd_test_591b825dcf4fd0b8.md
+  relationships: []
+  title: dbmd_test_591b825dcf4fd0b8
+  type: PostgreSQL Database
+- description: ~
+  path: tables/knowledge.user%2Ename.md
+  relationships: []
+  title: knowledge.user.name
+  type: PostgreSQL Table
+- description: "Raw | `notes`: [链接]\nSecond line"
+  path: tables/knowledge.%E8%AE%A2%E5%8D%95%7C%60%5Braw%5D.md
+  relationships:
+    - relation: References
+      target: tables/knowledge.user%2Ename.md
+  title: "knowledge.订单|`[raw]"
+  type: PostgreSQL Table
+- description: ~
+  path: sequences/knowledge.order_ids.md
+  relationships:
+    - relation: Owned by
+      target: tables/knowledge.%E8%AE%A2%E5%8D%95%7C%60%5Braw%5D.md
+  title: knowledge.order_ids
+  type: PostgreSQL Sequence
+- description: Visible materialized view
+  path: views/knowledge.z_visible.md
+  relationships: []
+  title: knowledge.z_visible
+  type: PostgreSQL Materialized View
+- description: ~
+  path: privileges/schema.public-pg_database_owner-PUBLIC-USAGE.md
+  relationships: []
+  title: schema public → PUBLIC USAGE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/schema.public-pg_database_owner-pg_database_owner-CREATE.md
+  relationships: []
+  title: schema public → pg_database_owner CREATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/schema.public-pg_database_owner-pg_database_owner-USAGE.md
+  relationships: []
+  title: schema public → pg_database_owner USAGE
+  type: PostgreSQL Privilege
+- description: PL/pgSQL procedural language
+  path: extensions/extensions.plpgsql.md
+  relationships: []
+  title: plpgsql
+  type: PostgreSQL Extension

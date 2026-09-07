@@ -1,5 +1,18 @@
 ---
 type: "SQLite Table"
+title: "main.organizations"
+tags:
+  - "application"
+  - "identity"
+sources:
+  -
+    resource: "Catalog metadata from configured dbmd source app (sqlite)"
+    id: "dbmd-catalog"
+    title: "sqlite catalog"
+generated:
+  by: "dbmd/0.1.0"
+status: "stable"
+"dbmd_content_sha256": "128f2b9988791b5e028e232f63ae8b2cb3eb03ef53bafd8ef751282167ed9b21"
 ---
 
 # `main.organizations`

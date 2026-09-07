@@ -104,7 +104,8 @@ pub struct Table {
     pub as_select: Option<String>,
     /// Parameter declarations for a parameterized view.
     pub parameters: Vec<ViewParameter>,
-    /// Objects this table depends on for query semantics.
+    /// Materialized views fed by inserts into this table, as reported by
+    /// `system.tables.dependencies_table` (the server names these dependencies).
     pub dependencies: Vec<TableReference>,
     /// Objects that must load before this table.
     pub loading_dependencies: Vec<TableReference>,

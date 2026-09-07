@@ -2,14 +2,16 @@
 
 mod artifact;
 mod context;
+mod okf;
 
 pub use artifact::{
     ArtifactContent, ArtifactContentTypeError, ArtifactPath, ArtifactPathError, RenderedArtifact,
 };
 pub use context::{
-    code_block, inline_code, object_file_name, text, ConceptType, RenderContext, RenderObject,
-    RenderSource, RenderSourceBuilder,
+    code_block, inline_code, object_file_name, text, ConceptType, ObjectMetadata,
+    ObjectRelationship, RenderContext, RenderObject, RenderSource, RenderSourceBuilder,
 };
+pub use okf::{OkfError, OkfKnowledge, OkfMetadata};
 
 use std::{fs, path::Path, path::PathBuf};
 
@@ -254,11 +256,9 @@ impl Renderer {
                 let markdown = template.render(context! { context => render_context })?;
                 Ok(RenderedArtifact::File(ArtifactContent::Text(markdown)))
             }
-            RenderFormat::DbmdDirectory { .. } => {
-                self.render_directory(render_context, nested, None)
-            }
+            RenderFormat::DbmdDirectory { .. } => self.render_directory(render_context, nested),
             RenderFormat::Okf(version) => {
-                self.render_directory(render_context, true, Some(version))
+                self.render_okf(render_context, version, &OkfKnowledge::default())
             }
         }
     }
@@ -267,7 +267,6 @@ impl Renderer {
         &self,
         context: &RenderContext,
         nested: bool,
-        okf_version: Option<OkfVersion>,
     ) -> Result<RenderedArtifact, RenderError> {
         use std::{collections::BTreeMap, str::FromStr};
 
@@ -293,27 +292,16 @@ impl Renderer {
                     path: format!("{}/index.md", source.id()),
                 })
                 .collect::<Vec<_>>();
-            let mut root = self
+            let root = self
                 .env
                 .get_template("directory_root.md.j2")?
                 .render(context! { sources => links })?;
-            if let Some(version) = okf_version {
-                root = format!(
-                    "---\nokf_version: {}\n---\n\n{root}",
-                    yaml_string(version.as_str())
-                );
-            }
             insert_artifact(&mut files, ArtifactPath::from_str("index.md")?, root)?;
             for source in context.sources() {
-                self.render_source_directory(
-                    &mut files,
-                    source,
-                    Some(source.id()),
-                    okf_version.is_some(),
-                )?;
+                self.render_source_directory(&mut files, source, Some(source.id()))?;
             }
         } else if let Some(source) = context.sources().first() {
-            self.render_source_directory(&mut files, source, None, false)?;
+            self.render_source_directory(&mut files, source, None)?;
         }
         Ok(RenderedArtifact::Directory(files))
     }
@@ -323,7 +311,6 @@ impl Renderer {
         files: &mut std::collections::BTreeMap<ArtifactPath, ArtifactContent>,
         source: &crate::context::RenderSource,
         prefix: Option<&str>,
-        okf: bool,
     ) -> Result<(), RenderError> {
         let source_index = self
             .env
@@ -337,29 +324,12 @@ impl Renderer {
 
         for object in source.objects() {
             let path = artifact_object_path(prefix, object.relative_path())?;
-            let mut markdown = self.env.get_template(object.template())?.render(context! {
+            let markdown = self.env.get_template(object.template())?.render(context! {
                 source => source,
                 object => object.data(),
                 heading => "#",
                 detail_heading => "##",
             })?;
-            if okf {
-                if !path.as_str().ends_with(".md") {
-                    return Err(RenderError::InvalidOkfConceptPath(
-                        path.as_str().to_string(),
-                    ));
-                }
-                if matches!(
-                    path.as_str().rsplit('/').next(),
-                    Some("index.md" | "log.md")
-                ) {
-                    return Err(RenderError::ReservedOkfPath(path.as_str().to_string()));
-                }
-                markdown = format!(
-                    "---\ntype: {}\n---\n\n{markdown}",
-                    yaml_string(object.concept_type())
-                );
-            }
             insert_artifact(files, path, markdown)?;
         }
         Ok(())
@@ -384,11 +354,6 @@ fn insert_artifact(
     }
 }
 
-fn yaml_string(value: &str) -> String {
-    serde_json::to_string(value)
-        .expect("serializing a string as a YAML-compatible scalar cannot fail")
-}
-
 fn artifact_object_path(
     prefix: Option<&str>,
     relative_path: &str,
@@ -405,6 +370,9 @@ fn artifact_object_path(
 #[derive(Debug, Error)]
 #[non_exhaustive]
 pub enum RenderError {
+    /// Authored knowledge or catalog metadata violated an OKF contract.
+    #[error(transparent)]
+    Okf(#[from] OkfError),
     /// A required custom template could not be read.
     #[error("failed to read required template `{path}`")]
     ReadTemplate {

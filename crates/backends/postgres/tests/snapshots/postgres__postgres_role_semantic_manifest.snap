@@ -2,45 +2,108 @@
 source: crates/backends/postgres/tests/postgres.rs
 expression: semantic_manifest(&context)
 ---
-- - database/database.dbmd_test_aac43c6f57e3090d.md
-  - PostgreSQL Database
-- - cluster-databases/database.dbmd_test_aac43c6f57e3090d.md
-  - PostgreSQL Database
-- - cluster-databases/database.postgres.md
-  - PostgreSQL Database
-- - cluster-databases/database.template0.md
-  - PostgreSQL Database
-- - cluster-databases/database.template1.md
-  - PostgreSQL Database
-- - tablespaces/tablespace.pg_default.md
-  - PostgreSQL Tablespace
-- - tablespaces/tablespace.pg_global.md
-  - PostgreSQL Tablespace
-- - roles/role.analyst.md
-  - PostgreSQL Role
-- - roles/role.reporting.md
-  - PostgreSQL Role
-- - privileges/database.template0-postgres-PUBLIC-CONNECT.md
-  - PostgreSQL Privilege
-- - privileges/database.template0-postgres-postgres-CREATE.md
-  - PostgreSQL Privilege
-- - privileges/database.template0-postgres-postgres-CONNECT.md
-  - PostgreSQL Privilege
-- - privileges/database.template0-postgres-postgres-TEMPORARY.md
-  - PostgreSQL Privilege
-- - privileges/database.template1-postgres-PUBLIC-CONNECT.md
-  - PostgreSQL Privilege
-- - privileges/database.template1-postgres-postgres-CREATE.md
-  - PostgreSQL Privilege
-- - privileges/database.template1-postgres-postgres-CONNECT.md
-  - PostgreSQL Privilege
-- - privileges/database.template1-postgres-postgres-TEMPORARY.md
-  - PostgreSQL Privilege
-- - privileges/schema.public-pg_database_owner-PUBLIC-USAGE.md
-  - PostgreSQL Privilege
-- - privileges/schema.public-pg_database_owner-pg_database_owner-USAGE.md
-  - PostgreSQL Privilege
-- - privileges/schema.public-pg_database_owner-pg_database_owner-CREATE.md
-  - PostgreSQL Privilege
-- - extensions/extensions.plpgsql.md
-  - PostgreSQL Extension
+- description: ~
+  path: database/database.dbmd_test_aac43c6f57e3090d.md
+  relationships: []
+  title: dbmd_test_aac43c6f57e3090d
+  type: PostgreSQL Database
+- description: ~
+  path: cluster-databases/database.dbmd_test_aac43c6f57e3090d.md
+  relationships: []
+  title: dbmd_test_aac43c6f57e3090d
+  type: PostgreSQL Database
+- description: default administrative connection database
+  path: cluster-databases/database.postgres.md
+  relationships: []
+  title: postgres
+  type: PostgreSQL Database
+- description: unmodifiable empty database
+  path: cluster-databases/database.template0.md
+  relationships: []
+  title: template0
+  type: PostgreSQL Database
+- description: default template for new databases
+  path: cluster-databases/database.template1.md
+  relationships: []
+  title: template1
+  type: PostgreSQL Database
+- description: ~
+  path: tablespaces/tablespace.pg_default.md
+  relationships: []
+  title: pg_default
+  type: PostgreSQL Tablespace
+- description: ~
+  path: tablespaces/tablespace.pg_global.md
+  relationships: []
+  title: pg_global
+  type: PostgreSQL Tablespace
+- description: Human analytics login
+  path: roles/role.analyst.md
+  relationships: []
+  title: analyst
+  type: PostgreSQL Role
+- description: Read-only reporting capability
+  path: roles/role.reporting.md
+  relationships: []
+  title: reporting
+  type: PostgreSQL Role
+- description: ~
+  path: privileges/database.template0-postgres-PUBLIC-CONNECT.md
+  relationships: []
+  title: database template0 → PUBLIC CONNECT
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/database.template0-postgres-postgres-CREATE.md
+  relationships: []
+  title: database template0 → postgres CREATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/database.template0-postgres-postgres-CONNECT.md
+  relationships: []
+  title: database template0 → postgres CONNECT
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/database.template0-postgres-postgres-TEMPORARY.md
+  relationships: []
+  title: database template0 → postgres TEMPORARY
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/database.template1-postgres-PUBLIC-CONNECT.md
+  relationships: []
+  title: database template1 → PUBLIC CONNECT
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/database.template1-postgres-postgres-CREATE.md
+  relationships: []
+  title: database template1 → postgres CREATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/database.template1-postgres-postgres-CONNECT.md
+  relationships: []
+  title: database template1 → postgres CONNECT
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/database.template1-postgres-postgres-TEMPORARY.md
+  relationships: []
+  title: database template1 → postgres TEMPORARY
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/schema.public-pg_database_owner-PUBLIC-USAGE.md
+  relationships: []
+  title: schema public → PUBLIC USAGE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/schema.public-pg_database_owner-pg_database_owner-USAGE.md
+  relationships: []
+  title: schema public → pg_database_owner USAGE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/schema.public-pg_database_owner-pg_database_owner-CREATE.md
+  relationships: []
+  title: schema public → pg_database_owner CREATE
+  type: PostgreSQL Privilege
+- description: PL/pgSQL procedural language
+  path: extensions/extensions.plpgsql.md
+  relationships: []
+  title: plpgsql
+  type: PostgreSQL Extension

@@ -465,6 +465,29 @@ fn introspects_the_clickhouse_schema_surface_deterministically() {
         false,
     )]);
     insta::assert_yaml_snapshot!("clickhouse_semantic_manifest", semantic_manifest(&context));
+    let events = context.sources()[0]
+        .objects()
+        .iter()
+        .find(|object| object.relative_path() == "tables/analytics.events.md")
+        .unwrap();
+    assert!(events
+        .relationships()
+        .iter()
+        .any(
+            |relationship| relationship.relation == "Feeds materialized view"
+                && relationship.target == "views/analytics.event_counts_mv.md"
+        ));
+    let materialized = context.sources()[0]
+        .objects()
+        .iter()
+        .find(|object| object.relative_path() == "views/analytics.event_counts_mv.md")
+        .unwrap();
+    assert_eq!(materialized.concept_type(), "ClickHouse Materialized View");
+    assert!(materialized
+        .relationships()
+        .iter()
+        .any(|relationship| relationship.relation == "Triggered by"
+            && relationship.target == "tables/analytics.events.md"));
     let renderer =
         Renderer::embedded(template_files()).expect("ClickHouse embedded templates should compile");
     let RenderedArtifact::File(markdown) = renderer
@@ -532,7 +555,12 @@ fn introspects_the_clickhouse_schema_surface_deterministically() {
     else {
         panic!("OKF should produce a directory bundle");
     };
-    assert_eq!(okf.len(), okf_context.sources()[0].objects().len() + 2);
+    assert_eq!(
+        okf.keys()
+            .filter(|path| path.as_str().rsplit('/').next() != Some("index.md"))
+            .count(),
+        okf_context.sources()[0].objects().len(),
+    );
     assert_directory_render(&renderer, &context, "tables/analytics.events.md");
     assert_directory_render(
         &renderer,
@@ -541,19 +569,21 @@ fn introspects_the_clickhouse_schema_surface_deterministically() {
     );
 }
 
-fn semantic_manifest(context: &RenderContext) -> Vec<(String, String)> {
-    context
-        .sources()
-        .iter()
-        .flat_map(|source| source.objects())
-        .map(|object| {
-            assert!(object.concept_type().starts_with("ClickHouse "));
-            (
-                object.relative_path().to_string(),
-                object.concept_type().to_string(),
-            )
+fn semantic_manifest(context: &RenderContext) -> Vec<serde_json::Value> {
+    context.sources().iter().flat_map(|source| source.objects()).map(|object| {
+        let metadata = object.metadata().expect("every backend object must supply raw knowledge metadata");
+        assert!(!metadata.title.is_empty(), "object titles must not be empty");
+        serde_json::json!({
+            "path": object.relative_path(),
+            "type": object.concept_type(),
+            "title": metadata.title,
+            "description": metadata.description,
+            "relationships": object.relationships().iter().map(|relationship| serde_json::json!({
+                "relation": relationship.relation,
+                "target": relationship.target,
+            })).collect::<Vec<_>>(),
         })
-        .collect()
+    }).collect()
 }
 
 fn assert_directory_render(renderer: &Renderer, context: &RenderContext, object_path: &str) {

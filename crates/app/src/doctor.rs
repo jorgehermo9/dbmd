@@ -80,6 +80,8 @@ pub enum DiagnosticStage {
     Output,
     /// Template availability and strict compilation.
     Templates,
+    /// Authored OKF metadata, concepts, logs, assets, and safe input ownership.
+    Knowledge,
     /// Explicit connection, permissions, compatibility, and introspection.
     Connection,
 }
@@ -170,8 +172,28 @@ pub fn doctor(request: DoctorRequest) -> DoctorReport {
     diagnostics.push(environment_diagnostic(&plan));
     diagnostics.push(output_diagnostic(&plan));
     diagnostics.push(template_diagnostic(&plan));
+    if matches!(
+        &plan.render.artifact,
+        config::ArtifactPlan::OkfBundle { .. }
+    ) {
+        let result =
+            crate::knowledge::load(&plan.render.artifact, plan.render.project_root.as_deref());
+        diagnostics.push(Diagnostic {
+            stage: DiagnosticStage::Knowledge,
+            source: None,
+            status: if result.is_ok() { DiagnosticStatus::Passed } else { DiagnosticStatus::Failed },
+            message: match result {
+                Ok(_) => "Local OKF knowledge inputs are valid; catalog target and review-binding checks run during render or verify.".into(),
+                Err(error) => error.to_string(),
+            },
+        });
+    }
 
-    if request.connections {
+    let knowledge_ready = !diagnostics.iter().any(|diagnostic| {
+        diagnostic.stage == DiagnosticStage::Knowledge
+            && diagnostic.status == DiagnosticStatus::Failed
+    });
+    if request.connections && knowledge_ready {
         diagnostics.extend(plan.render.sources.iter().map(|source| {
             if let Some(names) = plan.missing_source_environment.get(source.id().as_str()) {
                 return Diagnostic {
@@ -207,8 +229,12 @@ pub fn doctor(request: DoctorRequest) -> DoctorReport {
             stage: DiagnosticStage::Connection,
             source: None,
             status: DiagnosticStatus::Skipped,
-            message: "Connection checks are disabled; rerun with --connect to enable them."
-                .to_string(),
+            message: if knowledge_ready {
+                "Connection checks are disabled; rerun with --connect to enable them."
+            } else {
+                "Connection checks skipped because local OKF knowledge inputs are invalid."
+            }
+            .to_string(),
         });
     }
 

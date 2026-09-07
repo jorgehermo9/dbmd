@@ -2,6 +2,7 @@
 source: crates/render/tests/render_context.rs
 expression: complete_bundle
 ---
-app/index.md: "# Database: `App`\n- [`main.users`](widgets/main.users.md)\n"
-app/widgets/main.users.md: "---\ntype: \"Database Widget\"\n---\n\n# `main.users`\n\nDefinition of users"
-index.md: "---\nokf_version: \"0.2\"\n---\n\n# Database Context\n\n## Sources\n\n- [`App`](app/index.md) — `app` (`test`)\n"
+app/index.md: "# app\n\n- [widgets](widgets/index.md)\n"
+app/widgets/index.md: "# app/widgets\n\n- [widgets/main.users](main.users.md)\n"
+app/widgets/main.users.md: "---\ntype: \"Database Widget\"\ntitle: \"widgets/main.users\"\nsources:\n  -\n    resource: \"Catalog metadata from configured dbmd source app (test)\"\n    id: \"dbmd-catalog\"\n    title: \"test catalog\"\ngenerated:\n  by: \"dbmd/0.1.0\"\n\"dbmd_content_sha256\": \"5b372bf08957e7259231fe7dafb30e2054d93e9f0bd2fea2b649ebaeb61af073\"\n---\n\n# `main.users`\n\nDefinition of users\n"
+index.md: "---\nokf_version: \"0.2\"\n---\n\n# Database Context\n\n- [app (test)](app/index.md)\n"

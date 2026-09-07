@@ -2,33 +2,88 @@
 source: crates/backends/mysql/tests/mysql.rs
 expression: semantic_manifest(&context)
 ---
-- - tables/test.accounts.md
-  - MySQL Table
-- - tables/test.generated_primary_key.md
-  - MySQL Table
-- - tables/test.inline_memberships.md
-  - MySQL Table
-- - tables/test.memory_lookup.md
-  - MySQL Table
-- - tables/test.monthly_metrics.md
-  - MySQL Table
-- - tables/test.tenants.md
-  - MySQL Table
-- - views/test.active_accounts.md
-  - MySQL View
-- - views/test.tenant_documents.md
-  - MySQL View
-- - triggers/test.accounts_updated.md
-  - MySQL Trigger
-- - triggers/test.accounts_update_marker.md
-  - MySQL Trigger
-- - routines/test.disable_account.md
-  - MySQL Procedure
-- - routines/test.next_account_id.md
-  - MySQL Procedure
-- - routines/test.normalize_email.md
-  - MySQL Function
-- - events/test.archive_accounts_once.md
-  - MySQL Event
-- - events/test.purge_disabled_accounts.md
-  - MySQL Event
+- description: User accounts
+  path: tables/test.accounts.md
+  relationships:
+    - relation: References
+      target: tables/test.tenants.md
+  title: test.accounts
+  type: MySQL Table
+- description: ~
+  path: tables/test.generated_primary_key.md
+  relationships: []
+  title: test.generated_primary_key
+  type: MySQL Table
+- description: Exercises MySQL 9 inline implicit-parent foreign keys
+  path: tables/test.inline_memberships.md
+  relationships:
+    - relation: References
+      target: tables/test.tenants.md
+  title: test.inline_memberships
+  type: MySQL Table
+- description: ~
+  path: tables/test.memory_lookup.md
+  relationships: []
+  title: test.memory_lookup
+  type: MySQL Table
+- description: ~
+  path: tables/test.monthly_metrics.md
+  relationships: []
+  title: test.monthly_metrics
+  type: MySQL Table
+- description: Application tenants
+  path: tables/test.tenants.md
+  relationships: []
+  title: test.tenants
+  type: MySQL Table
+- description: ~
+  path: views/test.active_accounts.md
+  relationships: []
+  title: test.active_accounts
+  type: MySQL View
+- description: ~
+  path: views/test.tenant_documents.md
+  relationships:
+    - relation: Projects table
+      target: tables/test.tenants.md
+  title: test.tenant_documents
+  type: MySQL JSON Relational Duality View
+- description: ~
+  path: triggers/test.accounts_updated.md
+  relationships:
+    - relation: Triggered on
+      target: tables/test.accounts.md
+  title: test.accounts.accounts_updated
+  type: MySQL Trigger
+- description: ~
+  path: triggers/test.accounts_update_marker.md
+  relationships:
+    - relation: Triggered on
+      target: tables/test.accounts.md
+  title: test.accounts.accounts_update_marker
+  type: MySQL Trigger
+- description: ~
+  path: routines/test.disable_account.md
+  relationships: []
+  title: test.disable_account
+  type: MySQL Procedure
+- description: ~
+  path: routines/test.next_account_id.md
+  relationships: []
+  title: test.next_account_id
+  type: MySQL Procedure
+- description: ~
+  path: routines/test.normalize_email.md
+  relationships: []
+  title: test.normalize_email
+  type: MySQL Function
+- description: ~
+  path: events/test.archive_accounts_once.md
+  relationships: []
+  title: test.archive_accounts_once
+  type: MySQL Event
+- description: Remove old disabled accounts
+  path: events/test.purge_disabled_accounts.md
+  relationships: []
+  title: test.purge_disabled_accounts
+  type: MySQL Event

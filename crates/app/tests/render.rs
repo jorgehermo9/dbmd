@@ -515,7 +515,7 @@ dir = "templates/dbmd"
             .join("database.okf/app/tables/main.accounts.md"),
     )
     .expect("custom OKF table should exist");
-    assert!(table.starts_with("---\ntype: \"SQLite Table\"\n---\n\n"));
+    assert!(table.starts_with("---\ntype: \"SQLite Table\"\n"));
     assert!(table.contains("# Custom `main.accounts`"));
 }
 
@@ -668,10 +668,10 @@ dir = "templates/dbmd"
     let root = project.path().join("templates/dbmd");
     write_complete_template_profile(&root);
     fs::write(
-        root.join("agent/directory/backends/sqlite/source.md.j2"),
-        "{{ source.data.value_that_does_not_exist }}",
+        root.join("agent/directory/table.md.j2"),
+        "{{ object.value_that_does_not_exist }}",
     )
-    .expect("failing OKF source template should be written");
+    .expect("failing OKF object template should be written");
     let output = project.path().join("database.okf");
     fs::create_dir(&output).expect("previous OKF bundle should be created");
     fs::write(output.join("previous.md"), "previous OKF bundle\n")

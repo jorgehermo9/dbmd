@@ -177,6 +177,8 @@ pub struct RenderObject {
     concept_type: ConceptType,
     template: &'static str,
     data: Value,
+    metadata: Option<ObjectMetadata>,
+    relationships: Vec<ObjectRelationship>,
 }
 
 impl RenderObject {
@@ -194,7 +196,35 @@ impl RenderObject {
             concept_type,
             template,
             data: Value::from_serialize(data),
+            metadata: None,
+            relationships: Vec::new(),
         }
+    }
+
+    /// Attaches raw display metadata, before Markdown or YAML encoding.
+    #[must_use]
+    pub fn with_metadata(mut self, metadata: ObjectMetadata) -> Self {
+        self.metadata = Some(metadata);
+        self
+    }
+
+    /// Attaches catalog-proven relationships in source-relative artifact space.
+    #[must_use]
+    pub fn with_relationships(mut self, relationships: Vec<ObjectRelationship>) -> Self {
+        self.relationships = relationships;
+        self
+    }
+
+    /// Returns raw metadata owned by the backend mapping.
+    #[must_use]
+    pub fn metadata(&self) -> Option<&ObjectMetadata> {
+        self.metadata.as_ref()
+    }
+
+    /// Returns catalog-proven relationships; targets may be outside selected coverage.
+    #[must_use]
+    pub fn relationships(&self) -> &[ObjectRelationship] {
+        &self.relationships
     }
 
     #[must_use]
@@ -219,6 +249,46 @@ impl RenderObject {
     /// Returns the opaque backend-owned presentation payload.
     pub fn data(&self) -> &Value {
         &self.data
+    }
+}
+
+/// Raw concept display facts, independent of template-specific escaping.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct ObjectMetadata {
+    /// Backend-qualified display identity.
+    pub title: String,
+    /// An observed comment, before one-line summary normalization.
+    pub description: Option<String>,
+}
+
+impl ObjectMetadata {
+    /// Creates raw display facts from catalog values.
+    #[must_use]
+    pub fn new(title: impl Into<String>, description: Option<String>) -> Self {
+        Self {
+            title: title.into(),
+            description,
+        }
+    }
+}
+
+/// One relationship established by a backend catalog.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct ObjectRelationship {
+    /// Human-readable relationship meaning, such as `References`.
+    pub relation: &'static str,
+    /// Source-relative path of the target object artifact.
+    pub target: String,
+}
+
+impl ObjectRelationship {
+    /// Creates a relationship without interpreting a backend's object identity.
+    #[must_use]
+    pub fn new(relation: &'static str, target: impl Into<String>) -> Self {
+        Self {
+            relation,
+            target: target.into(),
+        }
     }
 }
 

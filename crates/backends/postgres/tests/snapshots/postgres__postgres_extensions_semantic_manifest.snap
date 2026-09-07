@@ -1,0 +1,48 @@
+---
+source: crates/backends/postgres/tests/postgres.rs
+expression: semantic_manifest(&context)
+---
+- description: ~
+  path: database/database.dbmd_test_e2a9f743d30b21f3.md
+  relationships: []
+  title: dbmd_test_e2a9f743d30b21f3
+  type: PostgreSQL Database
+- description: ~
+  path: tables/app.items.md
+  relationships:
+    - relation: Uses access method
+      target: extensions/extensions.vector.md
+    - relation: Uses operator class
+      target: extensions/extensions.vector.md
+  title: app.items
+  type: PostgreSQL Table
+- description: ~
+  path: privileges/schema.public-pg_database_owner-PUBLIC-USAGE.md
+  relationships: []
+  title: schema public → PUBLIC USAGE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/schema.public-pg_database_owner-pg_database_owner-CREATE.md
+  relationships: []
+  title: schema public → pg_database_owner CREATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/schema.public-pg_database_owner-pg_database_owner-USAGE.md
+  relationships: []
+  title: schema public → pg_database_owner USAGE
+  type: PostgreSQL Privilege
+- description: dbmd extension configuration fixture
+  path: extensions/extensions.dbmd_fixture.md
+  relationships: []
+  title: dbmd_fixture
+  type: PostgreSQL Extension
+- description: PL/pgSQL procedural language
+  path: extensions/extensions.plpgsql.md
+  relationships: []
+  title: plpgsql
+  type: PostgreSQL Extension
+- description: Vector similarity search support
+  path: extensions/extensions.vector.md
+  relationships: []
+  title: vector
+  type: PostgreSQL Extension

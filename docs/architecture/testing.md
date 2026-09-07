@@ -139,6 +139,27 @@ Exercise the compiled binary through the CLI crate's `tests/e2e.rs` target for:
 - Doctor's local default, explicit connection mode, all-source scope, and exit status.
 - Agent-instruction preview and explicit safe file update.
 - Representative OKF render, verify, unsupported-version, and incompatible-destination behavior.
+- Omitted native defaults through actual render, verify, explain, doctor, and
+  output override invocations; invalid explicit values must not fall back.
+
+`tests/okf_interop.rs` owns the independent-consumer E2E seam. Rust tests drive
+the real CLI and pass complete bundles to the unmodified official OKF parser,
+pinned with its license and provenance under the test support directory.
+Testcontainers owns a digest-pinned Python runtime with hash-locked PyYAML.
+Provisioning uses cached image layers; the consumer runtime has networking
+disabled. `just test-e2e-okf` and its CI lane run that seam explicitly; `just test`
+includes it. No Python package manager or runtime is required on the host.
+
+Recipes select Cargo build targets as well as nextest test filters. Unit runs
+build library/binary targets only; backend-specific application and example runs
+build their named integration targets. This prevents unrelated test executables
+from being linked repeatedly for each optional backend feature combination.
+
+Consumer checks include required frontmatter, semantic values, trust-event
+normalization, explicit freshness boundaries, computation packaging, ordinary
+round trips, and producer rejection controls. Keep upstream parser failures
+distinct from defects in its own serializer; document and pin demonstrated
+consumer limitations without patching vendored code to make a test pass.
 
 End-to-end tests remain deliberately focused on command coordination. Domain,
 introspection, rendering, configuration, and filesystem depth belong to their

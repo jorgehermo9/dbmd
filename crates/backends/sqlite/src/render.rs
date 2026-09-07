@@ -1,7 +1,8 @@
 use std::fmt::Write as _;
 
 use dbmd_render::{
-    code_block, inline_code, object_file_name, text, ConceptType, RenderSource, TemplateFile,
+    code_block, inline_code, object_file_name, text, ConceptType, ObjectMetadata,
+    ObjectRelationship, RenderSource, TemplateFile,
 };
 use serde::Serialize;
 
@@ -52,45 +53,78 @@ pub(crate) fn source(
     nested: bool,
 ) -> RenderSource {
     let (section_heading, object_heading, detail_heading) = headings(nested);
+    let (tables, table_objects): (Vec<_>, Vec<_>) = catalog
+        .tables
+        .iter()
+        .map(|raw| {
+            let value = render_table(raw);
+            let object = presentation::directory_object(
+                "tables",
+                ConceptType::new("SQLite Table"),
+                "table.md.j2",
+                &value.file_name,
+                &value,
+            )
+            .with_metadata(ObjectMetadata::new(
+                format!("{}.{}", raw.namespace, raw.name),
+                raw.comment.clone(),
+            ))
+            .with_relationships(table_relationships(raw));
+            (value, object)
+        })
+        .unzip();
+    let (views, view_objects): (Vec<_>, Vec<_>) = catalog
+        .views
+        .iter()
+        .map(|raw| {
+            let value = render_view(raw);
+            let object = presentation::directory_object(
+                "views",
+                ConceptType::new("SQLite View"),
+                "view.md.j2",
+                &value.file_name,
+                &value,
+            )
+            .with_metadata(ObjectMetadata::new(
+                format!("{}.{}", raw.namespace, raw.name),
+                None,
+            ));
+            (value, object)
+        })
+        .unzip();
+    let (triggers, trigger_objects): (Vec<_>, Vec<_>) = catalog
+        .triggers
+        .iter()
+        .map(|raw| {
+            let value = render_trigger(raw);
+            let object = presentation::directory_object(
+                "triggers",
+                ConceptType::new("SQLite Trigger"),
+                "trigger.md.j2",
+                &value.file_name,
+                &value,
+            )
+            .with_metadata(ObjectMetadata::new(
+                format!("{}.{}.{}", raw.namespace, raw.target, raw.name),
+                None,
+            ))
+            .with_relationships(trigger_relationships(raw, catalog));
+            (value, object)
+        })
+        .unzip();
     let data = SourceData {
         section_heading,
         object_heading,
         detail_heading,
         namespaces: presentation::namespaces(&catalog.namespaces),
-        tables: catalog.tables.iter().map(render_table).collect(),
-        views: catalog.views.iter().map(render_view).collect(),
-        triggers: catalog.triggers.iter().map(render_trigger).collect(),
+        tables,
+        views,
+        triggers,
     };
-    let objects = data
-        .tables
-        .iter()
-        .map(|object| {
-            presentation::directory_object(
-                "tables",
-                ConceptType::new("SQLite Table"),
-                "table.md.j2",
-                &object.file_name,
-                object,
-            )
-        })
-        .chain(data.views.iter().map(|object| {
-            presentation::directory_object(
-                "views",
-                ConceptType::new("SQLite View"),
-                "view.md.j2",
-                &object.file_name,
-                object,
-            )
-        }))
-        .chain(data.triggers.iter().map(|object| {
-            presentation::directory_object(
-                "triggers",
-                ConceptType::new("SQLite Trigger"),
-                "trigger.md.j2",
-                &object.file_name,
-                object,
-            )
-        }))
+    let objects = table_objects
+        .into_iter()
+        .chain(view_objects)
+        .chain(trigger_objects)
         .collect();
     RenderSource::builder(
         id.as_str(),
@@ -110,6 +144,53 @@ fn headings(nested: bool) -> (&'static str, &'static str, &'static str) {
     } else {
         ("##", "###", "####")
     }
+}
+
+fn table_relationships(table: &Table) -> Vec<ObjectRelationship> {
+    let mut relationships = table
+        .constraints
+        .iter()
+        .filter_map(|constraint| {
+            constraint.references.as_ref().map(|reference| {
+                ObjectRelationship::new(
+                    "References",
+                    format!(
+                        "tables/{}",
+                        object_file_name(&reference.namespace, &reference.table)
+                    ),
+                )
+            })
+        })
+        .collect::<Vec<_>>();
+    if let TableKind::Shadow {
+        virtual_table: Some(owner),
+    } = &table.kind
+    {
+        relationships.push(ObjectRelationship::new(
+            "Shadow of",
+            format!("tables/{}", object_file_name(&table.namespace, owner)),
+        ));
+    }
+    relationships
+}
+
+fn trigger_relationships(trigger: &Trigger, catalog: &Catalog) -> Vec<ObjectRelationship> {
+    let family = if catalog
+        .views
+        .iter()
+        .any(|view| view.namespace == trigger.target_namespace && view.name == trigger.target)
+    {
+        "views"
+    } else {
+        "tables"
+    };
+    vec![ObjectRelationship::new(
+        "Triggered on",
+        format!(
+            "{family}/{}",
+            object_file_name(&trigger.target_namespace, &trigger.target)
+        ),
+    )]
 }
 
 fn render_table(table: &Table) -> RenderTable {

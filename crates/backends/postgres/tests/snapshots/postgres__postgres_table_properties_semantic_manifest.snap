@@ -2,27 +2,73 @@
 source: crates/backends/postgres/tests/postgres.rs
 expression: semantic_manifest(&context)
 ---
-- - database/database.dbmd_test_39d76eb4c498b23b.md
-  - PostgreSQL Database
-- - composite-types/storage.device_row.md
-  - PostgreSQL Composite Type
-- - tables/storage.event_payloads.md
-  - PostgreSQL Table
-- - tables/storage.remote_events.md
-  - PostgreSQL Table
-- - tables/storage.typed_devices.md
-  - PostgreSQL Table
-- - foreign-data-wrappers/foreign-data-wrappers.fixture_wrapper.md
-  - PostgreSQL Foreign Data Wrapper
-- - foreign-servers/foreign-servers.fixture_server.md
-  - PostgreSQL Foreign Server
-- - user-mappings/fixture_server.PUBLIC.md
-  - PostgreSQL User Mapping
-- - privileges/schema.public-pg_database_owner-PUBLIC-USAGE.md
-  - PostgreSQL Privilege
-- - privileges/schema.public-pg_database_owner-pg_database_owner-CREATE.md
-  - PostgreSQL Privilege
-- - privileges/schema.public-pg_database_owner-pg_database_owner-USAGE.md
-  - PostgreSQL Privilege
-- - extensions/extensions.plpgsql.md
-  - PostgreSQL Extension
+- description: ~
+  path: database/database.dbmd_test_39d76eb4c498b23b.md
+  relationships: []
+  title: dbmd_test_39d76eb4c498b23b
+  type: PostgreSQL Database
+- description: ~
+  path: composite-types/storage.device_row.md
+  relationships: []
+  title: storage.device_row
+  type: PostgreSQL Composite Type
+- description: ~
+  path: tables/storage.event_payloads.md
+  relationships: []
+  title: storage.event_payloads
+  type: PostgreSQL Table
+- description: ~
+  path: tables/storage.remote_events.md
+  relationships:
+    - relation: Uses foreign server
+      target: foreign-servers/foreign-servers.fixture_server.md
+  title: storage.remote_events
+  type: PostgreSQL Table
+- description: ~
+  path: tables/storage.typed_devices.md
+  relationships:
+    - relation: Uses type
+      target: composite-types/storage.device_row.md
+  title: storage.typed_devices
+  type: PostgreSQL Table
+- description: Fixture foreign-data wrapper
+  path: foreign-data-wrappers/foreign-data-wrappers.fixture_wrapper.md
+  relationships: []
+  title: fixture_wrapper
+  type: PostgreSQL Foreign Data Wrapper
+- description: Fixture foreign server
+  path: foreign-servers/foreign-servers.fixture_server.md
+  relationships:
+    - relation: Uses foreign-data wrapper
+      target: foreign-data-wrappers/foreign-data-wrappers.fixture_wrapper.md
+  title: fixture_server
+  type: PostgreSQL Foreign Server
+- description: ~
+  path: user-mappings/fixture_server.PUBLIC.md
+  relationships:
+    - relation: Maps role
+      target: roles/role.PUBLIC.md
+    - relation: Maps to server
+      target: foreign-servers/foreign-servers.fixture_server.md
+  title: PUBLIC ON fixture_server
+  type: PostgreSQL User Mapping
+- description: ~
+  path: privileges/schema.public-pg_database_owner-PUBLIC-USAGE.md
+  relationships: []
+  title: schema public → PUBLIC USAGE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/schema.public-pg_database_owner-pg_database_owner-CREATE.md
+  relationships: []
+  title: schema public → pg_database_owner CREATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/schema.public-pg_database_owner-pg_database_owner-USAGE.md
+  relationships: []
+  title: schema public → pg_database_owner USAGE
+  type: PostgreSQL Privilege
+- description: PL/pgSQL procedural language
+  path: extensions/extensions.plpgsql.md
+  relationships: []
+  title: plpgsql
+  type: PostgreSQL Extension

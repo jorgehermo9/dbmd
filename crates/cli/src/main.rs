@@ -359,6 +359,12 @@ fn print_explain(report: &dbmd_app::ExplainReport) {
     );
     println!("Source layout: {}", report.source_layout_name());
     println!("Profile: {}", report.profile);
+    if !report.knowledge_inputs.is_empty() {
+        println!("Knowledge inputs:");
+        for path in &report.knowledge_inputs {
+            println!("  - {}", path.display());
+        }
+    }
     match &report.template_source {
         TemplateSource::Embedded => println!("Templates: embedded"),
         TemplateSource::Custom { display_root } => {
@@ -401,6 +407,7 @@ fn print_doctor(report: &dbmd_app::DoctorReport) {
             DiagnosticStage::Environment => "environment",
             DiagnosticStage::Output => "output",
             DiagnosticStage::Templates => "templates",
+            DiagnosticStage::Knowledge => "knowledge",
             DiagnosticStage::Connection => "connection",
         };
         if let Some(source) = &diagnostic.source {

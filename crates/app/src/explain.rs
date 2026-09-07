@@ -228,6 +228,8 @@ pub struct ExplainReport {
     pub planned_display_files: Option<Vec<PathBuf>>,
     /// Required environment variable names, never their values.
     pub required_environment: Vec<String>,
+    /// Local, config-relative OKF metadata and authored-content inputs.
+    pub knowledge_inputs: Vec<PathBuf>,
 }
 
 impl ExplainReport {
@@ -262,6 +264,10 @@ pub(super) struct ResolvedOperation {
 /// when destination overrides conflict with the configured artifact.
 pub fn explain(request: ExplainRequest) -> Result<ExplainReport, ExplainError> {
     let resolved = resolve_operation(request)?;
+    crate::knowledge::load(
+        &resolved.plan.artifact,
+        resolved.plan.project_root.as_deref(),
+    )?;
     Ok(report(&resolved))
 }
 
@@ -350,6 +356,12 @@ fn report(operation: &ResolvedOperation) -> ExplainReport {
         },
     };
     ExplainReport {
+        knowledge_inputs: match &operation.plan.artifact {
+            config::ArtifactPlan::OkfBundle {
+                metadata, content, ..
+            } => metadata.iter().chain(content).cloned().collect(),
+            _ => Vec::new(),
+        },
         config_path: operation.config_path.clone(),
         sources: operation
             .plan
@@ -402,6 +414,8 @@ pub enum ExplainError {
     },
     #[error(transparent)]
     Config(#[from] config::ConfigError),
+    #[error(transparent)]
+    Knowledge(#[from] crate::KnowledgeError),
     #[error("stdout cannot be combined with an output path")]
     ConflictingDestination,
     #[error("stdout is available only for a native file artifact")]

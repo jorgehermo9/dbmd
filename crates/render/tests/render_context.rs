@@ -438,7 +438,12 @@ fn okf_v02_file_set_is_always_source_nested() {
 
     assert_eq!(
         files.keys().map(ArtifactPath::as_str).collect::<Vec<_>>(),
-        ["app/index.md", "app/widgets/main.users.md", "index.md"]
+        [
+            "app/index.md",
+            "app/widgets/index.md",
+            "app/widgets/main.users.md",
+            "index.md"
+        ]
     );
 }
 
@@ -478,8 +483,8 @@ fn okf_v02_concepts_have_semantic_type_frontmatter_and_preserve_the_body() {
         .as_text()
         .expect("OKF concept should be text");
 
-    assert!(concept.starts_with("---\ntype: \"Database Widget\"\n---\n\n"));
-    assert!(concept.ends_with("# `main.users`\n\nDefinition of users"));
+    assert!(concept.starts_with("---\ntype: \"Database Widget\"\n"));
+    assert!(concept.ends_with("# `main.users`\n\nDefinition of users\n"));
 }
 
 #[test]
@@ -571,7 +576,7 @@ fn okf_semantic_types_are_encoded_as_yaml_safe_scalars() {
         .as_text()
         .expect("concept should be text");
 
-    assert!(concept.starts_with("---\ntype: \"Database \\\"Quoted\\\" Type: safe\"\n---\n\n"));
+    assert!(concept.starts_with("---\ntype: \"Database \\\"Quoted\\\" Type: safe\"\n"));
 }
 
 #[test]

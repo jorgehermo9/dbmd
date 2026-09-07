@@ -2,221 +2,558 @@
 source: crates/backends/mariadb/tests/mariadb.rs
 expression: semantic_manifest(&context)
 ---
-- - tables/test.accounts.md
-  - MariaDB Table
-- - tables/test.discarded_events.md
-  - MariaDB Table
-- - tables/test.monthly_metrics.md
-  - MariaDB Table
-- - tables/test.tenants.md
-  - MariaDB Table
-- - tables/test.tenant_audits.md
-  - MariaDB Table
-- - tables/test.tenant_embeddings.md
-  - MariaDB Table
-- - views/test.active_accounts.md
-  - MariaDB View
-- - triggers/test.accounts_changed.md
-  - MariaDB Trigger
-- - triggers/test.accounts_updated.md
-  - MariaDB Trigger
-- - triggers/test.accounts_update_marker.md
-  - MariaDB Trigger
-- - objects/test.disable_account.md
-  - MariaDB Procedure
-- - objects/test.next_account_id.md
-  - MariaDB Procedure
-- - objects/test.normalize_email.md
-  - MariaDB Function
-- - objects/test.descending_order_seq.md
-  - MariaDB Sequence
-- - objects/test.order_number_seq.md
-  - MariaDB Sequence
-- - objects/test.archive_accounts_once.md
-  - MariaDB Event
-- - objects/test.purge_disabled_accounts.md
-  - MariaDB Event
-- - objects/server.analytics_remote.md
-  - MariaDB Foreign Server
-- - objects/plugin.Aria%20%28storage%20engine%29.md
-  - MariaDB Plugin
-- - objects/plugin.associative_array%20%28data%20type%29.md
-  - MariaDB Plugin
-- - objects/plugin.binlog%20%28daemon%29.md
-  - MariaDB Plugin
-- - objects/plugin.BLACKHOLE%20%28storage%20engine%29.md
-  - MariaDB Plugin
-- - objects/plugin.caching_sha2_password%20%28authentication%29.md
-  - MariaDB Plugin
-- - objects/plugin.CLIENT_STATISTICS%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.CSV%20%28storage%20engine%29.md
-  - MariaDB Plugin
-- - objects/plugin.FEEDBACK%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.GEOMETRY_COLUMNS%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.INDEX_STATISTICS%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.inet4%20%28data%20type%29.md
-  - MariaDB Plugin
-- - objects/plugin.inet6%20%28data%20type%29.md
-  - MariaDB Plugin
-- - objects/plugin.inet6_aton%20%28native%20function%29.md
-  - MariaDB Plugin
-- - objects/plugin.inet6_ntoa%20%28native%20function%29.md
-  - MariaDB Plugin
-- - objects/plugin.inet_aton%20%28native%20function%29.md
-  - MariaDB Plugin
-- - objects/plugin.inet_ntoa%20%28native%20function%29.md
-  - MariaDB Plugin
-- - objects/plugin.InnoDB%20%28storage%20engine%29.md
-  - MariaDB Plugin
-- - objects/plugin.INNODB_BUFFER_PAGE%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.INNODB_BUFFER_PAGE_LRU%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.INNODB_BUFFER_POOL_STATS%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.INNODB_CMP%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.INNODB_CMPMEM%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.INNODB_CMPMEM_RESET%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.INNODB_CMP_PER_INDEX%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.INNODB_CMP_PER_INDEX_RESET%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.INNODB_CMP_RESET%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.INNODB_FT_BEING_DELETED%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.INNODB_FT_CONFIG%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.INNODB_FT_DEFAULT_STOPWORD%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.INNODB_FT_DELETED%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.INNODB_FT_INDEX_CACHE%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.INNODB_FT_INDEX_TABLE%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.INNODB_LOCKS%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.INNODB_LOCK_WAITS%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.INNODB_METRICS%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.INNODB_SYS_COLUMNS%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.INNODB_SYS_FIELDS%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.INNODB_SYS_FOREIGN%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.INNODB_SYS_FOREIGN_COLS%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.INNODB_SYS_INDEXES%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.INNODB_SYS_TABLES%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.INNODB_SYS_TABLESPACES%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.INNODB_SYS_TABLESTATS%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.INNODB_SYS_VIRTUAL%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.INNODB_TABLESPACES_ENCRYPTION%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.INNODB_TRX%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.is_ipv4%20%28native%20function%29.md
-  - MariaDB Plugin
-- - objects/plugin.is_ipv4_compat%20%28native%20function%29.md
-  - MariaDB Plugin
-- - objects/plugin.is_ipv4_mapped%20%28native%20function%29.md
-  - MariaDB Plugin
-- - objects/plugin.is_ipv6%20%28native%20function%29.md
-  - MariaDB Plugin
-- - objects/plugin.MEMORY%20%28storage%20engine%29.md
-  - MariaDB Plugin
-- - objects/plugin.mhnsw%20%28daemon%29.md
-  - MariaDB Plugin
-- - objects/plugin.MRG_MyISAM%20%28storage%20engine%29.md
-  - MariaDB Plugin
-- - objects/plugin.MyISAM%20%28storage%20engine%29.md
-  - MariaDB Plugin
-- - objects/plugin.mysql_native_password%20%28authentication%29.md
-  - MariaDB Plugin
-- - objects/plugin.mysql_old_password%20%28authentication%29.md
-  - MariaDB Plugin
-- - objects/plugin.online_alter_log%20%28daemon%29.md
-  - MariaDB Plugin
-- - objects/plugin.partition%20%28storage%20engine%29.md
-  - MariaDB Plugin
-- - objects/plugin.PERFORMANCE_SCHEMA%20%28storage%20engine%29.md
-  - MariaDB Plugin
-- - objects/plugin.SEQUENCE%20%28storage%20engine%29.md
-  - MariaDB Plugin
-- - objects/plugin.SPATIAL_REF_SYS%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.SQL_SEQUENCE%20%28storage%20engine%29.md
-  - MariaDB Plugin
-- - objects/plugin.sys_guid%20%28native%20function%29.md
-  - MariaDB Plugin
-- - objects/plugin.sys_refcursor%20%28data%20type%29.md
-  - MariaDB Plugin
-- - objects/plugin.TABLE_STATISTICS%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.THREAD_POOL_GROUPS%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.THREAD_POOL_QUEUES%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.THREAD_POOL_STATS%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.THREAD_POOL_WAITS%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.unix_socket%20%28authentication%29.md
-  - MariaDB Plugin
-- - objects/plugin.USER_STATISTICS%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.user_variables%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.uuid%20%28data%20type%29.md
-  - MariaDB Plugin
-- - objects/plugin.uuid%20%28native%20function%29.md
-  - MariaDB Plugin
-- - objects/plugin.uuid_v4%20%28native%20function%29.md
-  - MariaDB Plugin
-- - objects/plugin.uuid_v7%20%28native%20function%29.md
-  - MariaDB Plugin
-- - objects/plugin.wsrep%20%28replication%29.md
-  - MariaDB Plugin
-- - objects/plugin.WSREP_MEMBERSHIP%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.wsrep_provider%20%28replication%29.md
-  - MariaDB Plugin
-- - objects/plugin.WSREP_STATUS%20%28information%20schema%29.md
-  - MariaDB Plugin
-- - objects/plugin.xmltype%20%28data%20type%29.md
-  - MariaDB Plugin
-- - objects/test.analytics_tools.md
-  - MariaDB Package
-- - objects/account.analytics_reader%40.md
-  - MariaDB Role
-- - objects/account.analytics_service%40localhost.md
-  - MariaDB User
-- - objects/account.healthcheck%40127%2E0%2E0%2E1.md
-  - MariaDB User
-- - objects/account.healthcheck%40%3A%3A1.md
-  - MariaDB User
-- - objects/account.healthcheck%40localhost.md
-  - MariaDB User
-- - objects/account.mariadb%2Esys%40localhost.md
-  - MariaDB User
-- - objects/account.proxy_target%40localhost.md
-  - MariaDB User
-- - objects/account.root%40%25.md
-  - MariaDB User
-- - objects/account.root%40localhost.md
-  - MariaDB User
+- description: Versioned user accounts
+  path: tables/test.accounts.md
+  relationships:
+    - relation: References
+      target: tables/test.tenants.md
+  title: test.accounts
+  type: MariaDB Table
+- description: Exercises an installed storage-engine plugin
+  path: tables/test.discarded_events.md
+  relationships: []
+  title: test.discarded_events
+  type: MariaDB Table
+- description: ~
+  path: tables/test.monthly_metrics.md
+  relationships: []
+  title: test.monthly_metrics
+  type: MariaDB Table
+- description: Application tenants
+  path: tables/test.tenants.md
+  relationships: []
+  title: test.tenants
+  type: MariaDB Table
+- description: Reuses a foreign-key name in the same schema
+  path: tables/test.tenant_audits.md
+  relationships:
+    - relation: References
+      target: tables/test.tenants.md
+  title: test.tenant_audits
+  type: MariaDB Table
+- description: Bitemporal tenant embeddings
+  path: tables/test.tenant_embeddings.md
+  relationships: []
+  title: test.tenant_embeddings
+  type: MariaDB Table
+- description: ~
+  path: views/test.active_accounts.md
+  relationships: []
+  title: test.active_accounts
+  type: MariaDB View
+- description: ~
+  path: triggers/test.accounts_changed.md
+  relationships:
+    - relation: Triggered on
+      target: tables/test.accounts.md
+  title: test.accounts.accounts_changed
+  type: MariaDB Trigger
+- description: ~
+  path: triggers/test.accounts_updated.md
+  relationships:
+    - relation: Triggered on
+      target: tables/test.accounts.md
+  title: test.accounts.accounts_updated
+  type: MariaDB Trigger
+- description: ~
+  path: triggers/test.accounts_update_marker.md
+  relationships:
+    - relation: Triggered on
+      target: tables/test.accounts.md
+  title: test.accounts.accounts_update_marker
+  type: MariaDB Trigger
+- description: ~
+  path: objects/test.disable_account.md
+  relationships: []
+  title: test.disable_account
+  type: MariaDB Procedure
+- description: ~
+  path: objects/test.next_account_id.md
+  relationships: []
+  title: test.next_account_id
+  type: MariaDB Procedure
+- description: ~
+  path: objects/test.normalize_email.md
+  relationships: []
+  title: test.normalize_email
+  type: MariaDB Function
+- description: ~
+  path: objects/test.descending_order_seq.md
+  relationships: []
+  title: test.descending_order_seq
+  type: MariaDB Sequence
+- description: ~
+  path: objects/test.order_number_seq.md
+  relationships: []
+  title: test.order_number_seq
+  type: MariaDB Sequence
+- description: ~
+  path: objects/test.archive_accounts_once.md
+  relationships: []
+  title: test.archive_accounts_once
+  type: MariaDB Event
+- description: Remove old disabled accounts
+  path: objects/test.purge_disabled_accounts.md
+  relationships: []
+  title: test.purge_disabled_accounts
+  type: MariaDB Event
+- description: ~
+  path: objects/server.analytics_remote.md
+  relationships: []
+  title: analytics_remote
+  type: MariaDB Foreign Server
+- description: Crash-safe tables with MyISAM heritage. Used for internal temporary tables and privilege tables
+  path: objects/plugin.Aria%20%28storage%20engine%29.md
+  relationships: []
+  title: Aria (storage engine)
+  type: MariaDB Plugin
+- description: Data type ASSOCIATIVE_ARRAY
+  path: objects/plugin.associative_array%20%28data%20type%29.md
+  relationships: []
+  title: associative_array (data type)
+  type: MariaDB Plugin
+- description: This is a plugin to represent the binlog in a transaction
+  path: objects/plugin.binlog%20%28daemon%29.md
+  relationships: []
+  title: binlog (daemon)
+  type: MariaDB Plugin
+- description: /dev/null storage engine (anything you write to it disappears)
+  path: objects/plugin.BLACKHOLE%20%28storage%20engine%29.md
+  relationships: []
+  title: BLACKHOLE (storage engine)
+  type: MariaDB Plugin
+- description: MySQL-compatible SHA2 authentication
+  path: objects/plugin.caching_sha2_password%20%28authentication%29.md
+  relationships: []
+  title: caching_sha2_password (authentication)
+  type: MariaDB Plugin
+- description: Client Statistics
+  path: objects/plugin.CLIENT_STATISTICS%20%28information%20schema%29.md
+  relationships: []
+  title: CLIENT_STATISTICS (information schema)
+  type: MariaDB Plugin
+- description: Stores tables as CSV files
+  path: objects/plugin.CSV%20%28storage%20engine%29.md
+  relationships: []
+  title: CSV (storage engine)
+  type: MariaDB Plugin
+- description: MariaDB User Feedback Plugin
+  path: objects/plugin.FEEDBACK%20%28information%20schema%29.md
+  relationships: []
+  title: FEEDBACK (information schema)
+  type: MariaDB Plugin
+- description: Lists all geometry columns
+  path: objects/plugin.GEOMETRY_COLUMNS%20%28information%20schema%29.md
+  relationships: []
+  title: GEOMETRY_COLUMNS (information schema)
+  type: MariaDB Plugin
+- description: Index Statistics
+  path: objects/plugin.INDEX_STATISTICS%20%28information%20schema%29.md
+  relationships: []
+  title: INDEX_STATISTICS (information schema)
+  type: MariaDB Plugin
+- description: Data type INET4
+  path: objects/plugin.inet4%20%28data%20type%29.md
+  relationships: []
+  title: inet4 (data type)
+  type: MariaDB Plugin
+- description: Data type INET6
+  path: objects/plugin.inet6%20%28data%20type%29.md
+  relationships: []
+  title: inet6 (data type)
+  type: MariaDB Plugin
+- description: Function INET6_ATON()
+  path: objects/plugin.inet6_aton%20%28native%20function%29.md
+  relationships: []
+  title: inet6_aton (native function)
+  type: MariaDB Plugin
+- description: Function INET6_NTOA()
+  path: objects/plugin.inet6_ntoa%20%28native%20function%29.md
+  relationships: []
+  title: inet6_ntoa (native function)
+  type: MariaDB Plugin
+- description: Function INET_ATON()
+  path: objects/plugin.inet_aton%20%28native%20function%29.md
+  relationships: []
+  title: inet_aton (native function)
+  type: MariaDB Plugin
+- description: Function INET_NTOA()
+  path: objects/plugin.inet_ntoa%20%28native%20function%29.md
+  relationships: []
+  title: inet_ntoa (native function)
+  type: MariaDB Plugin
+- description: "Supports transactions, row-level locking, foreign keys and encryption for tables"
+  path: objects/plugin.InnoDB%20%28storage%20engine%29.md
+  relationships: []
+  title: InnoDB (storage engine)
+  type: MariaDB Plugin
+- description: InnoDB Buffer Page Information
+  path: objects/plugin.INNODB_BUFFER_PAGE%20%28information%20schema%29.md
+  relationships: []
+  title: INNODB_BUFFER_PAGE (information schema)
+  type: MariaDB Plugin
+- description: InnoDB Buffer Page in LRU
+  path: objects/plugin.INNODB_BUFFER_PAGE_LRU%20%28information%20schema%29.md
+  relationships: []
+  title: INNODB_BUFFER_PAGE_LRU (information schema)
+  type: MariaDB Plugin
+- description: InnoDB Buffer Pool Statistics Information
+  path: objects/plugin.INNODB_BUFFER_POOL_STATS%20%28information%20schema%29.md
+  relationships: []
+  title: INNODB_BUFFER_POOL_STATS (information schema)
+  type: MariaDB Plugin
+- description: Statistics for the InnoDB compression
+  path: objects/plugin.INNODB_CMP%20%28information%20schema%29.md
+  relationships: []
+  title: INNODB_CMP (information schema)
+  type: MariaDB Plugin
+- description: Statistics for the InnoDB compressed buffer pool
+  path: objects/plugin.INNODB_CMPMEM%20%28information%20schema%29.md
+  relationships: []
+  title: INNODB_CMPMEM (information schema)
+  type: MariaDB Plugin
+- description: Statistics for the InnoDB compressed buffer pool; reset cumulated counts
+  path: objects/plugin.INNODB_CMPMEM_RESET%20%28information%20schema%29.md
+  relationships: []
+  title: INNODB_CMPMEM_RESET (information schema)
+  type: MariaDB Plugin
+- description: Statistics for the InnoDB compression (per index)
+  path: objects/plugin.INNODB_CMP_PER_INDEX%20%28information%20schema%29.md
+  relationships: []
+  title: INNODB_CMP_PER_INDEX (information schema)
+  type: MariaDB Plugin
+- description: Statistics for the InnoDB compression (per index); reset cumulated counts
+  path: objects/plugin.INNODB_CMP_PER_INDEX_RESET%20%28information%20schema%29.md
+  relationships: []
+  title: INNODB_CMP_PER_INDEX_RESET (information schema)
+  type: MariaDB Plugin
+- description: Statistics for the InnoDB compression; reset cumulated counts
+  path: objects/plugin.INNODB_CMP_RESET%20%28information%20schema%29.md
+  relationships: []
+  title: INNODB_CMP_RESET (information schema)
+  type: MariaDB Plugin
+- description: INNODB AUXILIARY FTS BEING DELETED TABLE
+  path: objects/plugin.INNODB_FT_BEING_DELETED%20%28information%20schema%29.md
+  relationships: []
+  title: INNODB_FT_BEING_DELETED (information schema)
+  type: MariaDB Plugin
+- description: INNODB AUXILIARY FTS CONFIG TABLE
+  path: objects/plugin.INNODB_FT_CONFIG%20%28information%20schema%29.md
+  relationships: []
+  title: INNODB_FT_CONFIG (information schema)
+  type: MariaDB Plugin
+- description: Default stopword list for InnoDB Full Text Search
+  path: objects/plugin.INNODB_FT_DEFAULT_STOPWORD%20%28information%20schema%29.md
+  relationships: []
+  title: INNODB_FT_DEFAULT_STOPWORD (information schema)
+  type: MariaDB Plugin
+- description: INNODB AUXILIARY FTS DELETED TABLE
+  path: objects/plugin.INNODB_FT_DELETED%20%28information%20schema%29.md
+  relationships: []
+  title: INNODB_FT_DELETED (information schema)
+  type: MariaDB Plugin
+- description: INNODB AUXILIARY FTS INDEX CACHED
+  path: objects/plugin.INNODB_FT_INDEX_CACHE%20%28information%20schema%29.md
+  relationships: []
+  title: INNODB_FT_INDEX_CACHE (information schema)
+  type: MariaDB Plugin
+- description: INNODB AUXILIARY FTS INDEX TABLE
+  path: objects/plugin.INNODB_FT_INDEX_TABLE%20%28information%20schema%29.md
+  relationships: []
+  title: INNODB_FT_INDEX_TABLE (information schema)
+  type: MariaDB Plugin
+- description: InnoDB conflicting locks
+  path: objects/plugin.INNODB_LOCKS%20%28information%20schema%29.md
+  relationships: []
+  title: INNODB_LOCKS (information schema)
+  type: MariaDB Plugin
+- description: InnoDB which lock is blocking which
+  path: objects/plugin.INNODB_LOCK_WAITS%20%28information%20schema%29.md
+  relationships: []
+  title: INNODB_LOCK_WAITS (information schema)
+  type: MariaDB Plugin
+- description: InnoDB Metrics Info
+  path: objects/plugin.INNODB_METRICS%20%28information%20schema%29.md
+  relationships: []
+  title: INNODB_METRICS (information schema)
+  type: MariaDB Plugin
+- description: InnoDB SYS_COLUMNS
+  path: objects/plugin.INNODB_SYS_COLUMNS%20%28information%20schema%29.md
+  relationships: []
+  title: INNODB_SYS_COLUMNS (information schema)
+  type: MariaDB Plugin
+- description: InnoDB SYS_FIELDS
+  path: objects/plugin.INNODB_SYS_FIELDS%20%28information%20schema%29.md
+  relationships: []
+  title: INNODB_SYS_FIELDS (information schema)
+  type: MariaDB Plugin
+- description: InnoDB SYS_FOREIGN
+  path: objects/plugin.INNODB_SYS_FOREIGN%20%28information%20schema%29.md
+  relationships: []
+  title: INNODB_SYS_FOREIGN (information schema)
+  type: MariaDB Plugin
+- description: InnoDB SYS_FOREIGN_COLS
+  path: objects/plugin.INNODB_SYS_FOREIGN_COLS%20%28information%20schema%29.md
+  relationships: []
+  title: INNODB_SYS_FOREIGN_COLS (information schema)
+  type: MariaDB Plugin
+- description: InnoDB SYS_INDEXES
+  path: objects/plugin.INNODB_SYS_INDEXES%20%28information%20schema%29.md
+  relationships: []
+  title: INNODB_SYS_INDEXES (information schema)
+  type: MariaDB Plugin
+- description: InnoDB SYS_TABLES
+  path: objects/plugin.INNODB_SYS_TABLES%20%28information%20schema%29.md
+  relationships: []
+  title: INNODB_SYS_TABLES (information schema)
+  type: MariaDB Plugin
+- description: InnoDB tablespaces
+  path: objects/plugin.INNODB_SYS_TABLESPACES%20%28information%20schema%29.md
+  relationships: []
+  title: INNODB_SYS_TABLESPACES (information schema)
+  type: MariaDB Plugin
+- description: InnoDB SYS_TABLESTATS
+  path: objects/plugin.INNODB_SYS_TABLESTATS%20%28information%20schema%29.md
+  relationships: []
+  title: INNODB_SYS_TABLESTATS (information schema)
+  type: MariaDB Plugin
+- description: InnoDB SYS_VIRTUAL
+  path: objects/plugin.INNODB_SYS_VIRTUAL%20%28information%20schema%29.md
+  relationships: []
+  title: INNODB_SYS_VIRTUAL (information schema)
+  type: MariaDB Plugin
+- description: InnoDB TABLESPACES_ENCRYPTION
+  path: objects/plugin.INNODB_TABLESPACES_ENCRYPTION%20%28information%20schema%29.md
+  relationships: []
+  title: INNODB_TABLESPACES_ENCRYPTION (information schema)
+  type: MariaDB Plugin
+- description: InnoDB transactions
+  path: objects/plugin.INNODB_TRX%20%28information%20schema%29.md
+  relationships: []
+  title: INNODB_TRX (information schema)
+  type: MariaDB Plugin
+- description: Function IS_IPV4()
+  path: objects/plugin.is_ipv4%20%28native%20function%29.md
+  relationships: []
+  title: is_ipv4 (native function)
+  type: MariaDB Plugin
+- description: Function IS_IPV4_COMPAT()
+  path: objects/plugin.is_ipv4_compat%20%28native%20function%29.md
+  relationships: []
+  title: is_ipv4_compat (native function)
+  type: MariaDB Plugin
+- description: Function IS_IPV4_MAPPED()
+  path: objects/plugin.is_ipv4_mapped%20%28native%20function%29.md
+  relationships: []
+  title: is_ipv4_mapped (native function)
+  type: MariaDB Plugin
+- description: Function IS_IPV6()
+  path: objects/plugin.is_ipv6%20%28native%20function%29.md
+  relationships: []
+  title: is_ipv6 (native function)
+  type: MariaDB Plugin
+- description: "Hash based, stored in memory, useful for temporary tables"
+  path: objects/plugin.MEMORY%20%28storage%20engine%29.md
+  relationships: []
+  title: MEMORY (storage engine)
+  type: MariaDB Plugin
+- description: A plugin for mhnsw vector index algorithm
+  path: objects/plugin.mhnsw%20%28daemon%29.md
+  relationships: []
+  title: mhnsw (daemon)
+  type: MariaDB Plugin
+- description: Collection of identical MyISAM tables
+  path: objects/plugin.MRG_MyISAM%20%28storage%20engine%29.md
+  relationships: []
+  title: MRG_MyISAM (storage engine)
+  type: MariaDB Plugin
+- description: Non-transactional engine with good performance and small data footprint
+  path: objects/plugin.MyISAM%20%28storage%20engine%29.md
+  relationships: []
+  title: MyISAM (storage engine)
+  type: MariaDB Plugin
+- description: Native MySQL authentication
+  path: objects/plugin.mysql_native_password%20%28authentication%29.md
+  relationships: []
+  title: mysql_native_password (authentication)
+  type: MariaDB Plugin
+- description: Old MySQL-4.0 authentication
+  path: objects/plugin.mysql_old_password%20%28authentication%29.md
+  relationships: []
+  title: mysql_old_password (authentication)
+  type: MariaDB Plugin
+- description: This is a plugin to represent the online alter log in a transaction
+  path: objects/plugin.online_alter_log%20%28daemon%29.md
+  relationships: []
+  title: online_alter_log (daemon)
+  type: MariaDB Plugin
+- description: Partition Storage Engine Helper
+  path: objects/plugin.partition%20%28storage%20engine%29.md
+  relationships: []
+  title: partition (storage engine)
+  type: MariaDB Plugin
+- description: Performance Schema
+  path: objects/plugin.PERFORMANCE_SCHEMA%20%28storage%20engine%29.md
+  relationships: []
+  title: PERFORMANCE_SCHEMA (storage engine)
+  type: MariaDB Plugin
+- description: Generated tables filled with sequential values
+  path: objects/plugin.SEQUENCE%20%28storage%20engine%29.md
+  relationships: []
+  title: SEQUENCE (storage engine)
+  type: MariaDB Plugin
+- description: Lists all geometry columns
+  path: objects/plugin.SPATIAL_REF_SYS%20%28information%20schema%29.md
+  relationships: []
+  title: SPATIAL_REF_SYS (information schema)
+  type: MariaDB Plugin
+- description: Sequence Storage Engine for CREATE SEQUENCE
+  path: objects/plugin.SQL_SEQUENCE%20%28storage%20engine%29.md
+  relationships: []
+  title: SQL_SEQUENCE (storage engine)
+  type: MariaDB Plugin
+- description: Function SYS_GUID()
+  path: objects/plugin.sys_guid%20%28native%20function%29.md
+  relationships: []
+  title: sys_guid (native function)
+  type: MariaDB Plugin
+- description: Data type SYS_REFCURSOR
+  path: objects/plugin.sys_refcursor%20%28data%20type%29.md
+  relationships: []
+  title: sys_refcursor (data type)
+  type: MariaDB Plugin
+- description: Table Statistics
+  path: objects/plugin.TABLE_STATISTICS%20%28information%20schema%29.md
+  relationships: []
+  title: TABLE_STATISTICS (information schema)
+  type: MariaDB Plugin
+- description: Provides information about threadpool groups.
+  path: objects/plugin.THREAD_POOL_GROUPS%20%28information%20schema%29.md
+  relationships: []
+  title: THREAD_POOL_GROUPS (information schema)
+  type: MariaDB Plugin
+- description: Provides information about threadpool queues.
+  path: objects/plugin.THREAD_POOL_QUEUES%20%28information%20schema%29.md
+  relationships: []
+  title: THREAD_POOL_QUEUES (information schema)
+  type: MariaDB Plugin
+- description: Provides performance counter information for threadpool.
+  path: objects/plugin.THREAD_POOL_STATS%20%28information%20schema%29.md
+  relationships: []
+  title: THREAD_POOL_STATS (information schema)
+  type: MariaDB Plugin
+- description: Provides wait counters for threadpool.
+  path: objects/plugin.THREAD_POOL_WAITS%20%28information%20schema%29.md
+  relationships: []
+  title: THREAD_POOL_WAITS (information schema)
+  type: MariaDB Plugin
+- description: Unix Socket based authentication
+  path: objects/plugin.unix_socket%20%28authentication%29.md
+  relationships: []
+  title: unix_socket (authentication)
+  type: MariaDB Plugin
+- description: User Statistics
+  path: objects/plugin.USER_STATISTICS%20%28information%20schema%29.md
+  relationships: []
+  title: USER_STATISTICS (information schema)
+  type: MariaDB Plugin
+- description: User-defined variables
+  path: objects/plugin.user_variables%20%28information%20schema%29.md
+  relationships: []
+  title: user_variables (information schema)
+  type: MariaDB Plugin
+- description: Data type UUID
+  path: objects/plugin.uuid%20%28data%20type%29.md
+  relationships: []
+  title: uuid (data type)
+  type: MariaDB Plugin
+- description: Function UUID()
+  path: objects/plugin.uuid%20%28native%20function%29.md
+  relationships: []
+  title: uuid (native function)
+  type: MariaDB Plugin
+- description: Function UUID_v4()
+  path: objects/plugin.uuid_v4%20%28native%20function%29.md
+  relationships: []
+  title: uuid_v4 (native function)
+  type: MariaDB Plugin
+- description: Function UUID_v7()
+  path: objects/plugin.uuid_v7%20%28native%20function%29.md
+  relationships: []
+  title: uuid_v7 (native function)
+  type: MariaDB Plugin
+- description: Wsrep replication plugin
+  path: objects/plugin.wsrep%20%28replication%29.md
+  relationships: []
+  title: wsrep (replication)
+  type: MariaDB Plugin
+- description: Information about group members
+  path: objects/plugin.WSREP_MEMBERSHIP%20%28information%20schema%29.md
+  relationships: []
+  title: WSREP_MEMBERSHIP (information schema)
+  type: MariaDB Plugin
+- description: Wsrep provider plugin
+  path: objects/plugin.wsrep_provider%20%28replication%29.md
+  relationships: []
+  title: wsrep_provider (replication)
+  type: MariaDB Plugin
+- description: Group view information
+  path: objects/plugin.WSREP_STATUS%20%28information%20schema%29.md
+  relationships: []
+  title: WSREP_STATUS (information schema)
+  type: MariaDB Plugin
+- description: Data type XMLTYPE
+  path: objects/plugin.xmltype%20%28data%20type%29.md
+  relationships: []
+  title: xmltype (data type)
+  type: MariaDB Plugin
+- description: Analytics package
+  path: objects/test.analytics_tools.md
+  relationships: []
+  title: test.analytics_tools
+  type: MariaDB Package
+- description: ~
+  path: objects/account.analytics_reader%40.md
+  relationships: []
+  title: analytics_reader@
+  type: MariaDB Role
+- description: ~
+  path: objects/account.analytics_service%40localhost.md
+  relationships: []
+  title: analytics_service@localhost
+  type: MariaDB User
+- description: ~
+  path: objects/account.healthcheck%40127%2E0%2E0%2E1.md
+  relationships: []
+  title: healthcheck@127.0.0.1
+  type: MariaDB User
+- description: ~
+  path: objects/account.healthcheck%40%3A%3A1.md
+  relationships: []
+  title: "healthcheck@::1"
+  type: MariaDB User
+- description: ~
+  path: objects/account.healthcheck%40localhost.md
+  relationships: []
+  title: healthcheck@localhost
+  type: MariaDB User
+- description: ~
+  path: objects/account.mariadb%2Esys%40localhost.md
+  relationships: []
+  title: mariadb.sys@localhost
+  type: MariaDB User
+- description: ~
+  path: objects/account.proxy_target%40localhost.md
+  relationships: []
+  title: proxy_target@localhost
+  type: MariaDB User
+- description: ~
+  path: objects/account.root%40%25.md
+  relationships: []
+  title: root@%
+  type: MariaDB User
+- description: ~
+  path: objects/account.root%40localhost.md
+  relationships: []
+  title: root@localhost
+  type: MariaDB User

@@ -1,7 +1,10 @@
 use std::{collections::BTreeMap, fmt::Write as _};
 
+mod knowledge;
+
 use dbmd_render::{
-    code_block, inline_code, object_file_name, text, ConceptType, RenderSource, TemplateFile,
+    code_block, inline_code, object_file_name, text, ConceptType, ObjectMetadata, RenderSource,
+    TemplateFile,
 };
 use serde::Serialize;
 
@@ -48,6 +51,8 @@ pub(crate) const TEMPLATES: &[TemplateFile] = &[
 
 #[derive(Serialize)]
 struct RenderEnum {
+    #[serde(skip)]
+    metadata: ObjectMetadata,
     qualified_name: String,
     file_name: String,
     owner: String,
@@ -57,6 +62,8 @@ struct RenderEnum {
 
 #[derive(Serialize)]
 struct RenderObject {
+    #[serde(skip)]
+    metadata: ObjectMetadata,
     qualified_name: String,
     file_name: String,
     comment: Option<String>,
@@ -133,6 +140,70 @@ pub(crate) fn source(
     } else {
         ("##", "###", "####")
     };
+    let (tables, table_objects): (Vec<_>, Vec<_>) = catalog
+        .tables
+        .iter()
+        .filter(|raw| raw.extension.is_none())
+        .map(|raw| {
+            let value = render_table(raw);
+            let object = presentation::directory_object(
+                "tables",
+                ConceptType::new("PostgreSQL Table"),
+                "table.md.j2",
+                &value.file_name,
+                &value,
+            )
+            .with_metadata(ObjectMetadata::new(
+                format!("{}.{}", raw.namespace, raw.name),
+                raw.comment.clone(),
+            ));
+            (value, object)
+        })
+        .unzip();
+    let (views, view_objects): (Vec<_>, Vec<_>) = catalog
+        .views
+        .iter()
+        .filter(|raw| raw.extension.is_none())
+        .map(|raw| {
+            let value = render_view(raw);
+            let object = presentation::directory_object(
+                "views",
+                if raw.materialized {
+                    ConceptType::new("PostgreSQL Materialized View")
+                } else {
+                    ConceptType::new("PostgreSQL View")
+                },
+                "view.md.j2",
+                &value.file_name,
+                &value,
+            )
+            .with_metadata(ObjectMetadata::new(
+                format!("{}.{}", raw.namespace, raw.name),
+                raw.comment.clone(),
+            ));
+            (value, object)
+        })
+        .unzip();
+    let (triggers, trigger_objects): (Vec<_>, Vec<_>) = catalog
+        .triggers
+        .iter()
+        .filter(|raw| raw.extension.is_none())
+        .map(|raw| {
+            let value = render_trigger(raw);
+            let object = presentation::directory_object(
+                "triggers",
+                ConceptType::new("PostgreSQL Trigger"),
+                "trigger.md.j2",
+                &value.file_name,
+                &value,
+            )
+            .with_metadata(ObjectMetadata::new(
+                format!("{}.{}.{}", raw.namespace, raw.target, raw.name),
+                raw.comment.clone(),
+            ));
+            (value, object)
+        })
+        .unzip();
     let data = SourceData {
         section_heading,
         object_heading,
@@ -159,6 +230,10 @@ pub(crate) fn source(
             .iter()
             .filter(|enum_type| enum_type.extension.is_none())
             .map(|enum_type| RenderEnum {
+                metadata: ObjectMetadata::new(
+                    format!("{}.{}", enum_type.namespace, enum_type.name),
+                    enum_type.comment.clone(),
+                ),
                 qualified_name: inline_code(&format!("{}.{}", enum_type.namespace, enum_type.name)),
                 file_name: object_file_name(&enum_type.namespace, &enum_type.name),
                 owner: inline_code(&enum_type.owner),
@@ -196,24 +271,9 @@ pub(crate) fn source(
             .filter(|sequence| sequence.extension.is_none())
             .map(render_sequence)
             .collect(),
-        tables: catalog
-            .tables
-            .iter()
-            .filter(|table| table.extension.is_none())
-            .map(render_table)
-            .collect(),
-        views: catalog
-            .views
-            .iter()
-            .filter(|view| view.extension.is_none())
-            .map(render_view)
-            .collect(),
-        triggers: catalog
-            .triggers
-            .iter()
-            .filter(|trigger| trigger.extension.is_none())
-            .map(render_trigger)
-            .collect(),
+        tables,
+        views,
+        triggers,
         functions: catalog
             .functions
             .iter()
@@ -383,13 +443,16 @@ pub(crate) fn source(
             .collect(),
         extensions: catalog.extensions.iter().map(render_extension).collect(),
     };
-    let objects = std::iter::once(presentation::directory_object(
-        "database",
-        ConceptType::new("PostgreSQL Database"),
-        "function.md.j2",
-        &data.database.file_name,
-        &data.database,
-    ))
+    let objects = std::iter::once(
+        presentation::directory_object(
+            "database",
+            ConceptType::new("PostgreSQL Database"),
+            "function.md.j2",
+            &data.database.file_name,
+            &data.database,
+        )
+        .with_metadata(data.database.metadata.clone()),
+    )
     .chain(data.cluster_databases.iter().map(|object| {
         presentation::directory_object(
             "cluster-databases",
@@ -398,6 +461,7 @@ pub(crate) fn source(
             &object.file_name,
             object,
         )
+        .with_metadata(object.metadata.clone())
     }))
     .chain(data.tablespaces.iter().map(|object| {
         presentation::directory_object(
@@ -407,6 +471,7 @@ pub(crate) fn source(
             &object.file_name,
             object,
         )
+        .with_metadata(object.metadata.clone())
     }))
     .chain(data.enums.iter().map(|object| {
         presentation::directory_object(
@@ -416,6 +481,7 @@ pub(crate) fn source(
             &object.file_name,
             object,
         )
+        .with_metadata(object.metadata.clone())
     }))
     .chain(data.composite_types.iter().map(|object| {
         presentation::directory_object(
@@ -425,16 +491,9 @@ pub(crate) fn source(
             &object.file_name,
             object,
         )
+        .with_metadata(object.metadata.clone())
     }))
-    .chain(data.tables.iter().map(|object| {
-        presentation::directory_object(
-            "tables",
-            ConceptType::new("PostgreSQL Table"),
-            "table.md.j2",
-            &object.file_name,
-            object,
-        )
-    }))
+    .chain(table_objects)
     .chain(data.domains.iter().map(|object| {
         presentation::directory_object(
             "domains",
@@ -443,6 +502,7 @@ pub(crate) fn source(
             &object.file_name,
             object,
         )
+        .with_metadata(object.metadata.clone())
     }))
     .chain(data.base_types.iter().map(|object| {
         presentation::directory_object(
@@ -452,6 +512,7 @@ pub(crate) fn source(
             &object.file_name,
             object,
         )
+        .with_metadata(object.metadata.clone())
     }))
     .chain(data.range_types.iter().map(|object| {
         presentation::directory_object(
@@ -461,6 +522,7 @@ pub(crate) fn source(
             &object.file_name,
             object,
         )
+        .with_metadata(object.metadata.clone())
     }))
     .chain(data.sequences.iter().map(|object| {
         presentation::directory_object(
@@ -470,29 +532,10 @@ pub(crate) fn source(
             &object.file_name,
             object,
         )
+        .with_metadata(object.metadata.clone())
     }))
-    .chain(data.views.iter().zip(&catalog.views).map(|(object, view)| {
-        presentation::directory_object(
-            "views",
-            if view.materialized {
-                ConceptType::new("PostgreSQL Materialized View")
-            } else {
-                ConceptType::new("PostgreSQL View")
-            },
-            "view.md.j2",
-            &object.file_name,
-            object,
-        )
-    }))
-    .chain(data.triggers.iter().map(|object| {
-        presentation::directory_object(
-            "triggers",
-            ConceptType::new("PostgreSQL Trigger"),
-            "trigger.md.j2",
-            &object.file_name,
-            object,
-        )
-    }))
+    .chain(view_objects)
+    .chain(trigger_objects)
     .chain(data.functions.iter().map(|object| {
         presentation::directory_object(
             "functions",
@@ -501,6 +544,7 @@ pub(crate) fn source(
             &object.file_name,
             object,
         )
+        .with_metadata(object.metadata.clone())
     }))
     .chain(data.procedures.iter().map(|object| {
         presentation::directory_object(
@@ -510,6 +554,7 @@ pub(crate) fn source(
             &object.file_name,
             object,
         )
+        .with_metadata(object.metadata.clone())
     }))
     .chain(data.aggregates.iter().map(|object| {
         presentation::directory_object(
@@ -519,6 +564,7 @@ pub(crate) fn source(
             &object.file_name,
             object,
         )
+        .with_metadata(object.metadata.clone())
     }))
     .chain(data.casts.iter().map(|object| {
         presentation::directory_object(
@@ -528,6 +574,7 @@ pub(crate) fn source(
             &object.file_name,
             object,
         )
+        .with_metadata(object.metadata.clone())
     }))
     .chain(data.conversions.iter().map(|object| {
         presentation::directory_object(
@@ -537,6 +584,7 @@ pub(crate) fn source(
             &object.file_name,
             object,
         )
+        .with_metadata(object.metadata.clone())
     }))
     .chain(data.operators.iter().map(|object| {
         presentation::directory_object(
@@ -546,6 +594,7 @@ pub(crate) fn source(
             &object.file_name,
             object,
         )
+        .with_metadata(object.metadata.clone())
     }))
     .chain(data.operator_families.iter().map(|object| {
         presentation::directory_object(
@@ -555,6 +604,7 @@ pub(crate) fn source(
             &object.file_name,
             object,
         )
+        .with_metadata(object.metadata.clone())
     }))
     .chain(data.operator_classes.iter().map(|object| {
         presentation::directory_object(
@@ -564,6 +614,7 @@ pub(crate) fn source(
             &object.file_name,
             object,
         )
+        .with_metadata(object.metadata.clone())
     }))
     .chain(data.access_methods.iter().map(|object| {
         presentation::directory_object(
@@ -573,6 +624,7 @@ pub(crate) fn source(
             &object.file_name,
             object,
         )
+        .with_metadata(object.metadata.clone())
     }))
     .chain(data.languages.iter().map(|object| {
         presentation::directory_object(
@@ -582,6 +634,7 @@ pub(crate) fn source(
             &object.file_name,
             object,
         )
+        .with_metadata(object.metadata.clone())
     }))
     .chain(data.transforms.iter().map(|object| {
         presentation::directory_object(
@@ -591,6 +644,7 @@ pub(crate) fn source(
             &object.file_name,
             object,
         )
+        .with_metadata(object.metadata.clone())
     }))
     .chain(data.rules.iter().map(|object| {
         presentation::directory_object(
@@ -600,6 +654,7 @@ pub(crate) fn source(
             &object.file_name,
             object,
         )
+        .with_metadata(object.metadata.clone())
     }))
     .chain(data.event_triggers.iter().map(|object| {
         presentation::directory_object(
@@ -609,6 +664,7 @@ pub(crate) fn source(
             &object.file_name,
             object,
         )
+        .with_metadata(object.metadata.clone())
     }))
     .chain(data.statistics.iter().map(|object| {
         presentation::directory_object(
@@ -618,6 +674,7 @@ pub(crate) fn source(
             &object.file_name,
             object,
         )
+        .with_metadata(object.metadata.clone())
     }))
     .chain(data.foreign_data_wrappers.iter().map(|object| {
         presentation::directory_object(
@@ -627,6 +684,7 @@ pub(crate) fn source(
             &object.file_name,
             object,
         )
+        .with_metadata(object.metadata.clone())
     }))
     .chain(data.foreign_servers.iter().map(|object| {
         presentation::directory_object(
@@ -636,6 +694,7 @@ pub(crate) fn source(
             &object.file_name,
             object,
         )
+        .with_metadata(object.metadata.clone())
     }))
     .chain(data.user_mappings.iter().map(|object| {
         presentation::directory_object(
@@ -645,6 +704,7 @@ pub(crate) fn source(
             &object.file_name,
             object,
         )
+        .with_metadata(object.metadata.clone())
     }))
     .chain(data.text_search_parsers.iter().map(|object| {
         presentation::directory_object(
@@ -654,6 +714,7 @@ pub(crate) fn source(
             &object.file_name,
             object,
         )
+        .with_metadata(object.metadata.clone())
     }))
     .chain(data.text_search_templates.iter().map(|object| {
         presentation::directory_object(
@@ -663,6 +724,7 @@ pub(crate) fn source(
             &object.file_name,
             object,
         )
+        .with_metadata(object.metadata.clone())
     }))
     .chain(data.text_search_dictionaries.iter().map(|object| {
         presentation::directory_object(
@@ -672,6 +734,7 @@ pub(crate) fn source(
             &object.file_name,
             object,
         )
+        .with_metadata(object.metadata.clone())
     }))
     .chain(data.text_search_configurations.iter().map(|object| {
         presentation::directory_object(
@@ -681,6 +744,7 @@ pub(crate) fn source(
             &object.file_name,
             object,
         )
+        .with_metadata(object.metadata.clone())
     }))
     .chain(data.publications.iter().map(|object| {
         presentation::directory_object(
@@ -690,6 +754,7 @@ pub(crate) fn source(
             &object.file_name,
             object,
         )
+        .with_metadata(object.metadata.clone())
     }))
     .chain(data.subscriptions.iter().map(|object| {
         presentation::directory_object(
@@ -699,6 +764,7 @@ pub(crate) fn source(
             &object.file_name,
             object,
         )
+        .with_metadata(object.metadata.clone())
     }))
     .chain(data.roles.iter().map(|object| {
         presentation::directory_object(
@@ -708,6 +774,7 @@ pub(crate) fn source(
             &object.file_name,
             object,
         )
+        .with_metadata(object.metadata.clone())
     }))
     .chain(data.role_database_settings.iter().map(|object| {
         presentation::directory_object(
@@ -717,6 +784,7 @@ pub(crate) fn source(
             &object.file_name,
             object,
         )
+        .with_metadata(object.metadata.clone())
     }))
     .chain(data.privileges.iter().map(|object| {
         presentation::directory_object(
@@ -726,6 +794,7 @@ pub(crate) fn source(
             &object.file_name,
             object,
         )
+        .with_metadata(object.metadata.clone())
     }))
     .chain(data.default_privileges.iter().map(|object| {
         presentation::directory_object(
@@ -735,6 +804,7 @@ pub(crate) fn source(
             &object.file_name,
             object,
         )
+        .with_metadata(object.metadata.clone())
     }))
     .chain(data.security_labels.iter().map(|object| {
         presentation::directory_object(
@@ -744,6 +814,7 @@ pub(crate) fn source(
             &object.file_name,
             object,
         )
+        .with_metadata(object.metadata.clone())
     }))
     .chain(data.large_objects.iter().map(|object| {
         presentation::directory_object(
@@ -753,6 +824,7 @@ pub(crate) fn source(
             &object.file_name,
             object,
         )
+        .with_metadata(object.metadata.clone())
     }))
     .chain(data.collations.iter().map(|object| {
         presentation::directory_object(
@@ -762,6 +834,7 @@ pub(crate) fn source(
             &object.file_name,
             object,
         )
+        .with_metadata(object.metadata.clone())
     }))
     .chain(data.extensions.iter().map(|object| {
         presentation::directory_object(
@@ -771,6 +844,7 @@ pub(crate) fn source(
             &object.file_name,
             object,
         )
+        .with_metadata(object.metadata.clone())
     }))
     .collect();
     RenderSource::builder(
@@ -781,7 +855,7 @@ pub(crate) fn source(
     )
     .display_name(display_name.map(inline_code))
     .nested(nested)
-    .objects(objects)
+    .objects(knowledge::enrich(catalog, objects))
     .build()
 }
 
@@ -827,6 +901,7 @@ fn render_database(database: &Database) -> RenderObject {
             .map(|setting| RenderFact::new("Setting", inline_code(setting))),
     );
     RenderObject {
+        metadata: ObjectMetadata::new(database.name.to_string(), database.comment.clone()),
         qualified_name: inline_code(&database.name),
         file_name: object_file_name("database", &database.name),
         comment: database.comment.as_deref().map(text),
@@ -854,6 +929,7 @@ fn render_tablespace(tablespace: &Tablespace) -> RenderObject {
             .map(|option| RenderFact::new("Option", inline_code(option))),
     );
     RenderObject {
+        metadata: ObjectMetadata::new(tablespace.name.to_string(), tablespace.comment.clone()),
         qualified_name: inline_code(&tablespace.name),
         file_name: object_file_name("tablespace", &tablespace.name),
         comment: tablespace.comment.as_deref().map(text),
@@ -892,6 +968,10 @@ fn render_collation(collation: &Collation) -> RenderObject {
         }
     }
     RenderObject {
+        metadata: ObjectMetadata::new(
+            format!("{}.{}", collation.namespace, collation.name),
+            collation.comment.clone(),
+        ),
         qualified_name: inline_code(&format!("{}.{}", collation.namespace, collation.name)),
         file_name: object_file_name(&collation.namespace, &collation.name),
         comment: collation.comment.as_deref().map(text),
@@ -933,6 +1013,7 @@ fn render_extension(extension: &Extension) -> RenderObject {
         ));
     }
     RenderObject {
+        metadata: ObjectMetadata::new(extension.name.to_string(), extension.comment.clone()),
         qualified_name: inline_code(&extension.name),
         file_name: object_file_name("extensions", &extension.name),
         comment: extension.comment.as_deref().map(text),
@@ -965,6 +1046,7 @@ fn render_cast(cast: &Cast) -> RenderObject {
     }
     let identity = format!("{} AS {}", cast.source_type, cast.target_type);
     RenderObject {
+        metadata: ObjectMetadata::new(identity.to_string(), cast.comment.clone()),
         qualified_name: inline_code(&identity),
         file_name: object_file_name("casts", &identity),
         comment: cast.comment.as_deref().map(text),
@@ -975,6 +1057,10 @@ fn render_cast(cast: &Cast) -> RenderObject {
 
 fn render_conversion(conversion: &Conversion) -> RenderObject {
     RenderObject {
+        metadata: ObjectMetadata::new(
+            format!("{}.{}", conversion.namespace, conversion.name),
+            conversion.comment.clone(),
+        ),
         qualified_name: inline_code(&format!("{}.{}", conversion.namespace, conversion.name)),
         file_name: object_file_name(&conversion.namespace, &conversion.name),
         comment: conversion.comment.as_deref().map(text),
@@ -1022,6 +1108,10 @@ fn render_operator(operator: &Operator) -> RenderObject {
         }
     }
     RenderObject {
+        metadata: ObjectMetadata::new(
+            format!("{}.{}({signature})", operator.namespace, operator.name),
+            operator.comment.clone(),
+        ),
         qualified_name: inline_code(&format!(
             "{}.{}({signature})",
             operator.namespace, operator.name
@@ -1071,6 +1161,10 @@ fn render_operator_family(family: &OperatorFamily) -> RenderObject {
         ));
     }
     RenderObject {
+        metadata: ObjectMetadata::new(
+            format!("{}.{}", family.namespace, family.name),
+            family.comment.clone(),
+        ),
         qualified_name: inline_code(&format!("{}.{}", family.namespace, family.name)),
         file_name: object_file_name(
             &family.namespace,
@@ -1094,6 +1188,10 @@ fn render_operator_class(class: &OperatorClass) -> RenderObject {
         facts.push(RenderFact::new("Key type", inline_code(key_type)));
     }
     RenderObject {
+        metadata: ObjectMetadata::new(
+            format!("{}.{}", class.namespace, class.name),
+            class.comment.clone(),
+        ),
         qualified_name: inline_code(&format!("{}.{}", class.namespace, class.name)),
         file_name: object_file_name(
             &class.namespace,
@@ -1107,6 +1205,10 @@ fn render_operator_class(class: &OperatorClass) -> RenderObject {
 
 fn render_access_method(access_method: &AccessMethod) -> RenderObject {
     RenderObject {
+        metadata: ObjectMetadata::new(
+            access_method.name.to_string(),
+            access_method.comment.clone(),
+        ),
         qualified_name: inline_code(&access_method.name),
         file_name: object_file_name("access-methods", &access_method.name),
         comment: access_method.comment.as_deref().map(text),
@@ -1140,6 +1242,7 @@ fn render_language(language: &Language) -> RenderObject {
         }
     }
     RenderObject {
+        metadata: ObjectMetadata::new(language.name.to_string(), language.comment.clone()),
         qualified_name: inline_code(&language.name),
         file_name: object_file_name("languages", &language.name),
         comment: language.comment.as_deref().map(text),
@@ -1161,6 +1264,7 @@ fn render_transform(transform: &Transform) -> RenderObject {
     }
     let identity = format!("{} FOR {}", transform.data_type, transform.language);
     RenderObject {
+        metadata: ObjectMetadata::new(identity.to_string(), transform.comment.clone()),
         qualified_name: inline_code(&identity),
         file_name: object_file_name("transforms", &identity),
         comment: transform.comment.as_deref().map(text),
@@ -1171,6 +1275,10 @@ fn render_transform(transform: &Transform) -> RenderObject {
 
 fn render_rule(rule: &RewriteRule) -> RenderObject {
     RenderObject {
+        metadata: ObjectMetadata::new(
+            format!("{}.{}.{}", rule.namespace, rule.target, rule.name),
+            rule.comment.clone(),
+        ),
         qualified_name: inline_code(&format!("{}.{}.{}", rule.namespace, rule.target, rule.name)),
         file_name: object_file_name(&rule.namespace, &format!("{}.{}", rule.target, rule.name)),
         comment: rule.comment.as_deref().map(text),
@@ -1217,6 +1325,7 @@ fn render_event_trigger(trigger: &EventTrigger) -> RenderObject {
         ));
     }
     RenderObject {
+        metadata: ObjectMetadata::new(trigger.name.to_string(), trigger.comment.clone()),
         qualified_name: inline_code(&trigger.name),
         file_name: object_file_name("event-trigger", &trigger.name),
         comment: trigger.comment.as_deref().map(text),
@@ -1252,6 +1361,10 @@ fn render_statistics(statistics: &ExtendedStatistics) -> RenderObject {
         facts.push(RenderFact::new("Expression", inline_code(expression)));
     }
     RenderObject {
+        metadata: ObjectMetadata::new(
+            format!("{}.{}", statistics.namespace, statistics.name),
+            statistics.comment.clone(),
+        ),
         qualified_name: inline_code(&format!("{}.{}", statistics.namespace, statistics.name)),
         file_name: object_file_name(&statistics.namespace, &statistics.name),
         comment: statistics.comment.as_deref().map(text),
@@ -1277,6 +1390,7 @@ fn render_foreign_data_wrapper(wrapper: &ForeignDataWrapper) -> RenderObject {
             .map(|option| RenderFact::new("Option", inline_code(option))),
     );
     RenderObject {
+        metadata: ObjectMetadata::new(wrapper.name.to_string(), wrapper.comment.clone()),
         qualified_name: inline_code(&wrapper.name),
         file_name: object_file_name("foreign-data-wrappers", &wrapper.name),
         comment: wrapper.comment.as_deref().map(text),
@@ -1305,6 +1419,7 @@ fn render_foreign_server(server: &ForeignServer) -> RenderObject {
             .map(|option| RenderFact::new("Option", inline_code(option))),
     );
     RenderObject {
+        metadata: ObjectMetadata::new(server.name.to_string(), server.comment.clone()),
         qualified_name: inline_code(&server.name),
         file_name: object_file_name("foreign-servers", &server.name),
         comment: server.comment.as_deref().map(text),
@@ -1316,6 +1431,7 @@ fn render_foreign_server(server: &ForeignServer) -> RenderObject {
 fn render_user_mapping(mapping: &UserMapping) -> RenderObject {
     let identity = format!("{} ON {}", mapping.user, mapping.server);
     RenderObject {
+        metadata: ObjectMetadata::new(identity.to_string(), None),
         qualified_name: inline_code(&identity),
         file_name: object_file_name(&mapping.server, &mapping.user),
         comment: None,
@@ -1330,6 +1446,10 @@ fn render_user_mapping(mapping: &UserMapping) -> RenderObject {
 
 fn render_text_search_parser(parser: &TextSearchParser) -> RenderObject {
     RenderObject {
+        metadata: ObjectMetadata::new(
+            format!("{}.{}", parser.namespace, parser.name),
+            parser.comment.clone(),
+        ),
         qualified_name: inline_code(&format!("{}.{}", parser.namespace, parser.name)),
         file_name: object_file_name(&parser.namespace, &parser.name),
         comment: parser.comment.as_deref().map(text),
@@ -1357,6 +1477,10 @@ fn render_text_search_template(template: &TextSearchTemplate) -> RenderObject {
         inline_code(&template.lexize_function),
     ));
     RenderObject {
+        metadata: ObjectMetadata::new(
+            format!("{}.{}", template.namespace, template.name),
+            template.comment.clone(),
+        ),
         qualified_name: inline_code(&format!("{}.{}", template.namespace, template.name)),
         file_name: object_file_name(&template.namespace, &template.name),
         comment: template.comment.as_deref().map(text),
@@ -1374,6 +1498,10 @@ fn render_text_search_dictionary(dictionary: &TextSearchDictionary) -> RenderObj
         facts.push(RenderFact::new("Options", inline_code(options)));
     }
     RenderObject {
+        metadata: ObjectMetadata::new(
+            format!("{}.{}", dictionary.namespace, dictionary.name),
+            dictionary.comment.clone(),
+        ),
         qualified_name: inline_code(&format!("{}.{}", dictionary.namespace, dictionary.name)),
         file_name: object_file_name(&dictionary.namespace, &dictionary.name),
         comment: dictionary.comment.as_deref().map(text),
@@ -1398,6 +1526,10 @@ fn render_text_search_configuration(configuration: &TextSearchConfiguration) -> 
         ));
     }
     RenderObject {
+        metadata: ObjectMetadata::new(
+            format!("{}.{}", configuration.namespace, configuration.name),
+            configuration.comment.clone(),
+        ),
         qualified_name: inline_code(&format!(
             "{}.{}",
             configuration.namespace, configuration.name
@@ -1469,6 +1601,7 @@ fn render_publication(publication: &Publication) -> RenderObject {
         facts.push(RenderFact::new("Table", value));
     }
     RenderObject {
+        metadata: ObjectMetadata::new(publication.name.to_string(), publication.comment.clone()),
         qualified_name: inline_code(&publication.name),
         file_name: object_file_name("publications", &publication.name),
         comment: publication.comment.as_deref().map(text),
@@ -1553,6 +1686,7 @@ fn render_subscription(subscription: &Subscription) -> RenderObject {
         facts.push(RenderFact::new("Skip LSN", inline_code(skip_lsn)));
     }
     RenderObject {
+        metadata: ObjectMetadata::new(subscription.name.to_string(), subscription.comment.clone()),
         qualified_name: inline_code(&subscription.name),
         file_name: object_file_name("subscription", &subscription.name),
         comment: subscription.comment.as_deref().map(text),
@@ -1612,6 +1746,7 @@ fn render_role(role: &Role) -> RenderObject {
         ));
     }
     RenderObject {
+        metadata: ObjectMetadata::new(role.name.to_string(), role.comment.clone()),
         qualified_name: inline_code(&role.name),
         file_name: object_file_name("role", &role.name),
         comment: role.comment.as_deref().map(text),
@@ -1623,6 +1758,7 @@ fn render_role(role: &Role) -> RenderObject {
 fn render_role_database_setting(setting: &RoleDatabaseSetting) -> RenderObject {
     let identity = format!("{} in {}", setting.role, setting.database);
     RenderObject {
+        metadata: ObjectMetadata::new(identity.to_string(), None),
         qualified_name: inline_code(&identity),
         file_name: object_file_name(&setting.database, &setting.role),
         comment: None,
@@ -1653,6 +1789,7 @@ fn render_object_privilege(privilege: &ObjectPrivilege) -> RenderObject {
         facts.push(RenderFact::new("Grant option", "yes"));
     }
     RenderObject {
+        metadata: ObjectMetadata::new(name.to_string(), None),
         qualified_name: inline_code(&name),
         file_name: object_file_name(
             object_kind,
@@ -1738,6 +1875,7 @@ fn render_default_privilege(privilege: &DefaultPrivilege) -> RenderObject {
         facts.push(RenderFact::new("Grant option", "yes"));
     }
     RenderObject {
+        metadata: ObjectMetadata::new(name.to_string(), None),
         qualified_name: inline_code(&name),
         file_name: object_file_name(
             "default-privilege",
@@ -1759,6 +1897,7 @@ fn render_security_label(label: &SecurityLabel) -> RenderObject {
         object_kind, label.object_identity, label.provider
     );
     RenderObject {
+        metadata: ObjectMetadata::new(name.to_string(), None),
         qualified_name: inline_code(&name),
         file_name: object_file_name(
             object_kind,
@@ -1801,6 +1940,7 @@ const fn security_label_object_kind_name(kind: SecurityLabelObjectKind) -> &'sta
 
 fn render_large_object(large_object: &LargeObject) -> RenderObject {
     RenderObject {
+        metadata: ObjectMetadata::new(large_object.oid.to_string(), large_object.comment.clone()),
         qualified_name: inline_code(&large_object.oid.to_string()),
         file_name: object_file_name("large-object", &large_object.oid.to_string()),
         comment: large_object.comment.as_deref().map(text),
@@ -1836,6 +1976,10 @@ fn render_composite_type(composite: &CompositeType) -> RenderObject {
         facts.push(RenderFact::new("Attribute", value));
     }
     RenderObject {
+        metadata: ObjectMetadata::new(
+            format!("{}.{}", composite.namespace, composite.name),
+            composite.comment.clone(),
+        ),
         qualified_name: inline_code(&format!("{}.{}", composite.namespace, composite.name)),
         file_name: object_file_name(&composite.namespace, &composite.name),
         comment: composite.comment.as_deref().map(text),
@@ -1878,6 +2022,10 @@ fn render_domain(domain: &Domain) -> RenderObject {
         ));
     }
     RenderObject {
+        metadata: ObjectMetadata::new(
+            format!("{}.{}", domain.namespace, domain.name),
+            domain.comment.clone(),
+        ),
         qualified_name: inline_code(&format!("{}.{}", domain.namespace, domain.name)),
         file_name: object_file_name(&domain.namespace, &domain.name),
         comment: domain.comment.as_deref().map(text),
@@ -1951,6 +2099,10 @@ fn render_base_type(base_type: &BaseType) -> RenderObject {
         facts.push(RenderFact::new("Array type", inline_code(array_type)));
     }
     RenderObject {
+        metadata: ObjectMetadata::new(
+            format!("{}.{}", base_type.namespace, base_type.name),
+            base_type.comment.clone(),
+        ),
         qualified_name: inline_code(&format!("{}.{}", base_type.namespace, base_type.name)),
         file_name: object_file_name(&base_type.namespace, &base_type.name),
         comment: base_type.comment.as_deref().map(text),
@@ -1991,6 +2143,10 @@ fn render_range_type(range_type: &RangeType) -> RenderObject {
         facts.push(RenderFact::new("Multirange comment", text(comment)));
     }
     RenderObject {
+        metadata: ObjectMetadata::new(
+            format!("{}.{}", range_type.namespace, range_type.name),
+            range_type.comment.clone(),
+        ),
         qualified_name: inline_code(&format!("{}.{}", range_type.namespace, range_type.name)),
         file_name: object_file_name(&range_type.namespace, &range_type.name),
         comment: range_type.comment.as_deref().map(text),
@@ -2559,6 +2715,10 @@ fn render_sequence(sequence: &Sequence) -> RenderObject {
         facts.push(RenderFact::new("Owned by", inline_code(owned_by)));
     }
     RenderObject {
+        metadata: ObjectMetadata::new(
+            format!("{}.{}", sequence.namespace, sequence.name),
+            sequence.comment.clone(),
+        ),
         qualified_name: inline_code(&format!("{}.{}", sequence.namespace, sequence.name)),
         file_name: object_file_name(&sequence.namespace, &sequence.name),
         comment: sequence.comment.as_deref().map(text),
@@ -2634,6 +2794,13 @@ fn render_function(function: &Function) -> RenderObject {
             .map(|data_type| RenderFact::new("Transform", inline_code(data_type))),
     );
     RenderObject {
+        metadata: ObjectMetadata::new(
+            format!(
+                "{}.{}{}",
+                function.namespace, function.name, function.signature
+            ),
+            function.comment.clone(),
+        ),
         qualified_name: inline_code(&format!(
             "{}.{}{}",
             function.namespace, function.name, function.signature
@@ -2678,6 +2845,13 @@ fn render_procedure(procedure: &Procedure) -> RenderObject {
             .map(|data_type| RenderFact::new("Transform", inline_code(data_type))),
     );
     RenderObject {
+        metadata: ObjectMetadata::new(
+            format!(
+                "{}.{}{}",
+                procedure.namespace, procedure.name, procedure.signature
+            ),
+            procedure.comment.clone(),
+        ),
         qualified_name: inline_code(&format!(
             "{}.{}{}",
             procedure.namespace, procedure.name, procedure.signature
@@ -2780,6 +2954,13 @@ fn render_aggregate(aggregate: &Aggregate) -> RenderObject {
         ));
     }
     RenderObject {
+        metadata: ObjectMetadata::new(
+            format!(
+                "{}.{}{}",
+                aggregate.namespace, aggregate.name, aggregate.signature
+            ),
+            aggregate.comment.clone(),
+        ),
         qualified_name: inline_code(&format!(
             "{}.{}{}",
             aggregate.namespace, aggregate.name, aggregate.signature

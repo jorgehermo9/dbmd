@@ -271,7 +271,7 @@ destination = { directory = "database.okf" }
     assert!(
         fs::read_to_string(project.path().join("database.okf/app/tables/main.users.md"))
             .expect("OKF table concept should exist")
-            .starts_with("---\ntype: \"SQLite Table\"\n---")
+            .starts_with("---\ntype: \"SQLite Table\"\n")
     );
 
     let verify = project.run(["verify"]);

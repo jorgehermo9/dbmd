@@ -2,33 +2,92 @@
 source: crates/backends/postgres/tests/postgres.rs
 expression: semantic_manifest(&context)
 ---
-- - database/database.dbmd_test_97d6c320c70be050.md
-  - PostgreSQL Database
-- - functions/aggregates.collect_integer%28state%20integer%5B%5D%2C%20value%20integer%29.md
-  - PostgreSQL Function
-- - functions/aggregates.hypothetical_position%28state%20integer%5B%5D%2C%20hypothetical%20integer%29.md
-  - PostgreSQL Function
-- - functions/aggregates.pick_integer%28state%20integer%5B%5D%2C%20fraction%20double%20precision%29.md
-  - PostgreSQL Function
-- - functions/aggregates.total_combine%28left_state%20bigint%2C%20right_state%20bigint%29.md
-  - PostgreSQL Function
-- - functions/aggregates.total_final%28state%20bigint%29.md
-  - PostgreSQL Function
-- - functions/aggregates.total_inverse%28state%20bigint%2C%20value%20integer%29.md
-  - PostgreSQL Function
-- - functions/aggregates.total_step%28state%20bigint%2C%20value%20integer%29.md
-  - PostgreSQL Function
-- - aggregates/aggregates.hypothetical_position%28integer%20ORDER%20BY%20integer%29.md
-  - PostgreSQL Aggregate
-- - aggregates/aggregates.integer_total%28integer%29.md
-  - PostgreSQL Aggregate
-- - aggregates/aggregates.percentile_pick%28double%20precision%20ORDER%20BY%20integer%29.md
-  - PostgreSQL Aggregate
-- - privileges/schema.public-pg_database_owner-PUBLIC-USAGE.md
-  - PostgreSQL Privilege
-- - privileges/schema.public-pg_database_owner-pg_database_owner-CREATE.md
-  - PostgreSQL Privilege
-- - privileges/schema.public-pg_database_owner-pg_database_owner-USAGE.md
-  - PostgreSQL Privilege
-- - extensions/extensions.plpgsql.md
-  - PostgreSQL Extension
+- description: ~
+  path: database/database.dbmd_test_97d6c320c70be050.md
+  relationships: []
+  title: dbmd_test_97d6c320c70be050
+  type: PostgreSQL Database
+- description: ~
+  path: functions/aggregates.collect_integer%28state%20integer%5B%5D%2C%20value%20integer%29.md
+  relationships:
+    - relation: Uses language
+      target: languages/languages.sql.md
+  title: "aggregates.collect_integer(state integer[], value integer)"
+  type: PostgreSQL Function
+- description: ~
+  path: functions/aggregates.hypothetical_position%28state%20integer%5B%5D%2C%20hypothetical%20integer%29.md
+  relationships:
+    - relation: Uses language
+      target: languages/languages.sql.md
+  title: "aggregates.hypothetical_position(state integer[], hypothetical integer)"
+  type: PostgreSQL Function
+- description: ~
+  path: functions/aggregates.pick_integer%28state%20integer%5B%5D%2C%20fraction%20double%20precision%29.md
+  relationships:
+    - relation: Uses language
+      target: languages/languages.sql.md
+  title: "aggregates.pick_integer(state integer[], fraction double precision)"
+  type: PostgreSQL Function
+- description: ~
+  path: functions/aggregates.total_combine%28left_state%20bigint%2C%20right_state%20bigint%29.md
+  relationships:
+    - relation: Uses language
+      target: languages/languages.sql.md
+  title: "aggregates.total_combine(left_state bigint, right_state bigint)"
+  type: PostgreSQL Function
+- description: ~
+  path: functions/aggregates.total_final%28state%20bigint%29.md
+  relationships:
+    - relation: Uses language
+      target: languages/languages.sql.md
+  title: aggregates.total_final(state bigint)
+  type: PostgreSQL Function
+- description: ~
+  path: functions/aggregates.total_inverse%28state%20bigint%2C%20value%20integer%29.md
+  relationships:
+    - relation: Uses language
+      target: languages/languages.sql.md
+  title: "aggregates.total_inverse(state bigint, value integer)"
+  type: PostgreSQL Function
+- description: ~
+  path: functions/aggregates.total_step%28state%20bigint%2C%20value%20integer%29.md
+  relationships:
+    - relation: Uses language
+      target: languages/languages.sql.md
+  title: "aggregates.total_step(state bigint, value integer)"
+  type: PostgreSQL Function
+- description: Example hypothetical-set aggregate
+  path: aggregates/aggregates.hypothetical_position%28integer%20ORDER%20BY%20integer%29.md
+  relationships: []
+  title: aggregates.hypothetical_position(integer ORDER BY integer)
+  type: PostgreSQL Aggregate
+- description: "Adds integers with ordinary, moving, and parallel aggregation support"
+  path: aggregates/aggregates.integer_total%28integer%29.md
+  relationships: []
+  title: aggregates.integer_total(integer)
+  type: PostgreSQL Aggregate
+- description: Example ordered-set aggregate
+  path: aggregates/aggregates.percentile_pick%28double%20precision%20ORDER%20BY%20integer%29.md
+  relationships: []
+  title: aggregates.percentile_pick(double precision ORDER BY integer)
+  type: PostgreSQL Aggregate
+- description: ~
+  path: privileges/schema.public-pg_database_owner-PUBLIC-USAGE.md
+  relationships: []
+  title: schema public → PUBLIC USAGE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/schema.public-pg_database_owner-pg_database_owner-CREATE.md
+  relationships: []
+  title: schema public → pg_database_owner CREATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/schema.public-pg_database_owner-pg_database_owner-USAGE.md
+  relationships: []
+  title: schema public → pg_database_owner USAGE
+  type: PostgreSQL Privilege
+- description: PL/pgSQL procedural language
+  path: extensions/extensions.plpgsql.md
+  relationships: []
+  title: plpgsql
+  type: PostgreSQL Extension

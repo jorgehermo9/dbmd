@@ -51,7 +51,10 @@ format = { kind = "dbmd", source_layout = "auto" }
 destination = { file = "DATABASE.md" }
 ```
 
-Render an exact OKF v0.2 bundle by pairing the format with a directory
+The artifact table is optional: native dbmd and `DATABASE.md` are the defaults.
+Explicit destinations remain authoritative; an empty explicit destination is invalid.
+
+Render an exact OKF v0.2 bundle by pairing the format with an explicit directory
 destination:
 
 ```toml
@@ -62,6 +65,10 @@ destination = { directory = "database.okf" }
 ```
 
 See the executable [OKF workflow example](examples/workflows/okf/README.md).
+Optional `metadata` and `content` format fields add curated business concepts,
+provenance, lifecycle information, references, and computation contracts. Read
+the [OKF knowledge contract](docs/product/features/okf.md) for trust binding and
+consumer boundaries; dbmd packages knowledge but does not execute computations.
 
 ## Product commands
 

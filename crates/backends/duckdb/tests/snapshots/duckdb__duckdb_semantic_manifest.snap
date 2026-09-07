@@ -2,27 +2,65 @@
 source: crates/backends/duckdb/tests/duckdb.rs
 expression: semantic_manifest(&context)
 ---
-- - tables/app%2Eanalytics.accounts.md
-  - DuckDB Table
-- - tables/app%2Eanalytics.tenants.md
-  - DuckDB Table
-- - tables/warehouse%2Emain.facts.md
-  - DuckDB Table
-- - views/app%2Eanalytics.active_accounts.md
-  - DuckDB View
-- - objects/app%2Eanalytics.account_pair.md
-  - DuckDB Type
-- - objects/app%2Eanalytics.account_status.md
-  - DuckDB Type
-- - objects/app%2Eanalytics.positive_integer.md
-  - DuckDB Type
-- - objects/app%2Eanalytics.reference_value.md
-  - DuckDB Type
-- - objects/app%2Eanalytics.account_id_seq.md
-  - DuckDB Sequence
-- - objects/app%2Eanalytics.accounts_for_tenant.md
-  - DuckDB Function
-- - objects/app%2Eanalytics.normalize_email.md
-  - DuckDB Function
-- - objects/extensions.core_functions.md
-  - DuckDB Extension
+- description: User accounts
+  path: tables/app%2Eanalytics.accounts.md
+  relationships:
+    - relation: References
+      target: tables/app%2Eanalytics.tenants.md
+  title: app.analytics.accounts
+  type: DuckDB Table
+- description: Application tenants
+  path: tables/app%2Eanalytics.tenants.md
+  relationships: []
+  title: app.analytics.tenants
+  type: DuckDB Table
+- description: ~
+  path: tables/warehouse%2Emain.facts.md
+  relationships: []
+  title: warehouse.main.facts
+  type: DuckDB Table
+- description: Active accounts only
+  path: views/app%2Eanalytics.active_accounts.md
+  relationships: []
+  title: app.analytics.active_accounts
+  type: DuckDB View
+- description: ~
+  path: objects/app%2Eanalytics.account_pair.md
+  relationships: []
+  title: app.analytics.account_pair
+  type: DuckDB Type
+- description: Account lifecycle
+  path: objects/app%2Eanalytics.account_status.md
+  relationships: []
+  title: app.analytics.account_status
+  type: DuckDB Type
+- description: ~
+  path: objects/app%2Eanalytics.positive_integer.md
+  relationships: []
+  title: app.analytics.positive_integer
+  type: DuckDB Type
+- description: ~
+  path: objects/app%2Eanalytics.reference_value.md
+  relationships: []
+  title: app.analytics.reference_value
+  type: DuckDB Type
+- description: Account identifiers
+  path: objects/app%2Eanalytics.account_id_seq.md
+  relationships: []
+  title: app.analytics.account_id_seq
+  type: DuckDB Sequence
+- description: ~
+  path: objects/app%2Eanalytics.accounts_for_tenant.md
+  relationships: []
+  title: app.analytics.accounts_for_tenant
+  type: DuckDB Function
+- description: ~
+  path: objects/app%2Eanalytics.normalize_email.md
+  relationships: []
+  title: app.analytics.normalize_email
+  type: DuckDB Function
+- description: Core function library
+  path: objects/extensions.core_functions.md
+  relationships: []
+  title: core_functions
+  type: DuckDB Extension
