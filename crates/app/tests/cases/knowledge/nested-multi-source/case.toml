@@ -1,0 +1,19 @@
+summary = "A configuration in a subdirectory resolves knowledge from its own directory and overlays each nested source"
+interface = "library"
+expect = "artifact"
+config = "project/dbmd.toml"
+
+[[source]]
+id = "app"
+backend = "sqlite"
+schema_dir = "schema/app"
+
+[[source]]
+id = "analytics"
+backend = "sqlite"
+schema_dir = "schema/analytics"
+
+[[artifact]]
+name = "okf"
+format = { kind = "okf", version = "0.2", metadata = "knowledge.toml", content = "knowledge" }
+destination = { directory = "database.okf" }

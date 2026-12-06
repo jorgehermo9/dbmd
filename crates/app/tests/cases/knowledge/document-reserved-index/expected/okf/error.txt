@@ -1,0 +1,1 @@
+error: invalid OKF knowledge at `index.md`: index.md is generated from the complete bundle inventory

@@ -1,0 +1,8 @@
+summary = "An authored document with malformed frontmatter is rejected"
+interface = "library"
+expect = "error"
+
+[[artifact]]
+name = "okf"
+format = { kind = "okf", version = "0.2", content = "knowledge" }
+destination = { directory = "database.okf" }

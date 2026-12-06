@@ -1,0 +1,8 @@
+summary = "The CLI exits with a failure status and an actionable diagnostic when configured metadata is missing"
+interface = "cli"
+expect = "error"
+
+[[artifact]]
+name = "okf"
+format = { kind = "okf", version = "0.2", metadata = "knowledge.toml" }
+destination = { directory = "database.okf" }

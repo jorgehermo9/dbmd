@@ -1,0 +1,1 @@
+error: invalid OKF knowledge at `app/tables/main.orders.md`: content_sha256 no longer matches; review the changed concept and refresh its explicit evidence binding

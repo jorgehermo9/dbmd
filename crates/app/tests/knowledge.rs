@@ -1,4 +1,8 @@
-//! Authored OKF inputs are validated before connections and materialized exactly.
+//! Authored OKF input behavior that a declarative case cannot express:
+//! output overrides, input mutation, symbolic links, special files, size
+//! limits, explain and doctor, and properties asserted by absence.
+//!
+//! Golden-expressible render outcomes live in `tests/cases/knowledge/`.
 
 mod support;
 
@@ -13,23 +17,6 @@ use support::TestProject;
 
 const CONCEPT: &str =
     "---\ntype: Metric\ntitle: Active users\n---\n# Active users\n\nThe active population.\n";
-
-#[rstest]
-#[case::metadata("metadata = \"missing.toml\"")]
-#[case::content("content = \"missing-content\"")]
-fn missing_knowledge_inputs_fail_before_opening_the_database(#[case] fields: &str) {
-    let project = TestProject::new();
-    project.okf_config(fields, "bundle");
-
-    let error = render(project.request()).expect_err("missing authored input should fail locally");
-
-    assert!(
-        error.to_string().contains("failed to read OKF input"),
-        "{error}"
-    );
-    assert!(!project.path().join("app.db").exists());
-    assert!(!project.path().join("bundle").exists());
-}
 
 #[test]
 fn malformed_metadata_errors_never_echo_authored_values() {
@@ -47,134 +34,6 @@ fn malformed_metadata_errors_never_echo_authored_values() {
     assert!(message.contains("line 3"), "{message}");
     assert!(!message.contains("FAKE_SECRET_VALUE"), "{message}");
     assert!(!project.path().join("app.db").exists());
-}
-
-#[test]
-fn authored_metadata_concepts_and_assets_render_exactly_and_deterministically() {
-    let project = TestProject::new();
-    project.sqlite("app.db", "CREATE TABLE users (id INTEGER PRIMARY KEY);");
-    let config = project.okf_config(
-        "metadata = \"metadata.toml\"\ncontent = \"authored\"",
-        "bundle",
-    );
-    project.write("metadata.toml", "[concepts.\"app/tables/main.users\"]\ntitle = \"Customer identities\"\ntags = [\"identity\"]\n");
-    project.write("authored/zeta/active.md", CONCEPT);
-    project.write("authored/alpha/query.sql", "SELECT count(*) FROM users;\n");
-    project.write(
-        "authored/alpha/shape.svg",
-        "<svg xmlns=\"http://www.w3.org/2000/svg\"/>\n",
-    );
-    project.write("authored/alpha/opaque.bin", [0xff, 0, 0xfe, 128]);
-
-    let first = render(project.request()).expect("complete authored knowledge should render");
-    let generated =
-        fs::read_to_string(project.path().join("bundle/app/tables/main.users.md")).unwrap();
-    assert!(
-        generated.contains("title: \"Customer identities\""),
-        "{generated}"
-    );
-    assert!(generated.contains("- \"identity\""), "{generated}");
-    assert_eq!(
-        fs::read_to_string(project.path().join("bundle/zeta/active.md")).unwrap(),
-        CONCEPT
-    );
-    assert_eq!(
-        fs::read_to_string(project.path().join("bundle/alpha/query.sql")).unwrap(),
-        "SELECT count(*) FROM users;\n"
-    );
-    assert_eq!(
-        fs::read_to_string(project.path().join("bundle/alpha/shape.svg")).unwrap(),
-        "<svg xmlns=\"http://www.w3.org/2000/svg\"/>\n"
-    );
-    assert_eq!(
-        fs::read(project.path().join("bundle/alpha/opaque.bin")).unwrap(),
-        [0xff, 0, 0xfe, 128]
-    );
-    let second = render(project.request()).expect("repeat render should succeed");
-    let report = verify(VerifyRequest::with_environment(config, BTreeMap::new())).unwrap();
-    assert_eq!(first, second);
-    assert!(report.is_fresh());
-}
-
-#[test]
-fn nested_configuration_resolves_knowledge_paths_from_its_own_directory() {
-    let project = TestProject::new();
-    project.create_dir("project");
-    project.sqlite(
-        "project/app.db",
-        "CREATE TABLE users (id INTEGER PRIMARY KEY);",
-    );
-    project.write("project/authored/active.md", CONCEPT);
-    let config = project.write("project/dbmd.toml", "[sources.app]\nbackend = \"sqlite\"\npath = \"app.db\"\n[artifact]\nformat = {kind = \"okf\", version = \"0.2\", content = \"authored\"}\ndestination = {directory = \"bundle\"}\n");
-
-    let report = render(RenderRequest::with_environment(config, BTreeMap::new())).unwrap();
-
-    assert_eq!(
-        report.output.path(),
-        Some(project.path().join("project/bundle").as_path())
-    );
-    assert_eq!(
-        fs::read_to_string(project.path().join("project/bundle/active.md")).unwrap(),
-        CONCEPT
-    );
-    assert!(!project.path().join("bundle").exists());
-}
-
-#[test]
-fn metadata_input_must_be_a_regular_file() {
-    let project = TestProject::new();
-    project.okf_config("metadata = \"metadata\"", "bundle");
-    project.create_dir("metadata");
-
-    let error = render(project.request()).expect_err("metadata directory is not a document");
-
-    assert!(error.to_string().contains("regular file"), "{error}");
-    assert!(!project.path().join("app.db").exists());
-}
-
-#[test]
-fn content_input_must_be_a_directory() {
-    let project = TestProject::new();
-    project.okf_config("content = \"authored\"", "bundle");
-    project.write("authored", CONCEPT);
-
-    let error = render(project.request()).expect_err("content file is not a directory tree");
-
-    assert!(error.to_string().contains("directory"), "{error}");
-    assert!(!project.path().join("app.db").exists());
-}
-
-#[rstest]
-#[case::non_utf8("active.md", &[255, 254], "valid UTF-8")]
-#[case::malformed_frontmatter("active.md", b"---\ntype: [\n---\nInvalid", "frontmatter")]
-#[case::missing_type("active.md", b"---\ntitle: Active\n---\nBody", "frontmatter")]
-#[case::reserved_index("index.md", b"# Manual index\n", "index.md is generated")]
-fn invalid_authored_documents_fail_before_connections(
-    #[case] name: &str,
-    #[case] content: &[u8],
-    #[case] expected: &str,
-) {
-    let project = TestProject::new();
-    project.okf_config("content = \"authored\"", "bundle");
-    project.write(format!("authored/{name}"), content);
-
-    let error =
-        render(project.request()).expect_err("authored document must validate in preflight");
-
-    assert!(error.to_string().contains(expected), "{error}");
-    assert!(!project.path().join("app.db").exists());
-    assert!(!project.path().join("bundle").exists());
-}
-
-#[test]
-fn invalid_metadata_utf8_is_rejected_without_lossy_decoding() {
-    let project = TestProject::new();
-    project.okf_config("metadata = \"metadata.toml\"", "bundle");
-    project.write("metadata.toml", [255, 254]);
-
-    let error = render(project.request()).expect_err("metadata must be UTF-8");
-
-    assert!(error.to_string().contains("valid UTF-8"), "{error}");
 }
 
 #[rstest]

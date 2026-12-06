@@ -1,0 +1,8 @@
+summary = "Malformed metadata TOML reports its line and column"
+interface = "library"
+expect = "error"
+
+[[artifact]]
+name = "okf"
+format = { kind = "okf", version = "0.2", metadata = "knowledge.toml" }
+destination = { directory = "database.okf" }

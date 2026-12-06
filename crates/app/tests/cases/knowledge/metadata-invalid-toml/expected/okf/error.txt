@@ -1,0 +1,1 @@
+error: invalid OKF metadata TOML in `[PROJECT]/knowledge.toml` at line 3, column 21

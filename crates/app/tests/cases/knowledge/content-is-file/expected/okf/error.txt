@@ -1,0 +1,1 @@
+error: unsafe OKF input `[PROJECT]/knowledge`: expected a directory
