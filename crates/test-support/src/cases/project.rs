@@ -9,22 +9,18 @@ use std::{
 
 use anyhow::{bail, ensure, Context, Result};
 
-use super::{
-    golden::Normalizer,
-    model::{Backend, Case, Run},
-};
+use super::model::{Backend, Case, Run, CASE_MANIFEST};
 use crate::TestProject;
 
 /// A case copied into a temporary project with its databases created.
 pub struct CaseProject {
     project: TestProject,
     configs: BTreeMap<String, PathBuf>,
-    environment: BTreeMap<String, String>,
 }
 
 impl CaseProject {
-    /// Copies the case, writes each run's configuration, expands the
-    /// environment, and creates embedded databases from their schemas.
+    /// Copies the case inputs (never its manifest or snapshots), writes each
+    /// run's configuration, and creates embedded databases from their schemas.
     ///
     /// # Errors
     ///
@@ -32,26 +28,15 @@ impl CaseProject {
     /// configuration cannot be derived, or a schema fails to execute.
     pub fn materialize(case: &Case) -> Result<Self> {
         let project = TestProject::new();
-        copy_tree(&case.root, project.root(), &case.root, &case.excluded)
+        copy_inputs(&case.root, project.root())
             .with_context(|| format!("case `{}`: failed to copy inputs", case.name))?;
-        let root = project.root().to_string_lossy().into_owned();
-        let environment = case
-            .environment
-            .iter()
-            .map(|(name, value)| (name.clone(), value.replace("{project}", &root)))
-            .collect();
-
         let mut configs = BTreeMap::new();
         for run in &case.runs {
             let config = derive_config(project.root(), run)
                 .with_context(|| format!("case `{}` run `{}`", case.name, run.name))?;
             configs.insert(run.name.clone(), config);
         }
-        let materialized = Self {
-            project,
-            configs,
-            environment,
-        };
+        let materialized = Self { project, configs };
         materialized
             .create_databases(case)
             .with_context(|| format!("case `{}`: failed to create databases", case.name))?;
@@ -74,35 +59,23 @@ impl CaseProject {
         &self.configs[&run.name]
     }
 
-    /// Returns the expanded case environment.
-    #[must_use]
-    pub fn environment(&self) -> &BTreeMap<String, String> {
-        &self.environment
-    }
-
-    /// Returns the normalizer that hides this project's temporary root.
-    #[must_use]
-    pub fn normalizer(&self) -> Normalizer {
-        Normalizer::for_project(self.root())
-    }
-
     fn create_databases(&self, case: &Case) -> Result<()> {
-        let embedded = case
+        let mut created = BTreeSet::new();
+        for source in case
             .sources
             .iter()
             .filter(|source| source.backend.is_embedded())
-            .collect::<Vec<_>>();
-        if embedded.is_empty() {
-            return Ok(());
-        }
-        let mut created = BTreeSet::new();
-        for source in embedded {
-            let mut configured = false;
-            for config in self.configs.values().collect::<BTreeSet<_>>() {
-                let Some(path) = configured_source_path(config, &source.id)? else {
-                    continue;
-                };
-                configured = true;
+        {
+            let paths = match &source.path {
+                Some(path) => vec![self.root().join(path)],
+                None => self.configured_paths(case, &source.id)?,
+            };
+            ensure!(
+                !paths.is_empty(),
+                "source `{}` has no `path` and no configuration defines it",
+                source.id
+            );
+            for path in paths {
                 if !created.insert(path.clone()) {
                     continue;
                 }
@@ -116,13 +89,24 @@ impl CaseProject {
                     _ => unreachable!("only embedded sources are created by the harness"),
                 }
             }
-            ensure!(
-                configured,
-                "source `{}` is declared but no run configuration defines its path",
-                source.id
-            );
         }
         Ok(())
+    }
+
+    fn configured_paths(&self, case: &Case, id: &str) -> Result<Vec<PathBuf>> {
+        let mut configs = self.configs.values().cloned().collect::<BTreeSet<_>>();
+        if configs.is_empty() {
+            configs.insert(self.root().join("dbmd.toml"));
+        }
+        let mut paths = Vec::new();
+        for config in configs.iter().filter(|config| config.is_file()) {
+            if let Some(path) = configured_source_path(config, id)
+                .with_context(|| format!("case `{}`", case.name))?
+            {
+                paths.push(path);
+            }
+        }
+        Ok(paths)
     }
 }
 
@@ -150,7 +134,11 @@ fn derive_config(project_root: &Path, run: &Run) -> Result<PathBuf> {
 }
 
 fn configured_source_path(config: &Path, id: &str) -> Result<Option<PathBuf>> {
-    let table = parse_table(config)?;
+    let Ok(table) = parse_table(config) else {
+        // Malformed configurations are inputs of error cases; they define no
+        // databases to create.
+        return Ok(None);
+    };
     let Some(path) = table
         .get("sources")
         .and_then(toml::Value::as_table)
@@ -162,7 +150,9 @@ fn configured_source_path(config: &Path, id: &str) -> Result<Option<PathBuf>> {
         return Ok(None);
     };
     if path.contains("${") {
-        bail!("embedded source `{id}` must use a literal path, found `{path}`");
+        bail!(
+            "embedded source `{id}` must use a literal path or a `[[source]] path`, found `{path}`"
+        );
     }
     let directory = config.parent().context("configuration has no parent")?;
     Ok(Some(directory.join(path)))
@@ -174,11 +164,7 @@ fn parse_table(path: &Path) -> Result<toml::Table> {
 }
 
 /// Reads ordered `.sql` files from `path`.
-///
-/// # Errors
-///
-/// Returns an error when the directory or a file cannot be read.
-pub(crate) fn read_sql_directory(path: &Path) -> Result<String> {
+pub(super) fn read_sql_directory(path: &Path) -> Result<String> {
     let mut files = fs::read_dir(path)
         .with_context(|| format!("schema directory `{}`", path.display()))?
         .map(|entry| entry.map(|entry| entry.path()))
@@ -198,29 +184,40 @@ pub(crate) fn read_sql_directory(path: &Path) -> Result<String> {
     Ok(sql)
 }
 
-fn copy_tree(source: &Path, destination: &Path, root: &Path, excluded: &[PathBuf]) -> Result<()> {
-    for entry in fs::read_dir(source)? {
-        let entry = entry?;
-        let path = entry.path();
-        if excluded.iter().any(|excluded| {
-            path.strip_prefix(root)
-                .is_ok_and(|relative| relative == excluded)
-        }) {
-            continue;
+/// Reports whether a case-folder path is harness-owned rather than an input.
+pub(super) fn is_harness_file(relative: &Path) -> bool {
+    let snapshot = relative.parent() == Some(Path::new(""))
+        && relative
+            .file_name()
+            .and_then(OsStr::to_str)
+            .is_some_and(|name| name.ends_with(".snap") || name.ends_with(".snap.new"));
+    relative == Path::new(CASE_MANIFEST) || snapshot
+}
+
+fn copy_inputs(root: &Path, destination: &Path) -> Result<()> {
+    fn visit(root: &Path, current: &Path, destination: &Path) -> Result<()> {
+        for entry in fs::read_dir(current)? {
+            let entry = entry?;
+            let path = entry.path();
+            let relative = path.strip_prefix(root)?;
+            if is_harness_file(relative) {
+                continue;
+            }
+            let kind = entry.file_type()?;
+            ensure!(
+                !kind.is_symlink(),
+                "case input `{}` is a symbolic link",
+                path.display()
+            );
+            let target = destination.join(relative);
+            if kind.is_dir() {
+                fs::create_dir_all(&target)?;
+                visit(root, &path, destination)?;
+            } else {
+                fs::copy(&path, &target)?;
+            }
         }
-        let target = destination.join(entry.file_name());
-        let kind = entry.file_type()?;
-        ensure!(
-            !kind.is_symlink(),
-            "case input `{}` is a symbolic link",
-            path.display()
-        );
-        if kind.is_dir() {
-            fs::create_dir_all(&target)?;
-            copy_tree(&path, &target, root, excluded)?;
-        } else {
-            fs::copy(&path, &target)?;
-        }
+        Ok(())
     }
-    Ok(())
+    visit(root, root, destination)
 }

@@ -8,7 +8,7 @@ use std::{
 
 use anyhow::{ensure, Context, Result};
 use dbmd_test_support::cases::{
-    run_case, Case, CaseSource, Expectation, Goldens, InterfaceKind, Run, UpdateMode,
+    check_artifact, Case, CaseProject, CaseSource, Expectation, InterfaceKind, Redactions, Run,
 };
 
 use super::{
@@ -65,15 +65,17 @@ pub fn schema_sql(example: &Example, source_id: &str) -> Result<String> {
     read_sql_directory(&examples_root().join(&example.path).join(&source.schema_dir))
 }
 
-/// Runs every configuration of `example` through the shared case lifecycle
-/// with the committed artifact as its golden.
+/// Checks every configuration of `example` against its committed artifact
+/// with dbmd itself: `verify` must report the committed output fresh, and the
+/// shared artifact checks must hold. Regenerate with `just examples-update`,
+/// which runs each example's own `just render`.
 pub fn run_example(example: &Example, environment: BTreeMap<String, String>) -> Result<()> {
     let root = examples_root().join(&example.path);
     let case = Case {
         name: format!("examples/{}", example.path),
-        excluded: Vec::new(),
+        summary: "Executable example".into(),
         interface: InterfaceKind::Library,
-        expect: Expectation::Artifact,
+        expect: Some(Expectation::Artifact),
         sources: example
             .source
             .iter()
@@ -81,31 +83,48 @@ pub fn run_example(example: &Example, environment: BTreeMap<String, String>) -> 
                 id: source.id.clone(),
                 backend: source.backend,
                 schema_dir: PathBuf::from(&source.schema_dir),
+                path: None,
             })
             .collect(),
         environment,
         runs: config_names(&root)?
             .into_iter()
             .map(|config| Run {
-                name: config.to_string_lossy().into_owned(),
+                name: config
+                    .file_stem()
+                    .map(|stem| stem.to_string_lossy().replace('.', "-"))
+                    .unwrap_or_default(),
                 config,
                 artifact: None,
             })
             .collect(),
-        goldens: Goldens::InProject,
+        commands: Vec::new(),
         forbidden: CREDENTIAL_SENTINELS
             .iter()
             .map(|value| (*value).to_owned())
             .collect(),
-        accept: "just examples-update".into(),
         root,
     };
     case.validate()?;
-    run_case(
-        &case,
-        &Library,
-        UpdateMode::from_env("DBMD_EXAMPLES_UPDATE"),
-    )
+    let project = CaseProject::materialize(&case)?;
+    let redactions = Redactions::new(project.root(), &case.environment);
+    for run in &case.runs {
+        check_artifact(
+            &Library,
+            project.config(run),
+            &case.environment,
+            &redactions,
+            &case.forbidden,
+        )
+        .with_context(|| {
+            format!(
+                "example `{}` config `{}`; if the change is intended, run `just examples-update` and review the git diff",
+                example.path,
+                run.config.display()
+            )
+        })?;
+    }
+    Ok(())
 }
 
 fn assert_example_structure(examples_root: &Path, example: &Example) -> Result<()> {
@@ -136,15 +155,13 @@ fn assert_example_structure(examples_root: &Path, example: &Example) -> Result<(
     for config in &configs {
         assert_config_sources(&root.join(config), example)?;
         let output = configured_destination(&root.join(config))?;
-        if !(UpdateMode::from_env("DBMD_EXAMPLES_UPDATE") == UpdateMode::Update) {
-            ensure!(
-                root.join(&output).exists(),
-                "example `{}` config `{}` is missing artifact `{}`",
-                example.path,
-                config.display(),
-                output.display()
-            );
-        }
+        ensure!(
+            root.join(&output).exists(),
+            "example `{}` config `{}` is missing artifact `{}`; create it with `just examples-update`",
+            example.path,
+            config.display(),
+            output.display()
+        );
     }
 
     for source in &example.source {

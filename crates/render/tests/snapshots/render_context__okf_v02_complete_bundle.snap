@@ -1,8 +1,40 @@
 ---
 source: crates/render/tests/render_context.rs
-expression: complete_bundle
+expression: complete_bundle.to_snapshot()
 ---
-app/index.md: "# app\n\n- [widgets](widgets/index.md)\n"
-app/widgets/index.md: "# app/widgets\n\n- [widgets/main.users](main.users.md)\n"
-app/widgets/main.users.md: "---\ntype: \"Database Widget\"\ntitle: \"widgets/main.users\"\nsources:\n  -\n    resource: \"Catalog metadata from configured dbmd source app (test)\"\n    id: \"dbmd-catalog\"\n    title: \"test catalog\"\ngenerated:\n  by: \"dbmd/0.1.0\"\n\"dbmd_content_sha256\": \"5b372bf08957e7259231fe7dafb30e2054d93e9f0bd2fea2b649ebaeb61af073\"\n---\n\n# `main.users`\n\nDefinition of users\n"
-index.md: "---\nokf_version: \"0.2\"\n---\n\n# Database Context\n\n- [app (test)](app/index.md)\n"
+── app/index.md ──
+# app
+
+- [widgets](widgets/index.md)
+
+── app/widgets/index.md ──
+# app/widgets
+
+- [widgets/main.users](main.users.md)
+
+── app/widgets/main.users.md ──
+---
+type: "Database Widget"
+title: "widgets/main.users"
+sources:
+  -
+    resource: "Catalog metadata from configured dbmd source app (test)"
+    id: "dbmd-catalog"
+    title: "test catalog"
+generated:
+  by: "dbmd/0.1.0"
+"dbmd_content_sha256": "5b372bf08957e7259231fe7dafb30e2054d93e9f0bd2fea2b649ebaeb61af073"
+---
+
+# `main.users`
+
+Definition of users
+
+── index.md ──
+---
+okf_version: "0.2"
+---
+
+# Database Context
+
+- [app (test)](app/index.md)

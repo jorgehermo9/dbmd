@@ -1,1 +1,0 @@
-error: invalid OKF knowledge at `app/tables/main.missing`: metadata concept does not exist in selected catalog output

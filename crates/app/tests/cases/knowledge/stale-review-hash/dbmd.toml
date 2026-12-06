@@ -1,3 +1,0 @@
-[sources.app]
-backend = "sqlite"
-path = "app.db"

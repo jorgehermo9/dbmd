@@ -12,9 +12,6 @@ use serde::Deserialize;
 /// File name that marks a directory as one case.
 pub const CASE_MANIFEST: &str = "case.toml";
 
-/// Directory, beside [`CASE_MANIFEST`], that holds a case's goldens.
-pub(super) const EXPECTED_DIRECTORY: &str = "expected";
-
 /// Database engines whose fixtures a case can name.
 #[derive(Debug, Clone, Copy, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
 #[serde(rename_all = "snake_case")]
@@ -61,15 +58,19 @@ pub struct CaseSource {
     pub backend: Backend,
     /// Case-relative directory of ordered `.sql` files.
     pub schema_dir: PathBuf,
+    /// Case-relative database path; defaults to `sources.<id>.path` of every
+    /// configuration that defines it.
+    #[serde(default)]
+    pub path: Option<PathBuf>,
 }
 
-/// The outcome every run of a case must produce.
+/// The outcome every render run of a case must produce.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Expectation {
-    /// Rendering succeeds and produces the golden artifact.
+    /// Rendering succeeds and produces the snapshotted artifact.
     Artifact,
-    /// Rendering fails with the golden diagnostic and changes nothing.
+    /// Rendering fails with the snapshotted diagnostic and changes nothing.
     Error,
 }
 
@@ -92,10 +93,10 @@ impl fmt::Display for InterfaceKind {
     }
 }
 
-/// One render of one configuration.
+/// One render of one configuration through the full artifact lifecycle.
 #[derive(Debug, Clone)]
 pub struct Run {
-    /// Stable name; also the golden directory under `expected/`.
+    /// Stable name; prefixes the run's snapshot names.
     pub name: String,
     /// Case-relative configuration this run starts from.
     pub config: PathBuf,
@@ -103,16 +104,17 @@ pub struct Run {
     pub artifact: Option<toml::Table>,
 }
 
-/// Where a case keeps its goldens.
-#[derive(Debug, Clone)]
-pub enum Goldens {
-    /// `expected/<run>/` beside the manifest: the artifact tree under
-    /// `artifact/`, plus `error.txt` or the command's `status.txt`,
-    /// `stdout.txt`, and `stderr.txt`.
-    Expected(PathBuf),
-    /// The artifact committed in the project at its configured destination,
-    /// as executable examples document it.
-    InProject,
+/// One command-line invocation whose transcript and filesystem effects are
+/// snapshotted. Commands run from the project root after every render run.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Command {
+    /// Stable name; prefixes the command's snapshot names.
+    pub name: String,
+    /// Arguments after the program name.
+    pub args: Vec<String>,
+    /// Exit status the command must return.
+    pub status: i32,
 }
 
 /// One fully described case.
@@ -120,26 +122,24 @@ pub enum Goldens {
 pub struct Case {
     /// Human-readable identity used in every failure.
     pub name: String,
-    /// Committed project tree that is copied, never written in check mode.
+    /// One-sentence behavior; recorded as each snapshot's description.
+    pub summary: String,
+    /// Committed project tree that is copied, never written by a run.
     pub root: PathBuf,
-    /// Case-relative paths that are not part of the project.
-    pub excluded: Vec<PathBuf>,
-    /// Interface the case must run through.
+    /// Interface the case runs through.
     pub interface: InterfaceKind,
-    /// Outcome required of every run.
-    pub expect: Expectation,
+    /// Outcome required of every render run.
+    pub expect: Option<Expectation>,
     /// Sources whose databases the case provides.
     pub sources: Vec<CaseSource>,
-    /// Environment; `{project}` expands to the temporary project root.
+    /// Literal environment passed to every operation.
     pub environment: BTreeMap<String, String>,
-    /// Ordered runs.
+    /// Render runs, in order.
     pub runs: Vec<Run>,
-    /// Golden location.
-    pub goldens: Goldens,
+    /// Command-line invocations, in order, after the render runs.
+    pub commands: Vec<Command>,
     /// Literal values that must never appear in an artifact.
     pub forbidden: Vec<String>,
-    /// Command that accepts changed goldens.
-    pub accept: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -147,15 +147,18 @@ pub struct Case {
 struct Manifest {
     summary: String,
     interface: InterfaceKind,
-    expect: Expectation,
-    #[serde(default = "default_config")]
-    config: PathBuf,
+    #[serde(default)]
+    expect: Option<Expectation>,
+    #[serde(default)]
+    config: Option<PathBuf>,
     #[serde(default)]
     env: BTreeMap<String, String>,
     #[serde(default)]
     source: Vec<CaseSource>,
     #[serde(default)]
     artifact: Vec<ArtifactEntry>,
+    #[serde(default)]
+    command: Vec<Command>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -165,21 +168,15 @@ struct ArtifactEntry {
     table: toml::Table,
 }
 
-fn default_config() -> PathBuf {
-    PathBuf::from("dbmd.toml")
-}
-
 impl Case {
-    /// Loads the case whose `case.toml` is `manifest`.
-    ///
-    /// `cases_root` names the case relative to its tree; `accept` is the
-    /// command printed when goldens differ.
+    /// Loads the case whose `case.toml` is `manifest`; `cases_root` names it.
     ///
     /// # Errors
     ///
-    /// Returns an error naming the case for unreadable or unknown keys,
-    /// unsafe paths, duplicate names, or a missing configuration.
-    pub fn load(manifest: &Path, cases_root: &Path, accept: &str) -> Result<Self> {
+    /// Returns an error naming the case for unknown keys, unsafe paths,
+    /// duplicate names, a missing configuration, or an expectation that does
+    /// not match the declared runs.
+    pub fn load(manifest: &Path, cases_root: &Path) -> Result<Self> {
         let root = manifest
             .parent()
             .context("case manifest has no parent directory")?
@@ -188,57 +185,46 @@ impl Case {
             .strip_prefix(cases_root)
             .unwrap_or(&root)
             .to_string_lossy()
-            .into_owned();
+            .replace('\\', "/");
         let parsed = fs::read_to_string(manifest)
             .with_context(|| format!("case `{name}`: failed to read `{}`", manifest.display()))
             .and_then(|text| {
                 toml::from_str::<Manifest>(&text)
                     .with_context(|| format!("case `{name}`: invalid `{CASE_MANIFEST}`"))
             })?;
-        ensure!(
-            !parsed.summary.trim().is_empty(),
-            "case `{name}`: `summary` must describe the behavior"
-        );
-        ensure_relative(&parsed.config, "config").with_context(|| format!("case `{name}`"))?;
-        ensure!(
-            root.join(&parsed.config).is_file(),
-            "case `{name}`: configuration `{}` does not exist",
-            parsed.config.display()
-        );
 
-        let runs = if parsed.artifact.is_empty() {
-            vec![Run {
-                name: "default".into(),
-                config: parsed.config.clone(),
-                artifact: None,
-            }]
-        } else {
+        let config = parsed.config.unwrap_or_else(|| PathBuf::from("dbmd.toml"));
+        let runs = if !parsed.artifact.is_empty() {
             parsed
                 .artifact
                 .into_iter()
                 .map(|entry| Run {
                     name: entry.name,
-                    config: parsed.config.clone(),
+                    config: config.clone(),
                     artifact: Some(entry.table),
                 })
                 .collect()
+        } else if parsed.command.is_empty() {
+            vec![Run {
+                name: "default".into(),
+                config: config.clone(),
+                artifact: None,
+            }]
+        } else {
+            Vec::new()
         };
 
         let case = Self {
             name,
-            excluded: vec![
-                PathBuf::from(CASE_MANIFEST),
-                PathBuf::from(EXPECTED_DIRECTORY),
-            ],
-            goldens: Goldens::Expected(root.join(EXPECTED_DIRECTORY)),
+            summary: parsed.summary,
             root,
             interface: parsed.interface,
             expect: parsed.expect,
             sources: parsed.source,
             environment: parsed.env,
             runs,
+            commands: parsed.command,
             forbidden: Vec::new(),
-            accept: accept.to_owned(),
         };
         case.validate()?;
         Ok(case)
@@ -248,50 +234,73 @@ impl Case {
     ///
     /// # Errors
     ///
-    /// Returns an error naming the case when a run or source is ambiguous or
-    /// unsafe, or when the golden location cannot hold the expected outcome.
+    /// Returns an error naming the case when a name, path, or expectation is
+    /// ambiguous, unsafe, or inconsistent with the declared operations.
     pub fn validate(&self) -> Result<()> {
-        let name = &self.name;
-        ensure!(!self.runs.is_empty(), "case `{name}` declares no runs");
-        let mut runs = BTreeSet::new();
-        for run in &self.runs {
+        self.validate_inner()
+            .with_context(|| format!("case `{}`", self.name))
+    }
+
+    fn validate_inner(&self) -> Result<()> {
+        ensure!(
+            !self.summary.trim().is_empty(),
+            "`summary` must describe the behavior"
+        );
+        ensure!(
+            !self.runs.is_empty() || !self.commands.is_empty(),
+            "declares neither render runs nor commands"
+        );
+        match (self.runs.is_empty(), self.expect) {
+            (false, None) => bail!("render runs require `expect = \"artifact\"` or `\"error\"`"),
+            (true, Some(_)) => bail!("`expect` applies only to render runs"),
+            _ => {}
+        }
+        if !self.commands.is_empty() {
             ensure!(
-                !run.name.is_empty()
-                    && run
-                        .name
+                self.interface == InterfaceKind::Cli,
+                "`[[command]]` requires `interface = \"cli\"`"
+            );
+        }
+        let mut names = BTreeSet::new();
+        for name in self
+            .runs
+            .iter()
+            .map(|run| &run.name)
+            .chain(self.commands.iter().map(|command| &command.name))
+        {
+            ensure!(
+                !name.is_empty()
+                    && !name.starts_with('.')
+                    && name
                         .bytes()
-                        .all(|byte| byte.is_ascii_alphanumeric()
-                            || matches!(byte, b'-' | b'_' | b'.'))
-                    && !run.name.starts_with('.'),
-                "case `{name}`: run name `{}` must use letters, digits, `-`, `_`, or `.`",
-                run.name
+                        .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_')),
+                "run or command name `{name}` must use letters, digits, `-`, or `_`"
             );
+            ensure!(names.insert(name), "repeats run or command name `{name}`");
+        }
+        for run in &self.runs {
+            ensure_relative(&run.config, "config")?;
             ensure!(
-                runs.insert(&run.name),
-                "case `{name}` repeats run `{}`",
-                run.name
+                self.root.join(&run.config).is_file(),
+                "configuration `{}` does not exist",
+                run.config.display()
             );
-            ensure_relative(&run.config, "config").with_context(|| format!("case `{name}`"))?;
+        }
+        for command in &self.commands {
+            ensure!(
+                !command.args.is_empty(),
+                "command `{}` has no arguments",
+                command.name
+            );
         }
         let mut sources = BTreeSet::new();
         for source in &self.sources {
-            ensure!(
-                !source.id.is_empty(),
-                "case `{name}` has an empty source ID"
-            );
-            ensure!(
-                sources.insert(&source.id),
-                "case `{name}` repeats source `{}`",
-                source.id
-            );
-            ensure_relative(&source.schema_dir, "schema_dir")
-                .with_context(|| format!("case `{name}` source `{}`", source.id))?;
-        }
-        if matches!(self.goldens, Goldens::InProject) {
-            ensure!(
-                self.expect == Expectation::Artifact && self.interface == InterfaceKind::Library,
-                "case `{name}`: in-project goldens hold only library artifacts"
-            );
+            ensure!(!source.id.is_empty(), "has an empty source ID");
+            ensure!(sources.insert(&source.id), "repeats source `{}`", source.id);
+            ensure_relative(&source.schema_dir, "schema_dir")?;
+            if let Some(path) = &source.path {
+                ensure_relative(path, "source path")?;
+            }
         }
         Ok(())
     }

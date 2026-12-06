@@ -1,8 +1,0 @@
-summary = "A metadata path that names a directory is rejected"
-interface = "library"
-expect = "error"
-
-[[artifact]]
-name = "okf"
-format = { kind = "okf", version = "0.2", metadata = "knowledge.toml" }
-destination = { directory = "database.okf" }

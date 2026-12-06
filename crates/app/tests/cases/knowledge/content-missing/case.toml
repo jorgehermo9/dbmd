@@ -1,8 +1,0 @@
-summary = "A configured content directory that does not exist fails before any database is opened"
-interface = "library"
-expect = "error"
-
-[[artifact]]
-name = "okf"
-format = { kind = "okf", version = "0.2", content = "knowledge" }
-destination = { directory = "database.okf" }

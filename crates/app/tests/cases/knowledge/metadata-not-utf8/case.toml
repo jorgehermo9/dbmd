@@ -1,8 +1,0 @@
-summary = "Metadata that is not UTF-8 is rejected without lossy decoding"
-interface = "library"
-expect = "error"
-
-[[artifact]]
-name = "okf"
-format = { kind = "okf", version = "0.2", metadata = "knowledge.toml" }
-destination = { directory = "database.okf" }

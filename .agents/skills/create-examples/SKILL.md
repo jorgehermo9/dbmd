@@ -93,8 +93,9 @@ Use CLI E2E only for representative process-boundary examples.
 ## Completion
 
 Run the example's human workflow when its required tools are available, then
-`just test-examples [target]`; regenerate committed output only through
-`just examples-update [target]`. Run any representative CLI E2E case.
+`just test-examples [target]`, which checks committed output with dbmd's own
+`verify`; regenerate committed output only through
+`just examples-update [example]`, which runs each example's `just render`. Run any representative CLI E2E case.
 Run formatting and strict Clippy for changed Rust. Every coverage-matrix row
 must be closed, every committed artifact inspected, and the example inventory
 must be exact before completion.

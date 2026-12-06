@@ -1,8 +1,0 @@
-summary = "An authored document without a type is rejected"
-interface = "library"
-expect = "error"
-
-[[artifact]]
-name = "okf"
-format = { kind = "okf", version = "0.2", content = "knowledge" }
-destination = { directory = "database.okf" }

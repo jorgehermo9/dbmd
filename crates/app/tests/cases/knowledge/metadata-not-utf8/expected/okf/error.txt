@@ -1,1 +1,0 @@
-error: OKF input `[PROJECT]/knowledge.toml` must contain valid UTF-8 text

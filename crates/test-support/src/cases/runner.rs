@@ -1,4 +1,5 @@
-//! The shared case lifecycle and the interface it drives.
+//! The shared case lifecycle, the interface it drives, and the dbmd-specific
+//! artifact checks shared with executable examples.
 
 use std::{
     collections::BTreeMap,
@@ -10,33 +11,16 @@ use std::{
 use anyhow::{anyhow, bail, ensure, Context, Result};
 
 use super::{
-    golden::{Normalizer, UpdateMode},
-    model::{Case, Expectation, Goldens, InterfaceKind, Run, CASE_MANIFEST},
-    project::CaseProject,
-    tree::ArtifactTree,
+    model::{Case, Expectation, InterfaceKind, Run, CASE_MANIFEST},
+    project::{is_harness_file, CaseProject},
+    redact::Redactions,
 };
+use crate::tree::ArtifactTree;
 
 const DRIFT_PROBE: &[u8] = b"\ndbmd case drift probe\n";
 
-/// Process-level observations of one command execution.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Transcript {
-    /// Exit status code.
-    pub status: i32,
-    /// Captured standard output.
-    pub stdout: String,
-    /// Captured standard error.
-    pub stderr: String,
-}
-
-/// What an interface observed while rendering one configuration.
-#[derive(Debug, Clone)]
-pub struct Invocation {
-    /// Written artifact path, or the diagnostic the interface reported.
-    pub result: Result<PathBuf, String>,
-    /// Status and streams when the interface is a process.
-    pub transcript: Option<Transcript>,
-}
+/// Environment passed to every operation.
+pub type Environment = BTreeMap<String, String>;
 
 /// How a canonical artifact entry differs from a fresh render.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -54,8 +38,13 @@ pub enum ChangeKind {
 pub enum Freshness {
     /// The canonical artifact matches a fresh render.
     Fresh,
-    /// Reported differences: artifact-relative path and kind.
-    Drifted(Vec<(String, ChangeKind)>),
+    /// Reported differences and, when available, dbmd's unified diff.
+    Drifted {
+        /// Artifact-relative path and kind of each difference.
+        changes: Vec<(String, ChangeKind)>,
+        /// Complete unified diff.
+        diff: Option<String>,
+    },
 }
 
 /// One product interface a case can run through.
@@ -63,8 +52,18 @@ pub trait Interface {
     /// Identifies the interface for the case's `interface` declaration.
     fn kind(&self) -> InterfaceKind;
 
-    /// Renders `config` with exactly `environment`.
-    fn render(&self, config: &Path, environment: &BTreeMap<String, String>) -> Invocation;
+    /// Renders `config`. A process interface records its transcript as the
+    /// insta snapshot `snapshot` when one is named.
+    ///
+    /// # Errors
+    ///
+    /// Returns the diagnostic the interface reported.
+    fn render(
+        &self,
+        config: &Path,
+        environment: &Environment,
+        snapshot: Option<&str>,
+    ) -> std::result::Result<(), String>;
 
     /// Verifies the canonical artifact of `config` without modifying it.
     ///
@@ -74,238 +73,168 @@ pub trait Interface {
     fn verify(
         &self,
         config: &Path,
-        environment: &BTreeMap<String, String>,
+        environment: &Environment,
     ) -> std::result::Result<Freshness, String>;
+
+    /// Resolves where `config` writes its artifact.
+    ///
+    /// # Errors
+    ///
+    /// Returns the diagnostic when the destination cannot be resolved.
+    fn destination(
+        &self,
+        config: &Path,
+        environment: &Environment,
+    ) -> std::result::Result<PathBuf, String>;
+
+    /// Runs one command line from `project_root`, recording its transcript as
+    /// the insta snapshot `snapshot`, and returns its exit status.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the interface cannot run commands.
+    fn command(
+        &self,
+        project_root: &Path,
+        args: &[String],
+        environment: &Environment,
+        snapshot: &str,
+    ) -> std::result::Result<i32, String> {
+        let _ = (project_root, args, environment, snapshot);
+        Err(format!(
+            "the {} interface does not run commands",
+            self.kind()
+        ))
+    }
 }
 
-/// Runs every run of `case` through `interface` and checks or updates goldens.
+/// Runs `case` through `interface`, asserting every observation as an insta
+/// snapshot stored beside the case's `case.toml`.
 ///
 /// # Errors
 ///
-/// Returns an error naming the case and run for any unmet expectation,
-/// including a structured diff and the accept command for golden mismatches.
-pub fn run_case(case: &Case, interface: &dyn Interface, mode: UpdateMode) -> Result<()> {
+/// Returns an error naming the case for every unmet dbmd-specific check.
+/// Snapshot mismatches fail through insta.
+pub fn run_case(case: &Case, interface: &dyn Interface) -> Result<()> {
     ensure!(
         interface.kind() == case.interface,
-        "case `{}` declares interface `{}`, but this suite drives `{}`; move it to the `{}` case tree",
+        "case `{}` declares interface `{}`, but this suite drives `{}`",
         case.name,
         case.interface,
-        interface.kind(),
-        case.interface
+        interface.kind()
     );
     let project = CaseProject::materialize(case)?;
-    let mut observed = ArtifactTree::default();
-    for run in &case.runs {
-        let lifecycle = Lifecycle {
+    let redactions = Redactions::new(project.root(), &case.environment);
+    let mut settings = redactions.settings();
+    settings.set_snapshot_path(&case.root);
+    settings.set_prepend_module_to_snapshot(false);
+    settings.set_omit_expression(true);
+    settings.set_description(&case.summary);
+    settings.set_input_file(case.root.join(CASE_MANIFEST));
+    settings.bind(|| {
+        let context = CaseRun {
             case,
-            run,
             project: &project,
             interface,
-            mode,
-            normalizer: project.normalizer(),
+            redactions: &redactions,
         };
-        match case.expect {
-            Expectation::Artifact => lifecycle.succeed(&mut observed),
-            Expectation::Error => lifecycle.fail(&mut observed),
-        }
-        .with_context(|| format!("case `{}` run `{}`", case.name, run.name))?;
-    }
-    if let Goldens::Expected(directory) = &case.goldens {
-        settle_goldens(case, directory, &observed, mode)?;
-    }
-    Ok(())
-}
-
-struct Lifecycle<'a> {
-    case: &'a Case,
-    run: &'a Run,
-    project: &'a CaseProject,
-    interface: &'a dyn Interface,
-    mode: UpdateMode,
-    normalizer: Normalizer,
-}
-
-impl Lifecycle<'_> {
-    fn config(&self) -> &Path {
-        self.project.config(self.run)
-    }
-
-    fn render(&self) -> Invocation {
-        self.interface
-            .render(self.config(), self.project.environment())
-    }
-
-    fn verify(&self) -> Result<Freshness> {
-        self.interface
-            .verify(self.config(), self.project.environment())
-            .map_err(|diagnostic| anyhow!("verify failed:\n{}", self.normalizer.apply(&diagnostic)))
-    }
-
-    fn succeed(&self, observed: &mut ArtifactTree) -> Result<()> {
-        let first = self.render();
-        let destination = self.rendered(&first)?;
-        let is_file = destination.is_file();
-        let relative = self.relative_destination(&destination)?;
-        let artifact = ArtifactTree::read(&destination)?;
-        ensure!(!artifact.is_empty(), "render produced an empty artifact");
-        self.assert_no_leaks(&artifact)?;
-
-        match &self.case.goldens {
-            Goldens::Expected(_) => {
-                let run = Path::new(&self.run.name);
-                let prefix = if is_file {
-                    relative
-                        .parent()
-                        .map_or_else(PathBuf::new, Path::to_path_buf)
-                } else {
-                    relative.clone()
-                };
-                observed.graft(&run.join("artifact").join(prefix), &artifact);
-                self.record_transcript(observed, first.transcript.as_ref());
+        for run in &case.runs {
+            match case.expect {
+                Some(Expectation::Artifact) => context.succeed(run),
+                Some(Expectation::Error) => context.fail(run),
+                None => unreachable!("validated: render runs declare an expectation"),
             }
-            Goldens::InProject => self.settle_in_project(&relative, &artifact, is_file)?,
+            .with_context(|| format!("case `{}` run `{}`", case.name, run.name))?;
         }
-
-        let freshness = self.verify()?;
-        ensure!(
-            freshness == Freshness::Fresh,
-            "verify reported drift right after render: {freshness:?}"
-        );
-
-        let second = self.render();
-        let repeated = self.rendered(&second)?;
-        ensure!(
-            ArtifactTree::read(&repeated)? == artifact,
-            "a second render is not byte-identical"
-        );
-        ensure!(
-            self.normalized(second.transcript.as_ref())
-                == self.normalized(first.transcript.as_ref()),
-            "a second render produced different status or output streams"
-        );
-
-        self.assert_drift_is_read_only(&destination, &artifact, is_file)
-    }
-
-    fn fail(&self, observed: &mut ArtifactTree) -> Result<()> {
-        let before = ArtifactTree::read_dir_or_empty(self.project.root())?;
-        let invocation = self.render();
-        let diagnostic = match &invocation.result {
-            Ok(path) => bail!(
-                "render succeeded and wrote `{}`, but the case expects an error",
-                self.normalizer.apply(&path.to_string_lossy())
-            ),
-            Err(diagnostic) => diagnostic,
-        };
-        if invocation.transcript.is_some() {
-            self.record_transcript(observed, invocation.transcript.as_ref());
-        } else {
-            observed.insert(
-                Path::new(&self.run.name).join("error.txt"),
-                self.normalizer.apply(diagnostic),
-            );
+        for command in &case.commands {
+            context
+                .command(&command.name, &command.args, command.status)
+                .with_context(|| format!("case `{}` command `{}`", case.name, command.name))?;
         }
-        let changes = before.diff(&ArtifactTree::read_dir_or_empty(self.project.root())?);
-        ensure!(
-            changes.is_empty(),
-            "the failed render changed the project:\n{}",
-            changes.report()
-        );
         Ok(())
-    }
+    })
+}
 
-    fn rendered(&self, invocation: &Invocation) -> Result<PathBuf> {
-        invocation
-            .result
-            .clone()
-            .map_err(|diagnostic| anyhow!("render failed:\n{}", self.normalizer.apply(&diagnostic)))
-    }
+/// Checks the canonical artifact of `config` that is already on disk:
+/// verification is fresh, a second render is byte-identical, nothing leaks,
+/// and an edited output file is reported as drift without being rewritten.
+///
+/// # Errors
+///
+/// Returns an error for the first unmet check.
+pub fn check_artifact(
+    interface: &dyn Interface,
+    config: &Path,
+    environment: &Environment,
+    redactions: &Redactions,
+    forbidden: &[String],
+) -> Result<ArtifactTree> {
+    let checks = Checks {
+        interface,
+        config,
+        environment,
+        redactions,
+    };
+    let destination = checks.destination()?;
+    let is_file = destination.is_file();
+    let artifact = ArtifactTree::read(&destination).with_context(|| {
+        format!(
+            "artifact `{}` cannot be read",
+            redactions.apply(&destination.to_string_lossy())
+        )
+    })?;
+    ensure!(!artifact.is_empty(), "the artifact is empty");
 
-    fn relative_destination(&self, destination: &Path) -> Result<PathBuf> {
-        let directory = self
-            .config()
-            .parent()
-            .context("configuration has no parent")?;
-        let canonical = |path: &Path| path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
-        canonical(destination)
-            .strip_prefix(canonical(directory))
-            .map(Path::to_path_buf)
-            .map_err(|_| {
+    checks.require_fresh("the canonical artifact")?;
+    checks.render()?;
+    ensure!(
+        ArtifactTree::read(&destination)? == artifact,
+        "a second render is not byte-identical"
+    );
+    assert_no_leaks(&artifact, redactions, forbidden)?;
+    checks.assert_drift_is_read_only(&destination, &artifact, is_file)?;
+    Ok(artifact)
+}
+
+struct Checks<'a> {
+    interface: &'a dyn Interface,
+    config: &'a Path,
+    environment: &'a Environment,
+    redactions: &'a Redactions,
+}
+
+impl Checks<'_> {
+    fn destination(&self) -> Result<PathBuf> {
+        self.interface
+            .destination(self.config, self.environment)
+            .map_err(|diagnostic| {
                 anyhow!(
-                    "artifact `{}` is outside the configuration directory",
-                    self.normalizer.apply(&destination.to_string_lossy())
+                    "destination cannot be resolved:\n{}",
+                    self.redactions.apply(&diagnostic)
                 )
             })
     }
 
-    fn record_transcript(&self, observed: &mut ArtifactTree, transcript: Option<&Transcript>) {
-        if let Some(transcript) = self.normalized(transcript) {
-            let run = Path::new(&self.run.name);
-            observed.insert(run.join("status.txt"), format!("{}\n", transcript.status));
-            observed.insert(run.join("stdout.txt"), transcript.stdout);
-            observed.insert(run.join("stderr.txt"), transcript.stderr);
-        }
+    fn render(&self) -> Result<()> {
+        self.interface
+            .render(self.config, self.environment, None)
+            .map_err(|diagnostic| anyhow!("render failed:\n{}", self.redactions.apply(&diagnostic)))
     }
 
-    fn normalized(&self, transcript: Option<&Transcript>) -> Option<Transcript> {
-        transcript.map(|transcript| Transcript {
-            status: transcript.status,
-            stdout: self.normalizer.apply(&transcript.stdout),
-            stderr: self.normalizer.apply(&transcript.stderr),
-        })
+    fn verify(&self) -> Result<Freshness> {
+        self.interface
+            .verify(self.config, self.environment)
+            .map_err(|diagnostic| anyhow!("verify failed:\n{}", self.redactions.apply(&diagnostic)))
     }
 
-    fn settle_in_project(
-        &self,
-        relative: &Path,
-        artifact: &ArtifactTree,
-        is_file: bool,
-    ) -> Result<()> {
-        let directory = self.run.config.parent().unwrap_or_else(|| Path::new(""));
-        let golden_path = self.case.root.join(directory).join(relative);
-        if self.mode == UpdateMode::Update {
-            return artifact.write_artifact(&golden_path, is_file);
+    fn require_fresh(&self, subject: &str) -> Result<()> {
+        match self.verify()? {
+            Freshness::Fresh => Ok(()),
+            Freshness::Drifted { changes, diff } => bail!(
+                "{subject} is not fresh: {changes:?}\n{}",
+                self.redactions.apply(diff.as_deref().unwrap_or_default())
+            ),
         }
-        let golden = ArtifactTree::read(&golden_path).with_context(|| {
-            format!(
-                "committed artifact `{}` is missing; create it with `{}`",
-                golden_path.display(),
-                self.case.accept
-            )
-        })?;
-        let diff = golden.diff(artifact);
-        ensure!(
-            diff.is_empty(),
-            "rendered artifact differs from committed `{}`:\n{}\nIf the change is intended, accept it with `{}` and review the git diff.",
-            golden_path.display(),
-            diff.report(),
-            self.case.accept
-        );
-        Ok(())
-    }
-
-    fn assert_no_leaks(&self, artifact: &ArtifactTree) -> Result<()> {
-        let forbidden = self
-            .normalizer
-            .values()
-            .map(str::to_owned)
-            .chain(self.project.environment().values().cloned())
-            .chain(self.case.forbidden.iter().cloned())
-            .filter(|value| !value.is_empty())
-            .collect::<Vec<_>>();
-        for (path, bytes) in artifact.iter() {
-            for value in &forbidden {
-                ensure!(
-                    !bytes
-                        .windows(value.len())
-                        .any(|window| window == value.as_bytes()),
-                    "artifact file `{}` contains environment, temporary-path, or credential value `{}`",
-                    path.display(),
-                    self.normalizer.apply(value)
-                );
-            }
-        }
-        Ok(())
     }
 
     fn assert_drift_is_read_only(
@@ -329,105 +258,209 @@ impl Lifecycle<'_> {
             .write_all(DRIFT_PROBE)?;
         let drifted = ArtifactTree::read(destination)?;
 
-        let reported = self.verify()?;
-        let expected = Freshness::Drifted(vec![(
+        let expected = vec![(
             edited.to_string_lossy().replace('\\', "/"),
             ChangeKind::Modified,
-        )]);
-        ensure!(
-            reported == expected,
-            "after editing `{}`, verify reported {reported:?} instead of {expected:?}",
-            edited.display()
-        );
+        )];
+        match self.verify()? {
+            Freshness::Drifted { changes, .. } if changes == expected => {}
+            other => bail!(
+                "after editing `{}`, verify reported {other:?} instead of {expected:?}",
+                edited.display()
+            ),
+        }
         ensure!(
             ArtifactTree::read(destination)? == drifted,
             "verify rewrote the drifted artifact"
         );
 
-        let restored = self.render();
-        self.rendered(&restored)?;
+        self.render()?;
         ensure!(
             ArtifactTree::read(destination)? == *artifact,
             "rendering after drift did not restore the artifact"
         );
-        ensure!(
-            self.verify()? == Freshness::Fresh,
-            "verify reported drift after the artifact was restored"
-        );
-        Ok(())
+        self.require_fresh("the restored artifact")
     }
 }
 
-fn settle_goldens(
-    case: &Case,
-    directory: &Path,
-    observed: &ArtifactTree,
-    mode: UpdateMode,
+fn assert_no_leaks(
+    artifact: &ArtifactTree,
+    redactions: &Redactions,
+    forbidden: &[String],
 ) -> Result<()> {
-    let golden = ArtifactTree::read_dir_or_empty(directory)?;
-    if mode == UpdateMode::Update {
-        if golden != *observed {
-            observed.write_dir(directory)?;
+    let values = redactions
+        .values()
+        .chain(forbidden.iter().map(String::as_str))
+        .filter(|value| !value.is_empty())
+        .collect::<Vec<_>>();
+    for (path, bytes) in artifact.iter() {
+        for value in &values {
+            ensure!(
+                !bytes
+                    .windows(value.len())
+                    .any(|window| window == value.as_bytes()),
+                "artifact file `{}` contains an environment, temporary-path, or credential value: `{}`",
+                path.display(),
+                redactions.apply(value)
+            );
         }
-        return Ok(());
     }
-    let diff = golden.diff(observed);
-    ensure!(
-        diff.is_empty(),
-        "case `{}` differs from its goldens in `{}`:\n{}\nIf the change is intended, accept it with `{}` and review the git diff.",
-        case.name,
-        directory.display(),
-        diff.report(),
-        case.accept
-    );
     Ok(())
 }
 
+struct CaseRun<'a> {
+    case: &'a Case,
+    project: &'a CaseProject,
+    interface: &'a dyn Interface,
+    redactions: &'a Redactions,
+}
+
+impl CaseRun<'_> {
+    fn environment(&self) -> &Environment {
+        &self.case.environment
+    }
+
+    fn succeed(&self, run: &Run) -> Result<()> {
+        let config = self.project.config(run);
+        self.interface
+            .render(
+                config,
+                self.environment(),
+                Some(&format!("{}.render", run.name)),
+            )
+            .map_err(|diagnostic| {
+                anyhow!("render failed:\n{}", self.redactions.apply(&diagnostic))
+            })?;
+        let artifact = check_artifact(
+            self.interface,
+            config,
+            self.environment(),
+            self.redactions,
+            &self.case.forbidden,
+        )?;
+        insta::assert_snapshot!(format!("{}.artifact", run.name), artifact.to_snapshot());
+        Ok(())
+    }
+
+    fn fail(&self, run: &Run) -> Result<()> {
+        let before = self.project_tree()?;
+        let result = self.interface.render(
+            self.project.config(run),
+            self.environment(),
+            Some(&format!("{}.render", run.name)),
+        );
+        let Err(diagnostic) = result else {
+            bail!("render succeeded, but the case expects an error");
+        };
+        if self.interface.kind() == InterfaceKind::Library {
+            insta::assert_snapshot!(format!("{}.error", run.name), diagnostic);
+        }
+        let after = self.project_tree()?;
+        ensure!(
+            before == after,
+            "the failed render changed the project:\n{}",
+            ArtifactTree::effects(&before, &after)
+        );
+        Ok(())
+    }
+
+    fn command(&self, name: &str, args: &[String], status: i32) -> Result<()> {
+        let before = self.project_tree()?;
+        let actual = self
+            .interface
+            .command(
+                self.project.root(),
+                args,
+                self.environment(),
+                &format!("{name}.cli"),
+            )
+            .map_err(|diagnostic| anyhow!(diagnostic))?;
+        ensure!(
+            actual == status,
+            "exited with status {actual}, but the case declares `status = {status}`"
+        );
+        let mut after = self.project_tree()?;
+        after.retain(|path| !is_harness_file(path));
+        insta::assert_snapshot!(
+            format!("{name}.effects"),
+            ArtifactTree::effects(&before, &after)
+        );
+        Ok(())
+    }
+
+    fn project_tree(&self) -> Result<ArtifactTree> {
+        Ok(ArtifactTree::read_dir_or_empty(self.project.root())?)
+    }
+}
+
 /// Requires every file under `cases_root` to belong to exactly one case
-/// folder and at least one case to exist.
+/// folder, except the root-level files named in `root_files`, and at least one
+/// case to exist.
 ///
 /// # Errors
 ///
 /// Returns an error naming stray files and nested case folders.
-pub fn assert_case_tree(cases_root: &Path) -> Result<()> {
+pub fn assert_case_tree(cases_root: &Path, root_files: &[&str]) -> Result<Vec<String>> {
     fn visit(
         directory: &Path,
         root: &Path,
         inside: bool,
+        root_files: &[&str],
+        cases: &mut Vec<String>,
         problems: &mut Vec<String>,
-    ) -> Result<usize> {
+    ) -> Result<()> {
         let is_case = directory.join(CASE_MANIFEST).is_file();
-        if is_case && inside {
-            problems.push(format!(
-                "nested case `{}`",
-                directory.strip_prefix(root)?.display()
-            ));
+        let relative = directory
+            .strip_prefix(root)?
+            .to_string_lossy()
+            .replace('\\', "/");
+        if is_case {
+            if inside {
+                problems.push(format!("nested case `{relative}`"));
+            }
+            cases.push(relative);
         }
-        let mut cases = usize::from(is_case);
         let mut entries = fs::read_dir(directory)?.collect::<std::io::Result<Vec<_>>>()?;
         entries.sort_by_key(fs::DirEntry::file_name);
         for entry in entries {
             let path = entry.path();
             if entry.file_type()?.is_dir() {
-                cases += visit(&path, root, inside || is_case, problems)?;
+                visit(&path, root, inside || is_case, root_files, cases, problems)?;
             } else if !(inside || is_case) {
-                problems.push(format!(
-                    "`{}` is outside any case folder (a folder with `{CASE_MANIFEST}`)",
-                    path.strip_prefix(root)?.display()
-                ));
+                let file = path
+                    .strip_prefix(root)?
+                    .to_string_lossy()
+                    .replace('\\', "/");
+                if !root_files.contains(&file.as_str()) {
+                    problems.push(format!(
+                        "`{file}` is outside any case folder (a folder with `{CASE_MANIFEST}`)"
+                    ));
+                }
             }
         }
-        Ok(cases)
+        Ok(())
     }
 
+    let mut cases = Vec::new();
     let mut problems = Vec::new();
-    let cases = visit(cases_root, cases_root, false, &mut problems)?;
-    ensure!(cases > 0, "`{}` holds no cases", cases_root.display());
+    visit(
+        cases_root,
+        cases_root,
+        false,
+        root_files,
+        &mut cases,
+        &mut problems,
+    )?;
+    ensure!(
+        !cases.is_empty(),
+        "`{}` holds no cases",
+        cases_root.display()
+    );
     ensure!(
         problems.is_empty(),
         "case tree `{}` is malformed:\n  {}",
         cases_root.display(),
         problems.join("\n  ")
     );
-    Ok(())
+    Ok(cases)
 }

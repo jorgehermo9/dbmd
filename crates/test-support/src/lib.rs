@@ -2,6 +2,7 @@
 
 #[cfg(feature = "cases")]
 pub mod cases;
+pub mod tree;
 
 use std::{
     error::Error,

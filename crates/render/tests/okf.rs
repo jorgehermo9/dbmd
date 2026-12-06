@@ -2,6 +2,8 @@
 
 use std::collections::BTreeMap;
 
+use dbmd_test_support::tree::ArtifactTree;
+
 use dbmd_render::{
     ArtifactContent, ConceptType, ObjectMetadata, ObjectRelationship, OkfKnowledge, OkfMetadata,
     OkfVersion, RenderContext, RenderFormat, RenderObject, RenderSource, RenderedArtifact,
@@ -86,11 +88,11 @@ fn complete_catalog_bundle_has_metadata_provenance_links_and_progressive_indexes
         .as_text()
         .unwrap()
         .contains("One row per order."));
-    let text = first
-        .into_iter()
-        .map(|(path, content)| (path, content.as_text().unwrap().to_owned()))
-        .collect::<BTreeMap<_, _>>();
-    insta::assert_yaml_snapshot!("complete_knowledge_bundle", text);
+    let mut tree = ArtifactTree::default();
+    for (path, content) in first {
+        tree.insert(path, content.into_bytes());
+    }
+    insta::assert_snapshot!("complete_knowledge_bundle", tree.to_snapshot());
 }
 
 fn knowledge(

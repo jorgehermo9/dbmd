@@ -1,1 +1,0 @@
-error: unsafe OKF input `[PROJECT]/knowledge.toml`: expected a regular file

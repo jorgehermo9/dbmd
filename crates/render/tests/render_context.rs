@@ -425,17 +425,12 @@ fn okf_bundle() -> std::collections::BTreeMap<ArtifactPath, ArtifactContent> {
 #[test]
 fn okf_v02_complete_bundle_matches_the_reviewed_format_snapshot() {
     let files = okf_bundle();
-    let complete_bundle = files
-        .iter()
-        .map(|(path, content)| {
-            (
-                path.as_str(),
-                content.as_text().expect("OKF files should be UTF-8"),
-            )
-        })
-        .collect::<std::collections::BTreeMap<_, _>>();
+    let mut complete_bundle = dbmd_test_support::tree::ArtifactTree::default();
+    for (path, content) in &files {
+        complete_bundle.insert(path.as_str(), content.as_bytes().to_vec());
+    }
 
-    insta::assert_yaml_snapshot!("okf_v02_complete_bundle", complete_bundle);
+    insta::assert_snapshot!("okf_v02_complete_bundle", complete_bundle.to_snapshot());
 }
 
 #[test]

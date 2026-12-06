@@ -159,11 +159,14 @@ fixtures, declarative Testcontainers server fixtures, including pinned images,
 readiness, endpoints, version checks, isolation, and cleanup, and the
 declarative case harness.
 
-Prefer a declarative case folder for a render outcome a golden can express:
-`just case-new <group/name> [library|cli]`, edit the inputs, run
-`just cases-update`, and review the generated `expected/`. The harness is
-format-agnostic; declare formats as `[[artifact]]` runs in `case.toml` rather
-than adding format-specific harness code. Keep an imperative test when the
+Prefer a declarative case for a render outcome or command line a snapshot can
+express: `just case-new <group/name> [library|cli]`, edit the inputs, run
+`just cases-update`, review the new insta snapshots, and add the case to
+`crates/cli/tests/cases/COVERAGE.md`. The harness is format-agnostic; declare
+formats as `[[artifact]]` runs and command lines as `[[command]]` entries in
+`case.toml` rather than adding format-specific harness code. The coverage
+matrix is test-owned and checked against the case tree; it is the one durable
+matrix this repository keeps. Keep an imperative test when the
 behavior needs overrides, input mutation, symlinks, special files, size limits,
 or an assertion of absence such as a secret never being echoed.
 

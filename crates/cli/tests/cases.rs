@@ -1,114 +1,205 @@
-//! Declarative command-line cases under `tests/cases/`, one test per folder.
+//! Declarative cases under `tests/cases/`, one generated test per folder.
 //!
-//! Cases here declare `interface = "cli"` and run through the compiled `dbmd`
-//! binary with a cleared environment; their goldens include the exit status
-//! and normalized output streams. Add a case with
-//! `just case-new <name> cli` and accept goldens with `just cases-update`.
+//! Each folder holds a `case.toml`, real project inputs, and the insta
+//! snapshots its runs record. The suite lives in the CLI package because only
+//! it can drive both interfaces: the application library and the compiled
+//! binary. `build.rs` recompiles this target when the tree changes so new
+//! folders are discovered. Scaffold with `just case-new`, accept snapshots
+//! with `just cases-update` or `cargo insta review`, and read the coverage
+//! matrix in `tests/cases/COVERAGE.md`.
 
 use std::{
-    collections::BTreeMap,
+    collections::BTreeSet,
+    fs,
     path::{Path, PathBuf},
     process::Command,
 };
 
-use dbmd_app::{explain, ExplainDestination, ExplainRequest};
-use dbmd_test_support::cases::{
-    assert_case_tree, run_case, Case, ChangeKind, Freshness, Interface, InterfaceKind, Invocation,
-    Transcript, UpdateMode,
+use dbmd_app::{
+    explain, render, verify, ArtifactChangeKind, ExplainDestination, ExplainRequest, RenderRequest,
+    VerifyRequest,
 };
+use dbmd_test_support::cases::{
+    assert_case_tree, run_case, Case, ChangeKind, Environment, Freshness, Interface, InterfaceKind,
+};
+use insta_cmd::assert_cmd_snapshot;
 use rstest::rstest;
 
-const ACCEPT: &str = "just cases-update";
+const COVERAGE: &str = "COVERAGE.md";
 const DRIFT_HEADER: &str = "error: canonical artifact has drifted";
 
 fn cases_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/cases")
 }
 
-/// Drives cases through the compiled binary.
-struct Cli;
-
-impl Cli {
-    fn run(command: &str, config: &Path, environment: &BTreeMap<String, String>) -> Transcript {
-        let directory = config.parent().expect("case configuration has a directory");
-        let file = config.file_name().expect("case configuration has a name");
-        let output = Command::new(env!("CARGO_BIN_EXE_dbmd"))
-            .arg(command)
-            .arg("--config")
-            .arg(file)
-            .current_dir(directory)
-            .env_clear()
-            .envs(environment)
-            .output()
-            .expect("dbmd binary should start");
-        Transcript {
-            status: output
-                .status
-                .code()
-                .expect("dbmd should exit with a status code"),
-            stdout: String::from_utf8_lossy(&output.stdout).into_owned(),
-            stderr: String::from_utf8_lossy(&output.stderr).into_owned(),
-        }
+fn error_chain(error: &dyn std::error::Error) -> String {
+    let mut text = format!("error: {error}\n");
+    let mut source = error.source();
+    while let Some(cause) = source {
+        text.push_str(&format!("caused by: {cause}\n"));
+        source = cause.source();
     }
+    text
+}
 
-    /// Asks the credential-free explain operation where the artifact lives.
-    fn destination(
-        config: &Path,
-        environment: &BTreeMap<String, String>,
-    ) -> Result<PathBuf, String> {
-        let report = explain(ExplainRequest::with_environment(
-            config,
-            environment.clone(),
-        ))
-        .map_err(|error| error.to_string())?;
-        match report.destination {
-            ExplainDestination::Filesystem { display_path, .. } => {
-                Ok(if display_path.is_absolute() {
-                    display_path
-                } else {
-                    config
-                        .parent()
-                        .expect("case configuration has a directory")
-                        .join(display_path)
-                })
-            }
-            ExplainDestination::Stdout => Err("artifact destination is standard output".into()),
-        }
+/// Resolves the configured destination through the credential-free explain
+/// operation, so neither interface needs format-specific knowledge.
+fn destination(config: &Path, environment: &Environment) -> Result<PathBuf, String> {
+    let report = explain(ExplainRequest::with_environment(
+        config,
+        environment.clone(),
+    ))
+    .map_err(|error| error_chain(&error))?;
+    match report.destination {
+        ExplainDestination::Filesystem { display_path, .. } => Ok(if display_path.is_absolute() {
+            display_path
+        } else {
+            config
+                .parent()
+                .expect("case configuration has a directory")
+                .join(display_path)
+        }),
+        ExplainDestination::Stdout => Err("the artifact destination is standard output".into()),
     }
 }
 
-impl Interface for Cli {
+/// The application library.
+struct Library;
+
+impl Interface for Library {
+    fn kind(&self) -> InterfaceKind {
+        InterfaceKind::Library
+    }
+
+    fn render(
+        &self,
+        config: &Path,
+        environment: &Environment,
+        _snapshot: Option<&str>,
+    ) -> Result<(), String> {
+        render(RenderRequest::with_environment(config, environment.clone()))
+            .map(drop)
+            .map_err(|error| error_chain(&error))
+    }
+
+    fn verify(&self, config: &Path, environment: &Environment) -> Result<Freshness, String> {
+        let report =
+            verify(VerifyRequest::with_environment(config, environment.clone()).with_diff(true))
+                .map_err(|error| error_chain(&error))?;
+        if report.is_fresh() {
+            return Ok(Freshness::Fresh);
+        }
+        Ok(Freshness::Drifted {
+            changes: report
+                .changes
+                .into_iter()
+                .map(|change| {
+                    let kind = match change.kind {
+                        ArtifactChangeKind::Added => ChangeKind::Added,
+                        ArtifactChangeKind::Modified => ChangeKind::Modified,
+                        ArtifactChangeKind::Deleted => ChangeKind::Deleted,
+                    };
+                    (change.path, kind)
+                })
+                .collect(),
+            diff: report.diff,
+        })
+    }
+
+    fn destination(&self, config: &Path, environment: &Environment) -> Result<PathBuf, String> {
+        destination(config, environment)
+    }
+}
+
+/// The compiled binary, run with exactly the case environment.
+struct Cli<'a> {
+    case_root: &'a Path,
+}
+
+impl Cli<'_> {
+    fn command(directory: &Path, args: &[&str], environment: &Environment) -> Command {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_dbmd"));
+        command
+            .args(args)
+            .current_dir(directory)
+            .env_clear()
+            .envs(environment);
+        command
+    }
+
+    /// Snapshots a run through insta-cmd and returns its exit code, read back
+    /// from the snapshot insta just verified or recorded.
+    fn snapshot(&self, mut command: Command, name: &str) -> i32 {
+        assert_cmd_snapshot!(name, command);
+        let pending = self.case_root.join(format!("{name}.snap.new"));
+        let stored = self.case_root.join(format!("{name}.snap"));
+        let text = fs::read_to_string(if pending.is_file() { pending } else { stored })
+            .expect("insta records the command snapshot");
+        text.lines()
+            .find_map(|line| line.strip_prefix("exit_code: "))
+            .and_then(|code| code.trim().parse().ok())
+            .expect("insta-cmd snapshots record the exit code")
+    }
+
+    fn config_args(config: &Path) -> (&Path, String) {
+        let directory = config.parent().expect("case configuration has a directory");
+        let file = config
+            .file_name()
+            .expect("case configuration has a name")
+            .to_string_lossy()
+            .into_owned();
+        (directory, file)
+    }
+}
+
+impl Interface for Cli<'_> {
     fn kind(&self) -> InterfaceKind {
         InterfaceKind::Cli
     }
 
-    fn render(&self, config: &Path, environment: &BTreeMap<String, String>) -> Invocation {
-        let transcript = Self::run("render", config, environment);
-        let result = if transcript.status == 0 {
-            Self::destination(config, environment)
-        } else {
-            Err(transcript.stderr.clone())
+    fn render(
+        &self,
+        config: &Path,
+        environment: &Environment,
+        snapshot: Option<&str>,
+    ) -> Result<(), String> {
+        let (directory, file) = Self::config_args(config);
+        let command = Self::command(directory, &["render", "--config", &file], environment);
+        let code = match snapshot {
+            Some(name) => self.snapshot(command, name),
+            None => {
+                let mut command = command;
+                let output = command.output().expect("dbmd should start");
+                if !output.status.success() {
+                    return Err(String::from_utf8_lossy(&output.stderr).into_owned());
+                }
+                0
+            }
         };
-        Invocation {
-            result,
-            transcript: Some(transcript),
+        if code == 0 {
+            Ok(())
+        } else {
+            Err(format!("dbmd render exited with status {code}"))
         }
     }
 
-    fn verify(
-        &self,
-        config: &Path,
-        environment: &BTreeMap<String, String>,
-    ) -> Result<Freshness, String> {
-        let transcript = Self::run("verify", config, environment);
-        if transcript.status == 0 {
+    fn verify(&self, config: &Path, environment: &Environment) -> Result<Freshness, String> {
+        let (directory, file) = Self::config_args(config);
+        let output = Self::command(
+            directory,
+            &["verify", "--config", &file, "--diff"],
+            environment,
+        )
+        .output()
+        .expect("dbmd should start");
+        let stderr = String::from_utf8_lossy(&output.stderr).into_owned();
+        if output.status.success() {
             return Ok(Freshness::Fresh);
         }
-        if !transcript.stderr.starts_with(DRIFT_HEADER) {
-            return Err(transcript.stderr);
+        if !stderr.starts_with(DRIFT_HEADER) {
+            return Err(stderr);
         }
-        let changes = transcript
-            .stderr
+        let changes = stderr
             .lines()
             .skip_while(|line| *line != "Changed:")
             .skip(1)
@@ -127,19 +218,65 @@ impl Interface for Cli {
                 Ok((path.trim_start().to_owned(), kind))
             })
             .collect::<Result<Vec<_>, String>>()?;
-        Ok(Freshness::Drifted(changes))
+        Ok(Freshness::Drifted {
+            changes,
+            diff: Some(stderr),
+        })
+    }
+
+    fn destination(&self, config: &Path, environment: &Environment) -> Result<PathBuf, String> {
+        destination(config, environment)
+    }
+
+    fn command(
+        &self,
+        project_root: &Path,
+        args: &[String],
+        environment: &Environment,
+        snapshot: &str,
+    ) -> Result<i32, String> {
+        let args = args.iter().map(String::as_str).collect::<Vec<_>>();
+        Ok(self.snapshot(Self::command(project_root, &args, environment), snapshot))
     }
 }
 
 #[rstest]
 fn case(#[files("tests/cases/**/case.toml")] manifest: PathBuf) {
-    let case =
-        Case::load(&manifest, &cases_root(), ACCEPT).unwrap_or_else(|error| panic!("{error:#}"));
-    run_case(&case, &Cli, UpdateMode::from_env("DBMD_CASES_UPDATE"))
-        .unwrap_or_else(|error| panic!("{error:#}"));
+    let case = Case::load(&manifest, &cases_root()).unwrap_or_else(|error| panic!("{error:#}"));
+    let result = match case.interface {
+        InterfaceKind::Library => run_case(&case, &Library),
+        InterfaceKind::Cli => run_case(
+            &case,
+            &Cli {
+                case_root: &case.root,
+            },
+        ),
+    };
+    result.unwrap_or_else(|error| panic!("{error:#}"));
 }
 
+/// Every file belongs to one case, and the coverage matrix names exactly the
+/// cases that exist, so the matrix cannot drift from the tree.
 #[test]
-fn every_file_belongs_to_exactly_one_case() {
-    assert_case_tree(&cases_root()).unwrap_or_else(|error| panic!("{error:#}"));
+fn coverage_matrix_names_every_case_and_only_existing_cases() {
+    let root = cases_root();
+    let cases = assert_case_tree(&root, &[COVERAGE])
+        .unwrap_or_else(|error| panic!("{error:#}"))
+        .into_iter()
+        .collect::<BTreeSet<_>>();
+    let matrix = fs::read_to_string(root.join(COVERAGE)).expect("coverage matrix exists");
+    let referenced = matrix
+        .split("](")
+        .skip(1)
+        .filter_map(|link| link.split_once(')').map(|(target, _)| target))
+        .filter_map(|target| target.strip_suffix("/case.toml"))
+        .map(str::to_owned)
+        .collect::<BTreeSet<_>>();
+
+    let unknown = referenced.difference(&cases).collect::<Vec<_>>();
+    let unlisted = cases.difference(&referenced).collect::<Vec<_>>();
+    assert!(
+        unknown.is_empty() && unlisted.is_empty(),
+        "{COVERAGE} is out of date\n  names missing cases: {unknown:?}\n  omits cases: {unlisted:?}"
+    );
 }

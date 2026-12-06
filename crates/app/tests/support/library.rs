@@ -1,13 +1,14 @@
 //! The application library as a declarative-case [`Interface`].
 
-use std::{collections::BTreeMap, path::Path};
+use std::path::{Path, PathBuf};
 
-use dbmd_app::{render, verify, ArtifactChangeKind, RenderRequest, VerifyRequest};
-use dbmd_test_support::cases::{
-    error_chain, ChangeKind, Freshness, Interface, InterfaceKind, Invocation,
+use dbmd_app::{
+    explain, render, verify, ArtifactChangeKind, ExplainDestination, ExplainRequest, RenderRequest,
+    VerifyRequest,
 };
+use dbmd_test_support::cases::{ChangeKind, Environment, Freshness, Interface, InterfaceKind};
 
-/// Drives cases through `dbmd_app::render` and `dbmd_app::verify`.
+/// Drives `dbmd_app::render`, `verify`, and `explain`.
 pub struct Library;
 
 impl Interface for Library {
@@ -15,38 +16,26 @@ impl Interface for Library {
         InterfaceKind::Library
     }
 
-    fn render(&self, config: &Path, environment: &BTreeMap<String, String>) -> Invocation {
-        let result = render(RenderRequest::with_environment(config, environment.clone()))
-            .map_err(|error| error_chain(&error))
-            .and_then(|report| {
-                report
-                    .output
-                    .path()
-                    .map(Path::to_path_buf)
-                    .ok_or_else(|| "render wrote to standard output".to_owned())
-            });
-        Invocation {
-            result,
-            transcript: None,
-        }
-    }
-
-    fn verify(
+    fn render(
         &self,
         config: &Path,
-        environment: &BTreeMap<String, String>,
-    ) -> Result<Freshness, String> {
+        environment: &Environment,
+        _snapshot: Option<&str>,
+    ) -> Result<(), String> {
+        render(RenderRequest::with_environment(config, environment.clone()))
+            .map(drop)
+            .map_err(|error| format!("{error:#}"))
+    }
+
+    fn verify(&self, config: &Path, environment: &Environment) -> Result<Freshness, String> {
         let report =
             verify(VerifyRequest::with_environment(config, environment.clone()).with_diff(true))
-                .map_err(|error| error_chain(&error))?;
+                .map_err(|error| format!("{error:#}"))?;
         if report.is_fresh() {
             return Ok(Freshness::Fresh);
         }
-        if report.diff.is_none() {
-            return Err("verify reported drift without the requested diff".into());
-        }
-        Ok(Freshness::Drifted(
-            report
+        Ok(Freshness::Drifted {
+            changes: report
                 .changes
                 .into_iter()
                 .map(|change| {
@@ -58,6 +47,25 @@ impl Interface for Library {
                     (change.path, kind)
                 })
                 .collect(),
+            diff: report.diff,
+        })
+    }
+
+    fn destination(&self, config: &Path, environment: &Environment) -> Result<PathBuf, String> {
+        let report = explain(ExplainRequest::with_environment(
+            config,
+            environment.clone(),
         ))
+        .map_err(|error| format!("{error:#}"))?;
+        match report.destination {
+            ExplainDestination::Filesystem { display_path, .. } if display_path.is_absolute() => {
+                Ok(display_path)
+            }
+            ExplainDestination::Filesystem { display_path, .. } => Ok(config
+                .parent()
+                .expect("configuration has a directory")
+                .join(display_path)),
+            ExplainDestination::Stdout => Err("the artifact destination is standard output".into()),
+        }
     }
 }
