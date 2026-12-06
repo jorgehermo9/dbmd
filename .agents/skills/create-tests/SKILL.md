@@ -153,10 +153,19 @@ split the synthetic reaction from the real backend compatibility scenario.
 ### Support ownership
 
 Keep one-off setup in the test and repeated crate-specific builders or scenarios
-in that crate's `tests/support/`. Put only genuinely cross-crate RAII
-infrastructure in `dbmd-test-support`: isolated test-project filesystem fixtures
-and declarative Testcontainers server fixtures, including pinned images,
-readiness, endpoints, version checks, isolation, and cleanup.
+in that crate's `tests/support/`. Put only genuinely cross-crate
+infrastructure in `dbmd-test-support`: isolated test-project filesystem
+fixtures, declarative Testcontainers server fixtures, including pinned images,
+readiness, endpoints, version checks, isolation, and cleanup, and the
+declarative case harness.
+
+Prefer a declarative case folder for a render outcome a golden can express:
+`just case-new <group/name> [library|cli]`, edit the inputs, run
+`just cases-update`, and review the generated `expected/`. The harness is
+format-agnostic; declare formats as `[[artifact]]` runs in `case.toml` rather
+than adding format-specific harness code. Keep an imperative test when the
+behavior needs overrides, input mutation, symlinks, special files, size limits,
+or an assertion of absence such as a secret never being echoed.
 
 A test-project fixture owns a real, disposable directory through
 `tempfile::TempDir`. It may provide small path and file-writing conveniences for

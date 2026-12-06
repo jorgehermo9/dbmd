@@ -197,7 +197,12 @@ crates/app/tests/
   fixtures/sqlite/<case>/dbmd.toml
   fixtures/postgres/<case>/schema.sql
   snapshots/
+crates/app/tests/cases/<group>/<case>/
+  case.toml
+  dbmd.toml, schema/<source>/*.sql, authored inputs
+  expected/<run>/
 crates/cli/tests/e2e.rs
+crates/cli/tests/cases/<group>/<case>/
 ```
 
 Shared helpers stay local to the owning crate until genuine cross-crate duplication justifies a test-support crate.
@@ -209,8 +214,9 @@ factory framework:
 
 - One-off behavior-driving setup stays visible in the test.
 - Repeated setup within a crate lives under that crate's `tests/support/`.
-- `dbmd-test-support` owns only cross-crate RAII infrastructure: isolated
-  temporary project trees and real-server Testcontainers fixtures.
+- `dbmd-test-support` owns only cross-crate infrastructure: isolated
+  temporary project trees, real-server Testcontainers fixtures, and the
+  declarative case harness behind its `cases` feature.
 - Named scenarios represent meaningful starting states reused by several
   tests; they are composed from factories rather than forming a hierarchy.
 
@@ -237,14 +243,53 @@ SQL directories read-only into exact-version Compose services for humans, while
 CI applies them through the shared Testcontainers fixtures. Documentation and
 verification therefore cannot acquire separate schemas.
 
-The harness captures each committed artifact before rendering, compares exact bytes
-and file sets, verifies freshness, renders again for determinism, and rejects
-credentials, mapped endpoints, and temporary paths. Example cases remain
+Examples run through the shared declarative case lifecycle with the committed
+artifact as their golden: it compares exact bytes and file sets, verifies
+freshness, renders again for determinism, rejects credentials, mapped
+endpoints, and temporary paths, and proves read-only drift detection for every
+configuration. The examples harness adds only documentation rules: inventory,
+README, Just recipes, schemas, and Compose contracts. Example cases remain
 application integrations; the SQLite quickstart additionally crosses the
 compiled CLI boundary as one representative E2E case. The full six-backend
 showcase runs in its own CI lane because execution cost does not redefine its
 test layer. A zero-container SQLite workflow demonstrates and verifies the OKF
 v0.2 bundle contract.
+
+### Declarative cases
+
+`dbmd_test_support::cases` runs format-agnostic project cases. A case folder
+holds `case.toml`, real project inputs, and `expected/` goldens. `case.toml`
+declares a summary, the interface (`library` or `cli`), the expected outcome
+(`artifact` or `error`), sources with their schema directories, environment
+(`{project}` expands to the temporary project root), and zero or more
+`[[artifact]]` runs. Each run's keys other than `name` replace the `[artifact]`
+table of the base configuration, so one case can render several formats; with
+no runs, the configuration renders unchanged as run `default`. Unknown keys are
+errors.
+
+The harness never interprets a format. It copies the case to a temporary
+project, creates embedded databases from their schemas, renders through the
+declared interface, and reads the written artifact as a path-to-bytes tree.
+Goldens are derived from the declared runs: `expected/<run>/artifact/` mirrors
+the destination relative to its configuration; failures record `error.txt`, or
+the command's `status.txt`, `stdout.txt`, and `stderr.txt`, with temporary
+paths normalized to `[PROJECT]`. Success additionally requires fresh
+verification, a byte-identical second render, no leaked environment or
+temporary paths, and read-only drift detection after one output file is
+edited; failure requires an unchanged project tree. Mismatches report files
+not produced, unexpected files, and changed files with short unified diffs or
+binary byte counts, plus the accept command.
+
+Library cases live under `crates/app/tests/cases/` and are application
+integrations; CLI cases live under `crates/cli/tests/cases/` and are end-to-end
+tests, because only the CLI package can execute the compiled binary. A case
+whose declared interface does not match its tree fails. `rstest` `#[files]`
+generates one test per folder, and each crate's `build.rs` recompiles its case
+test when the tree changes. `just case-new <group/name> [library|cli]`
+scaffolds a case, `just cases-update` rewrites goldens for review, and
+`just test-cases` runs both trees. Keep imperative tests for behavior a golden
+cannot express: overrides, input mutation, symlinks, special files, size
+limits, and properties asserted by absence.
 
 Use Insta for structural and Markdown snapshots. Commit `.snap` files, review
 changes intentionally with `cargo insta review`, and run CI with snapshot

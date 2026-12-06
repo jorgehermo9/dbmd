@@ -25,7 +25,6 @@ fn valid_manifest_preserves_typed_backend_and_case_flags() {
 
     assert_eq!(example.source[0].backend, Backend::Sqlite);
     assert!(!example.cli);
-    assert!(!example.drift_check);
 }
 
 #[test]

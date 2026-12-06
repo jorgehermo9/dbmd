@@ -1127,12 +1127,18 @@ dependencies = [
 name = "dbmd-test-support"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
+ "duckdb",
  "mysql",
  "postgres",
  "reqwest 0.12.28",
  "rstest",
+ "rusqlite",
+ "serde",
+ "similar",
  "tempfile",
  "testcontainers-modules",
+ "toml",
 ]
 
 [[package]]

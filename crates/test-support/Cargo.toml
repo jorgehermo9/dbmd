@@ -8,12 +8,26 @@ publish = false
 
 [features]
 default = []
+cases = [
+    "dep:anyhow",
+    "dep:duckdb",
+    "dep:rusqlite",
+    "dep:serde",
+    "dep:similar",
+    "dep:toml",
+]
 clickhouse = ["dep:reqwest", "dep:testcontainers-modules"]
 mariadb = ["dep:mysql", "dep:testcontainers-modules"]
 mysql = ["dep:mysql", "dep:testcontainers-modules"]
 postgres = ["dep:postgres", "dep:testcontainers-modules"]
 
 [dependencies]
+anyhow = { workspace = true, optional = true }
+duckdb = { workspace = true, optional = true }
+rusqlite = { workspace = true, optional = true }
+serde = { workspace = true, optional = true }
+similar = { workspace = true, optional = true }
+toml = { workspace = true, optional = true }
 mysql = { workspace = true, optional = true }
 postgres = { workspace = true, optional = true }
 reqwest = { workspace = true, optional = true }

@@ -56,6 +56,60 @@ examples-update target="all": (_run-examples target "update")
 snapshots backend="all": (_run-test-suite backend "update")
     @printf 'Snapshot files were updated directly; review their git diff before committing.\n'
 
+# Run the declarative case trees: application (library) and CLI cases.
+test-cases:
+    @command -v cargo-nextest >/dev/null || { printf 'cargo-nextest is required: https://nexte.st/docs/installation/\n' >&2; exit 127; }
+    DBMD_CASES_UPDATE=no cargo nextest run -p dbmd-app -p dbmd --test cases --profile "${NEXTEST_PROFILE:-default}" -E 'kind(test) & binary(=cases)'
+
+# Regenerate every case's expected/ goldens from the current product output.
+cases-update:
+    @command -v cargo-nextest >/dev/null || { printf 'cargo-nextest is required: https://nexte.st/docs/installation/\n' >&2; exit 127; }
+    DBMD_CASES_UPDATE=always cargo nextest run -p dbmd-app -p dbmd --test cases --profile "${NEXTEST_PROFILE:-default}" -E 'kind(test) & binary(=cases)'
+    @printf 'Case goldens were updated directly; review their git diff before committing.\n'
+
+# Scaffold a declarative case, e.g. `just case-new knowledge/my-case` or `just case-new knowledge/my-case cli`.
+[positional-arguments]
+case-new name interface="library":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    name="$1"
+    interface="${2:-library}"
+    case "$interface" in
+        library) tree="crates/app/tests/cases" ;;
+        cli) tree="crates/cli/tests/cases" ;;
+        *) printf 'unknown interface: %s\nexpected one of: library, cli\n' "$interface" >&2; exit 2 ;;
+    esac
+    if [[ ! "$name" =~ ^[a-z0-9][a-z0-9_-]*(/[a-z0-9][a-z0-9_-]*)*$ ]]; then
+        printf 'case name must be lowercase path segments of letters, digits, `-` or `_`: %s\n' "$name" >&2
+        exit 2
+    fi
+    folder="$tree/$name"
+    if [[ -e "$folder" ]]; then
+        printf 'case already exists: %s\n' "$folder" >&2
+        exit 1
+    fi
+    mkdir -p "$folder/schema/app"
+    printf '%s\n' \
+        'summary = "Describe the observable behavior this case proves"' \
+        "interface = \"$interface\"" \
+        'expect = "artifact" # or "error"' \
+        '' \
+        '[[source]]' \
+        'id = "app"' \
+        'backend = "sqlite"' \
+        'schema_dir = "schema/app"' \
+        '' \
+        '# One [[artifact]] per format to render; every key except `name`' \
+        '# replaces the `[artifact]` table of dbmd.toml for that run.' \
+        '[[artifact]]' \
+        'name = "dbmd-file"' \
+        'format = { kind = "dbmd" }' \
+        'destination = { file = "DATABASE.md" }' \
+        > "$folder/case.toml"
+    printf '%s\n' '[sources.app]' 'backend = "sqlite"' 'path = "app.db"' > "$folder/dbmd.toml"
+    printf '%s\n' 'CREATE TABLE users (' '    id INTEGER PRIMARY KEY' ');' > "$folder/schema/app/001_tables.sql"
+    printf 'Created %s\nEdit its inputs, then run `just cases-update` and review the generated expected/ goldens.\n' "$folder"
+
 # Run strict Clippy for the workspace, or one backend and its application slice.
 lint backend="all": (_run-lint backend)
 
@@ -244,7 +298,7 @@ _run-integration-application target snapshots:
                 cargo nextest run -p dbmd-app --profile "$profile" -E 'kind(test)'
                 ;;
             sqlite)
-                cargo nextest run -p dbmd-app --test render --profile "$profile" -E 'kind(test) & binary(=render)'
+                cargo nextest run -p dbmd-app --test render --test cases --profile "$profile" -E 'kind(test) & (binary(=render) | binary(=cases))'
                 just _run-examples sqlite check
                 ;;
             duckdb)
@@ -359,7 +413,7 @@ _run-lint backend:
             cargo clippy -p "dbmd-backend-${backend}" --all-targets --all-features -- -D warnings
             app_test=render
             [[ "$backend" == duckdb ]] && app_test=duckdb
-            cargo clippy -p dbmd-app --test "$app_test" --test examples -- -D warnings
+            cargo clippy -p dbmd-app --test "$app_test" --test examples --test cases -- -D warnings
             ;;
         postgres|clickhouse|mysql|mariadb)
             feature="${backend}-tests"
