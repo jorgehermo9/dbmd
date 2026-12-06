@@ -79,6 +79,15 @@ impl TestProject {
         self.write("dbmd.toml", contents)
     }
 
+    pub fn okf_config(&self, format_fields: &str, directory: &str) -> std::path::PathBuf {
+        let directory = toml::Value::String(directory.to_string());
+        self.config(format!(
+            "[sources.app]\nbackend = \"sqlite\"\npath = \"app.db\"\n\
+             [artifact]\ndestination = {{ directory = {directory} }}\n\
+             [artifact.format]\nkind = \"okf\"\nversion = \"0.2\"\n{format_fields}\n"
+        ))
+    }
+
     pub fn sqlite(&self, relative: impl AsRef<Path>, sql: &str) -> std::path::PathBuf {
         let path = self.project.path(relative);
         Connection::open(&path)

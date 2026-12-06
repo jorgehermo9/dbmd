@@ -1,0 +1,7 @@
+summary = "doctor reports unset environment variables and skips their connections"
+interface = "cli"
+
+[[command]]
+name = "doctor"
+args = ["doctor", "--connect"]
+status = 1

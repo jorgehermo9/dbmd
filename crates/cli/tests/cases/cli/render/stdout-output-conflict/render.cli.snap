@@ -1,0 +1,22 @@
+---
+source: crates/cli/tests/cases.rs
+description: "--stdout and --output cannot be combined"
+info:
+  program: dbmd
+  args:
+    - render
+    - "--stdout"
+    - "--output"
+    - x.md
+input_file: crates/cli/tests/cases/cli/render/stdout-output-conflict/case.toml
+---
+success: false
+exit_code: 2
+----- stdout -----
+
+----- stderr -----
+error: the argument '--stdout' cannot be used with '--output <OUTPUT>'
+
+Usage: dbmd render --stdout
+
+For more information, try '--help'.

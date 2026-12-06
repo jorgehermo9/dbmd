@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: A source ID with unsupported characters is rejected
+input_file: crates/cli/tests/cases/sources/invalid-source-id/case.toml
+---
+error: source ID contains invalid character ` ` at byte 3

@@ -1,0 +1,710 @@
+---
+source: crates/backends/postgres/tests/postgres.rs
+expression: semantic_manifest(&context)
+---
+- description: ~
+  path: database/database.dbmd_test_5d5be19f658d3fe2.md
+  relationships: []
+  title: dbmd_test_5d5be19f658d3fe2
+  type: PostgreSQL Database
+- description: ~
+  path: cluster-databases/database.dbmd_test_5d5be19f658d3fe2.md
+  relationships: []
+  title: dbmd_test_5d5be19f658d3fe2
+  type: PostgreSQL Database
+- description: default administrative connection database
+  path: cluster-databases/database.postgres.md
+  relationships: []
+  title: postgres
+  type: PostgreSQL Database
+- description: unmodifiable empty database
+  path: cluster-databases/database.template0.md
+  relationships: []
+  title: template0
+  type: PostgreSQL Database
+- description: default template for new databases
+  path: cluster-databases/database.template1.md
+  relationships: []
+  title: template1
+  type: PostgreSQL Database
+- description: ~
+  path: tablespaces/tablespace.pg_default.md
+  relationships: []
+  title: pg_default
+  type: PostgreSQL Tablespace
+- description: ~
+  path: tablespaces/tablespace.pg_global.md
+  relationships: []
+  title: pg_global
+  type: PostgreSQL Tablespace
+- description: ~
+  path: enums/secure.event_state.md
+  relationships: []
+  title: secure.event_state
+  type: PostgreSQL Enum
+- description: ~
+  path: tables/secure.events.md
+  relationships: []
+  title: secure.events
+  type: PostgreSQL Table
+- description: ~
+  path: tables/secure.remote_events.md
+  relationships:
+    - relation: Uses foreign server
+      target: foreign-servers/foreign-servers.secure_server.md
+  title: secure.remote_events
+  type: PostgreSQL Table
+- description: ~
+  path: domains/secure.event_code.md
+  relationships: []
+  title: secure.event_code
+  type: PostgreSQL Domain
+- description: ~
+  path: sequences/secure.event_sequence.md
+  relationships: []
+  title: secure.event_sequence
+  type: PostgreSQL Sequence
+- description: ~
+  path: views/secure.event_rollup.md
+  relationships: []
+  title: secure.event_rollup
+  type: PostgreSQL Materialized View
+- description: ~
+  path: views/secure.event_view.md
+  relationships: []
+  title: secure.event_view
+  type: PostgreSQL View
+- description: ~
+  path: functions/secure.event_count%28%29.md
+  relationships:
+    - relation: Uses language
+      target: languages/languages.sql.md
+  title: secure.event_count()
+  type: PostgreSQL Function
+- description: ~
+  path: procedures/secure.clear_events%28%29.md
+  relationships: []
+  title: secure.clear_events()
+  type: PostgreSQL Procedure
+- description: ~
+  path: aggregates/secure.total_int%28integer%29.md
+  relationships: []
+  title: secure.total_int(integer)
+  type: PostgreSQL Aggregate
+- description: ~
+  path: foreign-servers/foreign-servers.secure_server.md
+  relationships:
+    - relation: Uses foreign-data wrapper
+      target: foreign-data-wrappers/foreign-data-wrappers.postgres_fdw.md
+  title: secure_server
+  type: PostgreSQL Foreign Server
+- description: ~
+  path: roles/role.dbmd_acl_owner.md
+  relationships: []
+  title: dbmd_acl_owner
+  type: PostgreSQL Role
+- description: ~
+  path: roles/role.dbmd_acl_reader.md
+  relationships: []
+  title: dbmd_acl_reader
+  type: PostgreSQL Role
+- description: ~
+  path: role-database-settings/dbmd_test_5d5be19f658d3fe2.dbmd_acl_reader.md
+  relationships: []
+  title: dbmd_acl_reader in dbmd_test_5d5be19f658d3fe2
+  type: PostgreSQL Role Setting
+- description: ~
+  path: privileges/database.dbmd_test_5d5be19f658d3fe2-postgres-PUBLIC-CONNECT.md
+  relationships: []
+  title: database dbmd_test_5d5be19f658d3fe2 → PUBLIC CONNECT
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/database.dbmd_test_5d5be19f658d3fe2-postgres-PUBLIC-TEMPORARY.md
+  relationships: []
+  title: database dbmd_test_5d5be19f658d3fe2 → PUBLIC TEMPORARY
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/database.dbmd_test_5d5be19f658d3fe2-postgres-dbmd_acl_reader-CREATE.md
+  relationships: []
+  title: database dbmd_test_5d5be19f658d3fe2 → dbmd_acl_reader CREATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/database.dbmd_test_5d5be19f658d3fe2-postgres-dbmd_acl_reader-CONNECT.md
+  relationships: []
+  title: database dbmd_test_5d5be19f658d3fe2 → dbmd_acl_reader CONNECT
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/database.dbmd_test_5d5be19f658d3fe2-postgres-dbmd_acl_reader-TEMPORARY.md
+  relationships: []
+  title: database dbmd_test_5d5be19f658d3fe2 → dbmd_acl_reader TEMPORARY
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/database.dbmd_test_5d5be19f658d3fe2-postgres-postgres-CREATE.md
+  relationships: []
+  title: database dbmd_test_5d5be19f658d3fe2 → postgres CREATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/database.dbmd_test_5d5be19f658d3fe2-postgres-postgres-CONNECT.md
+  relationships: []
+  title: database dbmd_test_5d5be19f658d3fe2 → postgres CONNECT
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/database.dbmd_test_5d5be19f658d3fe2-postgres-postgres-TEMPORARY.md
+  relationships: []
+  title: database dbmd_test_5d5be19f658d3fe2 → postgres TEMPORARY
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/database.template0-postgres-PUBLIC-CONNECT.md
+  relationships: []
+  title: database template0 → PUBLIC CONNECT
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/database.template0-postgres-postgres-CREATE.md
+  relationships: []
+  title: database template0 → postgres CREATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/database.template0-postgres-postgres-CONNECT.md
+  relationships: []
+  title: database template0 → postgres CONNECT
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/database.template0-postgres-postgres-TEMPORARY.md
+  relationships: []
+  title: database template0 → postgres TEMPORARY
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/database.template1-postgres-PUBLIC-CONNECT.md
+  relationships: []
+  title: database template1 → PUBLIC CONNECT
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/database.template1-postgres-postgres-CREATE.md
+  relationships: []
+  title: database template1 → postgres CREATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/database.template1-postgres-postgres-CONNECT.md
+  relationships: []
+  title: database template1 → postgres CONNECT
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/database.template1-postgres-postgres-TEMPORARY.md
+  relationships: []
+  title: database template1 → postgres TEMPORARY
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/schema.public-pg_database_owner-PUBLIC-USAGE.md
+  relationships: []
+  title: schema public → PUBLIC USAGE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/schema.public-pg_database_owner-pg_database_owner-USAGE.md
+  relationships: []
+  title: schema public → pg_database_owner USAGE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/schema.public-pg_database_owner-pg_database_owner-CREATE.md
+  relationships: []
+  title: schema public → pg_database_owner CREATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/schema.secure-dbmd_acl_owner-dbmd_acl_owner-USAGE.md
+  relationships: []
+  title: schema secure → dbmd_acl_owner USAGE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/schema.secure-dbmd_acl_owner-dbmd_acl_owner-CREATE.md
+  relationships: []
+  title: schema secure → dbmd_acl_owner CREATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/schema.secure-dbmd_acl_owner-dbmd_acl_reader-USAGE.md
+  relationships: []
+  title: schema secure → dbmd_acl_reader USAGE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/table.secure%2Eevents-dbmd_acl_owner-dbmd_acl_owner-SELECT.md
+  relationships: []
+  title: table secure.events → dbmd_acl_owner SELECT
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/table.secure%2Eevents-dbmd_acl_owner-dbmd_acl_owner-INSERT.md
+  relationships: []
+  title: table secure.events → dbmd_acl_owner INSERT
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/table.secure%2Eevents-dbmd_acl_owner-dbmd_acl_owner-UPDATE.md
+  relationships: []
+  title: table secure.events → dbmd_acl_owner UPDATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/table.secure%2Eevents-dbmd_acl_owner-dbmd_acl_owner-DELETE.md
+  relationships: []
+  title: table secure.events → dbmd_acl_owner DELETE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/table.secure%2Eevents-dbmd_acl_owner-dbmd_acl_owner-TRUNCATE.md
+  relationships: []
+  title: table secure.events → dbmd_acl_owner TRUNCATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/table.secure%2Eevents-dbmd_acl_owner-dbmd_acl_owner-REFERENCES.md
+  relationships: []
+  title: table secure.events → dbmd_acl_owner REFERENCES
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/table.secure%2Eevents-dbmd_acl_owner-dbmd_acl_owner-TRIGGER.md
+  relationships: []
+  title: table secure.events → dbmd_acl_owner TRIGGER
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/table.secure%2Eevents-dbmd_acl_owner-dbmd_acl_owner-MAINTAIN.md
+  relationships: []
+  title: table secure.events → dbmd_acl_owner MAINTAIN
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/table.secure%2Eevents-dbmd_acl_owner-dbmd_acl_reader-SELECT.md
+  relationships: []
+  title: table secure.events → dbmd_acl_reader SELECT
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/table.secure%2Eevents-dbmd_acl_owner-dbmd_acl_reader-INSERT.md
+  relationships: []
+  title: table secure.events → dbmd_acl_reader INSERT
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/table.secure%2Eevents-dbmd_acl_owner-dbmd_acl_reader-UPDATE.md
+  relationships: []
+  title: table secure.events → dbmd_acl_reader UPDATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/table.secure%2Eevents-dbmd_acl_owner-dbmd_acl_reader-DELETE.md
+  relationships: []
+  title: table secure.events → dbmd_acl_reader DELETE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/table.secure%2Eevents-dbmd_acl_owner-dbmd_acl_reader-TRUNCATE.md
+  relationships: []
+  title: table secure.events → dbmd_acl_reader TRUNCATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/table.secure%2Eevents-dbmd_acl_owner-dbmd_acl_reader-REFERENCES.md
+  relationships: []
+  title: table secure.events → dbmd_acl_reader REFERENCES
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/table.secure%2Eevents-dbmd_acl_owner-dbmd_acl_reader-TRIGGER.md
+  relationships: []
+  title: table secure.events → dbmd_acl_reader TRIGGER
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/table.secure%2Eevents-dbmd_acl_owner-dbmd_acl_reader-MAINTAIN.md
+  relationships: []
+  title: table secure.events → dbmd_acl_reader MAINTAIN
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/table%20column.secure%2Eevents%2Epayload-dbmd_acl_owner-dbmd_acl_reader-UPDATE.md
+  relationships: []
+  title: table column secure.events.payload → dbmd_acl_reader UPDATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/sequence.secure%2Eevent_sequence-dbmd_acl_owner-dbmd_acl_owner-SELECT.md
+  relationships: []
+  title: sequence secure.event_sequence → dbmd_acl_owner SELECT
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/sequence.secure%2Eevent_sequence-dbmd_acl_owner-dbmd_acl_owner-UPDATE.md
+  relationships: []
+  title: sequence secure.event_sequence → dbmd_acl_owner UPDATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/sequence.secure%2Eevent_sequence-dbmd_acl_owner-dbmd_acl_owner-USAGE.md
+  relationships: []
+  title: sequence secure.event_sequence → dbmd_acl_owner USAGE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/sequence.secure%2Eevent_sequence-dbmd_acl_owner-dbmd_acl_reader-SELECT.md
+  relationships: []
+  title: sequence secure.event_sequence → dbmd_acl_reader SELECT
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/sequence.secure%2Eevent_sequence-dbmd_acl_owner-dbmd_acl_reader-UPDATE.md
+  relationships: []
+  title: sequence secure.event_sequence → dbmd_acl_reader UPDATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/sequence.secure%2Eevent_sequence-dbmd_acl_owner-dbmd_acl_reader-USAGE.md
+  relationships: []
+  title: sequence secure.event_sequence → dbmd_acl_reader USAGE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/view.secure%2Eevent_view-dbmd_acl_owner-dbmd_acl_owner-SELECT.md
+  relationships: []
+  title: view secure.event_view → dbmd_acl_owner SELECT
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/view.secure%2Eevent_view-dbmd_acl_owner-dbmd_acl_owner-INSERT.md
+  relationships: []
+  title: view secure.event_view → dbmd_acl_owner INSERT
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/view.secure%2Eevent_view-dbmd_acl_owner-dbmd_acl_owner-UPDATE.md
+  relationships: []
+  title: view secure.event_view → dbmd_acl_owner UPDATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/view.secure%2Eevent_view-dbmd_acl_owner-dbmd_acl_owner-DELETE.md
+  relationships: []
+  title: view secure.event_view → dbmd_acl_owner DELETE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/view.secure%2Eevent_view-dbmd_acl_owner-dbmd_acl_owner-TRUNCATE.md
+  relationships: []
+  title: view secure.event_view → dbmd_acl_owner TRUNCATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/view.secure%2Eevent_view-dbmd_acl_owner-dbmd_acl_owner-REFERENCES.md
+  relationships: []
+  title: view secure.event_view → dbmd_acl_owner REFERENCES
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/view.secure%2Eevent_view-dbmd_acl_owner-dbmd_acl_owner-TRIGGER.md
+  relationships: []
+  title: view secure.event_view → dbmd_acl_owner TRIGGER
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/view.secure%2Eevent_view-dbmd_acl_owner-dbmd_acl_owner-MAINTAIN.md
+  relationships: []
+  title: view secure.event_view → dbmd_acl_owner MAINTAIN
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/view.secure%2Eevent_view-dbmd_acl_owner-dbmd_acl_reader-SELECT.md
+  relationships: []
+  title: view secure.event_view → dbmd_acl_reader SELECT
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/materialized%20view.secure%2Eevent_rollup-dbmd_acl_owner-dbmd_acl_owner-SELECT.md
+  relationships: []
+  title: materialized view secure.event_rollup → dbmd_acl_owner SELECT
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/materialized%20view.secure%2Eevent_rollup-dbmd_acl_owner-dbmd_acl_owner-INSERT.md
+  relationships: []
+  title: materialized view secure.event_rollup → dbmd_acl_owner INSERT
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/materialized%20view.secure%2Eevent_rollup-dbmd_acl_owner-dbmd_acl_owner-UPDATE.md
+  relationships: []
+  title: materialized view secure.event_rollup → dbmd_acl_owner UPDATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/materialized%20view.secure%2Eevent_rollup-dbmd_acl_owner-dbmd_acl_owner-DELETE.md
+  relationships: []
+  title: materialized view secure.event_rollup → dbmd_acl_owner DELETE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/materialized%20view.secure%2Eevent_rollup-dbmd_acl_owner-dbmd_acl_owner-TRUNCATE.md
+  relationships: []
+  title: materialized view secure.event_rollup → dbmd_acl_owner TRUNCATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/materialized%20view.secure%2Eevent_rollup-dbmd_acl_owner-dbmd_acl_owner-REFERENCES.md
+  relationships: []
+  title: materialized view secure.event_rollup → dbmd_acl_owner REFERENCES
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/materialized%20view.secure%2Eevent_rollup-dbmd_acl_owner-dbmd_acl_owner-TRIGGER.md
+  relationships: []
+  title: materialized view secure.event_rollup → dbmd_acl_owner TRIGGER
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/materialized%20view.secure%2Eevent_rollup-dbmd_acl_owner-dbmd_acl_owner-MAINTAIN.md
+  relationships: []
+  title: materialized view secure.event_rollup → dbmd_acl_owner MAINTAIN
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/materialized%20view.secure%2Eevent_rollup-dbmd_acl_owner-dbmd_acl_reader-SELECT.md
+  relationships: []
+  title: materialized view secure.event_rollup → dbmd_acl_reader SELECT
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/foreign%20table.secure%2Eremote_events-dbmd_acl_owner-dbmd_acl_owner-SELECT.md
+  relationships: []
+  title: foreign table secure.remote_events → dbmd_acl_owner SELECT
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/foreign%20table.secure%2Eremote_events-dbmd_acl_owner-dbmd_acl_owner-INSERT.md
+  relationships: []
+  title: foreign table secure.remote_events → dbmd_acl_owner INSERT
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/foreign%20table.secure%2Eremote_events-dbmd_acl_owner-dbmd_acl_owner-UPDATE.md
+  relationships: []
+  title: foreign table secure.remote_events → dbmd_acl_owner UPDATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/foreign%20table.secure%2Eremote_events-dbmd_acl_owner-dbmd_acl_owner-DELETE.md
+  relationships: []
+  title: foreign table secure.remote_events → dbmd_acl_owner DELETE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/foreign%20table.secure%2Eremote_events-dbmd_acl_owner-dbmd_acl_owner-TRUNCATE.md
+  relationships: []
+  title: foreign table secure.remote_events → dbmd_acl_owner TRUNCATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/foreign%20table.secure%2Eremote_events-dbmd_acl_owner-dbmd_acl_owner-REFERENCES.md
+  relationships: []
+  title: foreign table secure.remote_events → dbmd_acl_owner REFERENCES
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/foreign%20table.secure%2Eremote_events-dbmd_acl_owner-dbmd_acl_owner-TRIGGER.md
+  relationships: []
+  title: foreign table secure.remote_events → dbmd_acl_owner TRIGGER
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/foreign%20table.secure%2Eremote_events-dbmd_acl_owner-dbmd_acl_owner-MAINTAIN.md
+  relationships: []
+  title: foreign table secure.remote_events → dbmd_acl_owner MAINTAIN
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/foreign%20table.secure%2Eremote_events-dbmd_acl_owner-dbmd_acl_reader-SELECT.md
+  relationships: []
+  title: foreign table secure.remote_events → dbmd_acl_reader SELECT
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/function.secure%2Eevent_count%28%29-dbmd_acl_owner-PUBLIC-EXECUTE.md
+  relationships: []
+  title: function secure.event_count() → PUBLIC EXECUTE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/function.secure%2Eevent_count%28%29-dbmd_acl_owner-dbmd_acl_owner-EXECUTE.md
+  relationships: []
+  title: function secure.event_count() → dbmd_acl_owner EXECUTE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/function.secure%2Eevent_count%28%29-dbmd_acl_owner-dbmd_acl_reader-EXECUTE.md
+  relationships: []
+  title: function secure.event_count() → dbmd_acl_reader EXECUTE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/procedure.secure%2Eclear_events%28%29-dbmd_acl_owner-PUBLIC-EXECUTE.md
+  relationships: []
+  title: procedure secure.clear_events() → PUBLIC EXECUTE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/procedure.secure%2Eclear_events%28%29-dbmd_acl_owner-dbmd_acl_owner-EXECUTE.md
+  relationships: []
+  title: procedure secure.clear_events() → dbmd_acl_owner EXECUTE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/procedure.secure%2Eclear_events%28%29-dbmd_acl_owner-dbmd_acl_reader-EXECUTE.md
+  relationships: []
+  title: procedure secure.clear_events() → dbmd_acl_reader EXECUTE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/aggregate.secure%2Etotal_int%28integer%29-dbmd_acl_owner-PUBLIC-EXECUTE.md
+  relationships: []
+  title: aggregate secure.total_int(integer) → PUBLIC EXECUTE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/aggregate.secure%2Etotal_int%28integer%29-dbmd_acl_owner-dbmd_acl_owner-EXECUTE.md
+  relationships: []
+  title: aggregate secure.total_int(integer) → dbmd_acl_owner EXECUTE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/aggregate.secure%2Etotal_int%28integer%29-dbmd_acl_owner-dbmd_acl_reader-EXECUTE.md
+  relationships: []
+  title: aggregate secure.total_int(integer) → dbmd_acl_reader EXECUTE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/type.secure%2Eevent_code-dbmd_acl_owner-PUBLIC-USAGE.md
+  relationships: []
+  title: type secure.event_code → PUBLIC USAGE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/type.secure%2Eevent_code-dbmd_acl_owner-dbmd_acl_owner-USAGE.md
+  relationships: []
+  title: type secure.event_code → dbmd_acl_owner USAGE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/type.secure%2Eevent_code-dbmd_acl_owner-dbmd_acl_reader-USAGE.md
+  relationships: []
+  title: type secure.event_code → dbmd_acl_reader USAGE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/type.secure%2Eevent_state-dbmd_acl_owner-PUBLIC-USAGE.md
+  relationships: []
+  title: type secure.event_state → PUBLIC USAGE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/type.secure%2Eevent_state-dbmd_acl_owner-dbmd_acl_owner-USAGE.md
+  relationships: []
+  title: type secure.event_state → dbmd_acl_owner USAGE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/type.secure%2Eevent_state-dbmd_acl_owner-dbmd_acl_reader-USAGE.md
+  relationships: []
+  title: type secure.event_state → dbmd_acl_reader USAGE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/language.plpgsql-postgres-PUBLIC-USAGE.md
+  relationships: []
+  title: language plpgsql → PUBLIC USAGE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/language.plpgsql-postgres-dbmd_acl_reader-USAGE.md
+  relationships: []
+  title: language plpgsql → dbmd_acl_reader USAGE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/language.plpgsql-postgres-postgres-USAGE.md
+  relationships: []
+  title: language plpgsql → postgres USAGE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/large%20object.424242-dbmd_acl_owner-dbmd_acl_owner-SELECT.md
+  relationships: []
+  title: large object 424242 → dbmd_acl_owner SELECT
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/large%20object.424242-dbmd_acl_owner-dbmd_acl_owner-UPDATE.md
+  relationships: []
+  title: large object 424242 → dbmd_acl_owner UPDATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/large%20object.424242-dbmd_acl_owner-dbmd_acl_reader-SELECT.md
+  relationships: []
+  title: large object 424242 → dbmd_acl_reader SELECT
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/large%20object.424242-dbmd_acl_owner-dbmd_acl_reader-UPDATE.md
+  relationships: []
+  title: large object 424242 → dbmd_acl_reader UPDATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/foreign-data%20wrapper.postgres_fdw-postgres-dbmd_acl_reader-USAGE.md
+  relationships: []
+  title: foreign-data wrapper postgres_fdw → dbmd_acl_reader USAGE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/foreign-data%20wrapper.postgres_fdw-postgres-postgres-USAGE.md
+  relationships: []
+  title: foreign-data wrapper postgres_fdw → postgres USAGE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/foreign%20server.secure_server-dbmd_acl_owner-dbmd_acl_owner-USAGE.md
+  relationships: []
+  title: foreign server secure_server → dbmd_acl_owner USAGE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/foreign%20server.secure_server-dbmd_acl_owner-dbmd_acl_reader-USAGE.md
+  relationships: []
+  title: foreign server secure_server → dbmd_acl_reader USAGE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/parameter.statement_timeout-postgres-dbmd_acl_reader-ALTER%20SYSTEM.md
+  relationships: []
+  title: parameter statement_timeout → dbmd_acl_reader ALTER SYSTEM
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/parameter.statement_timeout-postgres-postgres-SET.md
+  relationships: []
+  title: parameter statement_timeout → postgres SET
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/parameter.statement_timeout-postgres-postgres-ALTER%20SYSTEM.md
+  relationships: []
+  title: parameter statement_timeout → postgres ALTER SYSTEM
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/parameter.work_mem-postgres-dbmd_acl_reader-SET.md
+  relationships: []
+  title: parameter work_mem → dbmd_acl_reader SET
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/parameter.work_mem-postgres-postgres-SET.md
+  relationships: []
+  title: parameter work_mem → postgres SET
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/parameter.work_mem-postgres-postgres-ALTER%20SYSTEM.md
+  relationships: []
+  title: parameter work_mem → postgres ALTER SYSTEM
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/tablespace.pg_default-postgres-dbmd_acl_reader-CREATE.md
+  relationships: []
+  title: tablespace pg_default → dbmd_acl_reader CREATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/tablespace.pg_default-postgres-postgres-CREATE.md
+  relationships: []
+  title: tablespace pg_default → postgres CREATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: default-privileges/default-privilege.dbmd_acl_owner-secure-sequences-dbmd_acl_reader-USAGE.md
+  relationships: []
+  title: dbmd_acl_owner / secure / sequences → dbmd_acl_reader USAGE
+  type: PostgreSQL Default Privilege
+- description: ~
+  path: default-privileges/default-privilege.dbmd_acl_owner-secure-types-dbmd_acl_reader-USAGE.md
+  relationships: []
+  title: dbmd_acl_owner / secure / types → dbmd_acl_reader USAGE
+  type: PostgreSQL Default Privilege
+- description: ~
+  path: default-privileges/default-privilege.dbmd_acl_owner-secure-routines-dbmd_acl_reader-EXECUTE.md
+  relationships: []
+  title: dbmd_acl_owner / secure / routines → dbmd_acl_reader EXECUTE
+  type: PostgreSQL Default Privilege
+- description: ~
+  path: default-privileges/default-privilege.dbmd_acl_owner-secure-tables-dbmd_acl_reader-SELECT.md
+  relationships: []
+  title: dbmd_acl_owner / secure / tables → dbmd_acl_reader SELECT
+  type: PostgreSQL Default Privilege
+- description: ~
+  path: default-privileges/default-privilege.dbmd_acl_owner-database-wide-large%20objects-dbmd_acl_owner-SELECT.md
+  relationships: []
+  title: dbmd_acl_owner / database-wide / large objects → dbmd_acl_owner SELECT
+  type: PostgreSQL Default Privilege
+- description: ~
+  path: default-privileges/default-privilege.dbmd_acl_owner-database-wide-large%20objects-dbmd_acl_owner-UPDATE.md
+  relationships: []
+  title: dbmd_acl_owner / database-wide / large objects → dbmd_acl_owner UPDATE
+  type: PostgreSQL Default Privilege
+- description: ~
+  path: default-privileges/default-privilege.dbmd_acl_owner-database-wide-large%20objects-dbmd_acl_reader-SELECT.md
+  relationships: []
+  title: dbmd_acl_owner / database-wide / large objects → dbmd_acl_reader SELECT
+  type: PostgreSQL Default Privilege
+- description: ~
+  path: default-privileges/default-privilege.dbmd_acl_owner-database-wide-schemas-dbmd_acl_owner-CREATE.md
+  relationships: []
+  title: dbmd_acl_owner / database-wide / schemas → dbmd_acl_owner CREATE
+  type: PostgreSQL Default Privilege
+- description: ~
+  path: default-privileges/default-privilege.dbmd_acl_owner-database-wide-schemas-dbmd_acl_owner-USAGE.md
+  relationships: []
+  title: dbmd_acl_owner / database-wide / schemas → dbmd_acl_owner USAGE
+  type: PostgreSQL Default Privilege
+- description: ~
+  path: default-privileges/default-privilege.dbmd_acl_owner-database-wide-schemas-dbmd_acl_reader-USAGE.md
+  relationships: []
+  title: dbmd_acl_owner / database-wide / schemas → dbmd_acl_reader USAGE
+  type: PostgreSQL Default Privilege
+- description: Fixture document payload
+  path: large-objects/large-object.424242.md
+  relationships: []
+  title: "424242"
+  type: PostgreSQL Large Object
+- description: PL/pgSQL procedural language
+  path: extensions/extensions.plpgsql.md
+  relationships: []
+  title: plpgsql
+  type: PostgreSQL Extension
+- description: foreign-data wrapper for remote PostgreSQL servers
+  path: extensions/extensions.postgres_fdw.md
+  relationships: []
+  title: postgres_fdw
+  type: PostgreSQL Extension

@@ -1,0 +1,7 @@
+summary = "init --config writes the configuration at another path"
+interface = "cli"
+
+[[command]]
+name = "init"
+args = ["init", "--config", "config/dbmd.toml"]
+status = 0

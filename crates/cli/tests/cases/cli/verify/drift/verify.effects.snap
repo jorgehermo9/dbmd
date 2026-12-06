@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: "verify reports a stale artifact without rewriting it, and --diff prints the diff"
+input_file: crates/cli/tests/cases/cli/verify/drift/case.toml
+---
+(no filesystem changes)

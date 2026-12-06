@@ -6,6 +6,8 @@
     reason = "each example-suite integration binary uses a different backend slice"
 )]
 
+#[path = "../../support/library.rs"]
+mod library;
 mod manifest;
 mod runner;
 

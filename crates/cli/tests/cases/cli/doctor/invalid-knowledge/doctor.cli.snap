@@ -1,0 +1,21 @@
+---
+source: crates/cli/tests/cases.rs
+description: doctor reports invalid OKF knowledge before connecting
+info:
+  program: dbmd
+  args:
+    - doctor
+    - "--connect"
+input_file: crates/cli/tests/cases/cli/doctor/invalid-knowledge/case.toml
+---
+success: false
+exit_code: 1
+----- stdout -----
+[pass] configuration: Resolved 1 selected source(s) from dbmd.toml. Artifact format: okf 0.2; destination: directory; organization: OKF bundle; source layout: nested.
+[pass] environment: No environment variables are required.
+[pass] output: Output path is safe and writable: ./database.okf.
+[pass] templates: Template profile `agent` compiles from embedded.
+[fail] knowledge: failed to read OKF input `./knowledge.toml`
+[skip] connection: Connection checks skipped because local OKF knowledge inputs are invalid.
+
+----- stderr -----

@@ -14,6 +14,8 @@ It diagnoses setup and execution prerequisites without applying schema-quality o
 - Backend-specific connection fields.
 - Output path safety and writability.
 - Template root, profile, entrypoints, and compilation under strict undefined behavior where possible.
+- Local OKF metadata, authored concepts and assets, input limits, and ownership
+  safety. Invalid authored inputs prevent connection checks even with `--connect`.
 - Connection ability when connection checks are enabled.
 - Introspection permissions.
 - Backend-version compatibility with required metadata queries.
@@ -31,6 +33,11 @@ Doctor may reuse shared preflight code, but it is not a superset of verify's dri
 ## Output
 
 Diagnostics should be grouped by stage and source, with actionable fixes. A failing connection must not prevent reporting independent local config or template errors when those checks can run safely.
+
+The configuration diagnostic reports the resolved artifact format and version,
+destination shape, format-owned organization, and native source layout when it
+applies. This makes incompatible format/destination pairs visible without a
+database connection.
 
 ## Command
 

@@ -2,7 +2,10 @@ mod support;
 
 use std::{collections::BTreeMap, fs};
 
-use dbmd_app::{explain, DirectoryVariant, ExplainDestination, ExplainRequest, TemplateSource};
+use dbmd_app::{
+    explain, ArtifactShape, DirectoryVariant, ExplainDestination, ExplainRequest, ExplainedFormat,
+    TemplateSource,
+};
 use dbmd_backends::Backend;
 use support::TestProject;
 
@@ -21,9 +24,10 @@ path = "missing.db"
 backend = "postgres"
 url = "${DATABASE_URL}"
 
-[output]
-path = "DATABASE.md"
+[artifact]
 sources = ["production", "local"]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 "#,
     )
     .expect("config should be written");
@@ -51,7 +55,8 @@ sources = ["production", "local"]
     assert_eq!(
         report.destination,
         ExplainDestination::Filesystem {
-            display_path: project.path().join("DATABASE.md")
+            display_path: project.path().join("DATABASE.md"),
+            shape: ArtifactShape::File,
         }
     );
     assert_eq!(report.template_source, TemplateSource::Embedded);
@@ -84,9 +89,10 @@ backend = "mysql"
 url = "${MYSQL_URL}"
 schema = "${MYSQL_SCHEMA}"
 
-[output]
-path = "DATABASE.md"
+[artifact]
 sources = ["clicks", "duck", "maria", "mysql"]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 "#,
     )
     .expect("config should be written");
@@ -183,9 +189,10 @@ path = "${SQLITE_PATH}"
 [sources.sqlite.attachments.analytics]
 path = "${SQLITE_ATTACHMENT}"
 
-[output]
-path = "DATABASE.md"
+[artifact]
 sources = ["clicks", "duck", "maria", "mysql", "postgres", "sqlite"]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 "#,
     )
     .expect("config should be written");
@@ -249,8 +256,9 @@ backend = "sqlite"
 path = "app.db"
 [sources.app.attachments.main]
 path = "other.db"
-[output]
-path = "DATABASE.md"
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 "#,
             "SQLite namespace `main` is reserved",
         ),
@@ -262,8 +270,9 @@ backend = "duckdb"
 path = "app.duckdb"
 [sources.app.attachments.temp]
 path = "other.duckdb"
-[output]
-path = "DATABASE.md"
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 "#,
             "DuckDB attachment name `temp` is reserved",
         ),
@@ -296,9 +305,10 @@ path = "first.db"
 backend = "sqlite"
 path = "second.db"
 
-[output]
-path = "DATABASE.md"
+[artifact]
 sources = ["first"]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 "#,
     )
     .expect("config should be written");
@@ -319,7 +329,8 @@ sources = ["first"]
     assert_eq!(
         report.destination,
         ExplainDestination::Filesystem {
-            display_path: project.path().join("alternate/SCHEMA.md")
+            display_path: project.path().join("alternate/SCHEMA.md"),
+            shape: ArtifactShape::File,
         }
     );
     assert!(report.output_overridden);
@@ -350,9 +361,9 @@ fn preserves_environment_names_in_display_paths_without_exposing_values() {
 backend = "sqlite"
 path = "app.db"
 
-[output]
-path = "${OUTPUT_SECRET}/DATABASE.md"
-
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "${OUTPUT_SECRET}/DATABASE.md" }
 [templates]
 dir = "${TEMPLATE_SECRET}/dbmd"
 "#,
@@ -388,8 +399,9 @@ fn reports_only_effective_destination_changes_as_overrides() {
 backend = "sqlite"
 path = "app.db"
 
-[output]
-path = "DATABASE.md"
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 "#,
     )
     .expect("config should be written");
@@ -411,11 +423,9 @@ fn reports_the_implemented_directory_variant() {
 backend = "sqlite"
 path = "app.db"
 
-[output]
-path = "database"
-
-[output.layout]
-kind = "directory"
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { directory = "database" }
 "#,
     )
     .expect("config should be written");
@@ -423,6 +433,39 @@ kind = "directory"
     let report = explain(ExplainRequest::new(config)).expect("directory plan should resolve");
 
     assert_eq!(report.directory_variant, Some(DirectoryVariant::Objects));
+    assert!(report.planned_display_files.is_none());
+}
+
+#[test]
+fn explains_the_exact_okf_bundle_contract_without_connecting() {
+    let project = TestProject::new();
+    let config = project.path().join("dbmd.toml");
+    fs::write(
+        &config,
+        r#"
+[sources.app]
+backend = "sqlite"
+path = "missing.db"
+
+[artifact]
+format = { kind = "okf", version = "0.2" }
+destination = { directory = "database.okf" }
+"#,
+    )
+    .expect("config should be written");
+
+    let report = explain(ExplainRequest::new(config)).expect("OKF plan should resolve locally");
+
+    assert_eq!(report.format, ExplainedFormat::Okf { version: "0.2" });
+    assert_eq!(report.source_layout, dbmd_render::SourceLayout::Nested);
+    assert_eq!(report.directory_variant, Some(DirectoryVariant::OkfBundle));
+    assert_eq!(
+        report.destination,
+        ExplainDestination::Filesystem {
+            display_path: project.path().join("database.okf"),
+            shape: ArtifactShape::Directory,
+        }
+    );
     assert!(report.planned_display_files.is_none());
 }
 

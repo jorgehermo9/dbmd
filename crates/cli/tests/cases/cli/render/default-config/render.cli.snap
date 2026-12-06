@@ -1,0 +1,15 @@
+---
+source: crates/cli/tests/cases.rs
+description: render reads dbmd.toml by default and writes its artifact
+info:
+  program: dbmd
+  args:
+    - render
+input_file: crates/cli/tests/cases/cli/render/default-config/case.toml
+---
+success: true
+exit_code: 0
+----- stdout -----
+Rendered 1 source(s) to ./DATABASE.md (1984 bytes)
+
+----- stderr -----

@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: explain reports a project template root
+input_file: crates/cli/tests/cases/cli/explain/template-root/case.toml
+---
+(no filesystem changes)

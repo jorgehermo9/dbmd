@@ -4,7 +4,7 @@ use std::{
     path::{Component, Path, PathBuf},
 };
 
-use dbmd_render::{OutputLayout, RenderedArtifact};
+use dbmd_render::{ArtifactContent, RenderedArtifact};
 use similar::TextDiff;
 use tempfile::{NamedTempFile, TempDir};
 use thiserror::Error;
@@ -27,16 +27,18 @@ impl ValidatedOutputPath {
 
 pub(super) fn validate(
     path: &Path,
-    layout: OutputLayout,
+    shape: crate::config::DestinationShape,
     project_root: Option<&Path>,
     repository_root: Option<&Path>,
 ) -> Result<ValidatedOutputPath, OutputError> {
-    match layout {
-        OutputLayout::SingleFile => {
+    match shape {
+        crate::config::DestinationShape::File => {
             validate_ancestor_symlinks(path, repository_root.or(project_root))?;
             validate_file(path)
         }
-        OutputLayout::Directory => validate_directory(path, project_root, repository_root),
+        crate::config::DestinationShape::Directory => {
+            validate_directory(path, project_root, repository_root)
+        }
     }?;
     Ok(ValidatedOutputPath {
         path: path.to_path_buf(),
@@ -51,8 +53,8 @@ pub(super) fn replace(
 ) -> Result<usize, OutputError> {
     let path = destination.as_path();
     match artifact {
-        RenderedArtifact::SingleFile(contents) => {
-            replace_file(path, contents)?;
+        RenderedArtifact::File(contents) => {
+            replace_file(path, contents.as_bytes())?;
             Ok(contents.len())
         }
         RenderedArtifact::Directory(files) => {
@@ -62,7 +64,7 @@ pub(super) fn replace(
                 destination.project_root.as_deref(),
                 destination.repository_root.as_deref(),
             )?;
-            Ok(files.values().map(Vec::len).sum())
+            Ok(files.values().map(ArtifactContent::len).sum())
         }
     }
 }
@@ -107,7 +109,7 @@ pub(super) fn compare(
 ) -> Result<Comparison, OutputError> {
     let path = destination.as_path();
     match artifact {
-        RenderedArtifact::SingleFile(fresh) => compare_file(path, fresh, include_diff),
+        RenderedArtifact::File(fresh) => compare_file(path, fresh.as_bytes(), include_diff),
         RenderedArtifact::Directory(fresh) => compare_directory(
             path,
             fresh,
@@ -162,7 +164,7 @@ fn compare_file(path: &Path, fresh: &[u8], include_diff: bool) -> Result<Compari
 
 fn compare_directory(
     path: &Path,
-    fresh: &std::collections::BTreeMap<dbmd_render::ArtifactPath, Vec<u8>>,
+    fresh: &std::collections::BTreeMap<dbmd_render::ArtifactPath, ArtifactContent>,
     include_diff: bool,
     project_root: Option<&Path>,
     repository_root: Option<&Path>,
@@ -181,7 +183,7 @@ fn compare_directory(
     }
     let fresh = fresh
         .iter()
-        .map(|(path, contents)| (path.as_str().to_string(), contents.as_slice()))
+        .map(|(path, contents)| (path.as_str().to_string(), contents.as_bytes()))
         .collect::<std::collections::BTreeMap<_, _>>();
     let paths = canonical
         .keys()
@@ -268,12 +270,13 @@ fn read_directory(
 }
 
 fn unified_diff(canonical: &[u8], fresh: &[u8], path: &str) -> String {
-    let canonical = String::from_utf8_lossy(canonical);
-    let fresh = String::from_utf8_lossy(fresh);
-    TextDiff::from_lines(&canonical, &fresh)
-        .unified_diff()
-        .header(&format!("a/{path}"), &format!("b/{path}"))
-        .to_string()
+    match (std::str::from_utf8(canonical), std::str::from_utf8(fresh)) {
+        (Ok(canonical), Ok(fresh)) => TextDiff::from_lines(canonical, fresh)
+            .unified_diff()
+            .header(&format!("a/{path}"), &format!("b/{path}"))
+            .to_string(),
+        _ => format!("Binary files a/{path} and b/{path} differ\n"),
+    }
 }
 
 fn replace_file(path: &Path, contents: &[u8]) -> Result<(), OutputError> {
@@ -307,7 +310,7 @@ fn replace_file(path: &Path, contents: &[u8]) -> Result<(), OutputError> {
 
 fn replace_directory(
     path: &Path,
-    files: &std::collections::BTreeMap<dbmd_render::ArtifactPath, Vec<u8>>,
+    files: &std::collections::BTreeMap<dbmd_render::ArtifactPath, ArtifactContent>,
     project_root: Option<&Path>,
     repository_root: Option<&Path>,
 ) -> Result<(), OutputError> {
@@ -337,7 +340,7 @@ fn replace_directory(
             path: destination.clone(),
             source,
         })?;
-        file.write_all(contents)
+        file.write_all(contents.as_bytes())
             .and_then(|()| file.sync_all())
             .map_err(|source| OutputError::Write {
                 path: destination,
@@ -429,6 +432,145 @@ fn validate_directory(
     }
 }
 
+/// Checks that local artifact inputs may be read: no symlinked path component
+/// below the nearest ancestor shared with `project_root`, and no overlap with
+/// any artifact destination in either direction, so a render can never read
+/// what it replaces. A missing input ends its check; the format's loader
+/// reports it.
+pub(super) fn validate_inputs(
+    inputs: &[&Path],
+    destinations: &[&Path],
+    project_root: Option<&Path>,
+) -> Result<(), OutputError> {
+    for input in inputs {
+        reject_input_symlink_ancestors(input, project_root)?;
+        let canonical_input = match fs::canonicalize(input) {
+            Ok(path) => path,
+            Err(error) if error.kind() == io::ErrorKind::NotFound => continue,
+            Err(source) => {
+                return Err(OutputError::Inspect {
+                    path: input.to_path_buf(),
+                    source,
+                })
+            }
+        };
+        for destination in destinations {
+            let canonical_destination = prospective_canonical(destination)?;
+            if canonical_input.starts_with(&canonical_destination)
+                || canonical_destination.starts_with(&canonical_input)
+            {
+                return Err(OutputError::InputOverlap {
+                    input: input.to_path_buf(),
+                    destination: destination.to_path_buf(),
+                });
+            }
+        }
+    }
+    Ok(())
+}
+
+fn reject_input_symlink_ancestors(input: &Path, root: Option<&Path>) -> Result<(), OutputError> {
+    // Walk the path as written, not lexically normalized: `link/../x` must
+    // still inspect `link`, because the operating system follows it.
+    let absolute = absolute_path(input)?;
+    let root = root.map(absolute_lexical).transpose()?;
+    let start = root
+        .as_deref()
+        .and_then(|root| {
+            root.ancestors()
+                .find(|ancestor| absolute.starts_with(ancestor))
+        })
+        .map(Path::to_path_buf);
+    let (mut candidate, relative) = match &start {
+        Some(start) => (
+            start.clone(),
+            absolute
+                .strip_prefix(start)
+                .map_err(|_| OutputError::UnsafePath(input.to_path_buf()))?,
+        ),
+        None => (PathBuf::new(), absolute.as_path()),
+    };
+    for component in relative.components() {
+        candidate.push(component);
+        match fs::symlink_metadata(&candidate) {
+            Ok(metadata) if metadata.file_type().is_symlink() => {
+                return Err(OutputError::SymlinkedInput {
+                    input: input.to_path_buf(),
+                    component: candidate,
+                });
+            }
+            Ok(_) => {}
+            Err(error) if error.kind() == io::ErrorKind::NotFound => break,
+            Err(source) => {
+                return Err(OutputError::Inspect {
+                    path: candidate,
+                    source,
+                })
+            }
+        }
+    }
+    Ok(())
+}
+
+fn prospective_canonical(path: &Path) -> Result<PathBuf, OutputError> {
+    let absolute = absolute_lexical(path)?;
+    let mut ancestor = absolute.as_path();
+    loop {
+        match fs::canonicalize(ancestor) {
+            Ok(canonical) => {
+                let remainder = absolute
+                    .strip_prefix(ancestor)
+                    .map_err(|_| OutputError::UnsafePath(path.to_path_buf()))?;
+                return Ok(canonical.join(remainder));
+            }
+            Err(error)
+                if matches!(
+                    error.kind(),
+                    io::ErrorKind::NotFound | io::ErrorKind::NotADirectory
+                ) =>
+            {
+                ancestor = ancestor.parent().ok_or_else(|| OutputError::Inspect {
+                    path: path.to_path_buf(),
+                    source: error,
+                })?;
+            }
+            Err(source) => {
+                return Err(OutputError::Inspect {
+                    path: path.to_path_buf(),
+                    source,
+                })
+            }
+        }
+    }
+}
+
+fn absolute_path(path: &Path) -> Result<PathBuf, OutputError> {
+    if path.is_absolute() {
+        return Ok(path.to_path_buf());
+    }
+    Ok(std::env::current_dir()
+        .map_err(|source| OutputError::Inspect {
+            path: path.to_path_buf(),
+            source,
+        })?
+        .join(path))
+}
+
+fn absolute_lexical(path: &Path) -> Result<PathBuf, OutputError> {
+    let absolute = absolute_path(path)?;
+    let mut normalized = PathBuf::new();
+    for component in absolute.components() {
+        match component {
+            Component::CurDir => {}
+            Component::ParentDir => {
+                normalized.pop();
+            }
+            component => normalized.push(component.as_os_str()),
+        }
+    }
+    Ok(normalized)
+}
+
 fn validate_ancestor_symlinks(path: &Path, root: Option<&Path>) -> Result<(), OutputError> {
     let Some(root) = root.filter(|root| path.starts_with(root)) else {
         return Ok(());
@@ -482,6 +624,13 @@ fn artifact_parent(path: &Path) -> &Path {
 pub enum OutputError {
     #[error("unsafe artifact output path `{0}`")]
     UnsafePath(PathBuf),
+    #[error("artifact input `{input}` overlaps artifact destination `{destination}`")]
+    InputOverlap {
+        input: PathBuf,
+        destination: PathBuf,
+    },
+    #[error("artifact input `{input}` has a symbolic link component `{component}`; symbolic links are not supported")]
+    SymlinkedInput { input: PathBuf, component: PathBuf },
     #[error("failed to inspect output path `{path}`")]
     Inspect {
         path: PathBuf,
@@ -524,4 +673,25 @@ pub enum OutputError {
         replace: io::Error,
         rollback: io::Error,
     },
+}
+
+#[cfg(test)]
+mod tests {
+    use super::unified_diff;
+
+    #[test]
+    fn binary_diffs_are_reported_without_lossy_text_decoding() {
+        assert_eq!(
+            unified_diff(&[0xFF, 0x00], &[0xFE, 0x00], "diagram.png"),
+            "Binary files a/diagram.png and b/diagram.png differ\n"
+        );
+    }
+
+    #[test]
+    fn utf8_diffs_retain_the_exact_textual_change() {
+        let diff = unified_diff("café\n".as_bytes(), "cafè\n".as_bytes(), "catalog.md");
+
+        assert!(diff.contains("-café"));
+        assert!(diff.contains("+cafè"));
+    }
 }

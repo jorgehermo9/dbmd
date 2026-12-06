@@ -85,3 +85,7 @@ Run the real-server contract with:
 ```sh
 just test-integration-backend clickhouse
 ```
+
+## Knowledge metadata and relationships
+
+Every emitted object carries a raw title and its available catalog comment independently of Markdown escaping. Semantic types distinguish tables, dictionaries, ordinary views, materialized views, and window views. Catalog dependencies, load ordering, materialized targets, refresh dependencies, workload parents and resources, role grants, and row-policy targets produce source-relative relationships where the referenced object is represented. The server's `dependencies_table` names materialized views fed by the current table, so links preserve that direction and expose the reciprocal triggering source; see [`system.tables`](https://clickhouse.com/docs/reference/system-tables/tables). SQL bodies are not parsed to guess dependencies. The backend compatibility suite snapshots complete semantic metadata and relationship manifests alongside unchanged native Markdown output.

@@ -1,0 +1,3 @@
+summary = "A required environment variable that is unset is reported by name"
+interface = "library"
+expect = "error"

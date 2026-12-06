@@ -1,0 +1,20 @@
+---
+source: crates/cli/tests/cases.rs
+description: doctor reports unset environment variables and skips their connections
+info:
+  program: dbmd
+  args:
+    - doctor
+    - "--connect"
+input_file: crates/cli/tests/cases/cli/doctor/missing-environment/case.toml
+---
+success: false
+exit_code: 1
+----- stdout -----
+[pass] configuration: Resolved 1 selected source(s) from dbmd.toml. Artifact format: dbmd; destination: file; organization: single document; source layout: auto.
+[fail] environment: Required environment variables are missing: POSTGRES_URL. Set them and rerun doctor.
+[pass] output: Output path is safe and writable: ./DATABASE.md.
+[pass] templates: Template profile `agent` compiles from embedded.
+[skip] connection (db): Connection check requires missing environment variables: POSTGRES_URL.
+
+----- stderr -----

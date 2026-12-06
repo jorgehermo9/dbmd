@@ -7,7 +7,9 @@ use dbmd_backend_mysql::{
 };
 use dbmd_core::SourceId;
 use dbmd_relational::{ForeignKeyAction, IndexSortOrder};
-use dbmd_render::{OutputLayout, RenderContext, RenderOptions, RenderedArtifact, Renderer};
+use dbmd_render::{
+    OkfKnowledge, OkfVersion, RenderContext, RenderFormat, RenderedArtifact, Renderer, SourceLayout,
+};
 use dbmd_test_support::MysqlServer;
 
 #[test]
@@ -168,14 +170,15 @@ fn introspects_and_renders_the_mysql_schema_surface_deterministically() {
         first.catalog(),
         false,
     )]);
+    insta::assert_yaml_snapshot!("mysql_semantic_manifest", semantic_manifest(&context));
     let renderer = Renderer::embedded(template_files()).expect("MySQL templates should compile");
-    let RenderedArtifact::SingleFile(markdown) = renderer
+    let RenderedArtifact::File(markdown) = renderer
         .render(&context)
         .expect("MySQL catalog should render")
     else {
         panic!("default MySQL rendering should produce one file");
     };
-    let markdown = String::from_utf8(markdown).expect("Markdown should be UTF-8");
+    let markdown = markdown.into_text().expect("Markdown should be UTF-8");
     assert!(markdown.contains("accounts_normalized_idx"));
     assert!(markdown.contains("purge_disabled_accounts"));
     assert!(markdown.contains("vector(3)"));
@@ -184,7 +187,31 @@ fn introspects_and_renders_the_mysql_schema_surface_deterministically() {
     let repeated = renderer
         .render(&context)
         .expect("repeat MySQL presentation should render");
-    assert_eq!(repeated.as_single_file(), Some(markdown.as_bytes()));
+    assert_eq!(repeated.as_file_bytes(), Some(markdown.as_bytes()));
+    let okf_context = RenderContext::new(vec![render_source(
+        first.id(),
+        first.display_name(),
+        first.catalog(),
+        true,
+    )]);
+    let RenderedArtifact::Directory(okf) = renderer
+        .render_with_format(
+            &okf_context,
+            RenderFormat::Okf {
+                version: OkfVersion::V0_2,
+                knowledge: &OkfKnowledge::default(),
+            },
+        )
+        .expect("MySQL catalog should compose into OKF")
+    else {
+        panic!("OKF should produce a directory bundle");
+    };
+    assert_eq!(
+        okf.keys()
+            .filter(|path| path.as_str().rsplit('/').next() != Some("index.md"))
+            .count(),
+        okf_context.sources()[0].objects().len(),
+    );
     assert_directory_render(&renderer, &context, "tables/test.accounts.md");
 }
 
@@ -270,14 +297,18 @@ fn introspects_global_objects_without_acquiring_secrets() {
         first.catalog(),
         false,
     )]);
+    insta::assert_yaml_snapshot!(
+        "mysql_global_semantic_manifest",
+        semantic_manifest(&context)
+    );
     let renderer = Renderer::embedded(template_files()).expect("MySQL templates should compile");
-    let RenderedArtifact::SingleFile(markdown) = renderer
+    let RenderedArtifact::File(markdown) = renderer
         .render(&context)
         .expect("MySQL global catalog should render")
     else {
         panic!("default MySQL rendering should produce one file");
     };
-    let markdown = String::from_utf8(markdown).expect("Markdown should be UTF-8");
+    let markdown = markdown.into_text().expect("Markdown should be UTF-8");
     assert!(markdown.contains("dbmd_remote"));
     assert!(markdown.contains("dbmd geographic"));
     assert!(markdown.contains("dbmd_general"));
@@ -290,24 +321,43 @@ fn introspects_global_objects_without_acquiring_secrets() {
     let repeated = renderer
         .render(&context)
         .expect("repeat MySQL global presentation should render");
-    assert_eq!(repeated.as_single_file(), Some(markdown.as_bytes()));
+    assert_eq!(repeated.as_file_bytes(), Some(markdown.as_bytes()));
     assert_directory_render(&renderer, &context, "accounts/account.dbmd_app%40%25.md");
+}
+
+fn semantic_manifest(context: &RenderContext) -> Vec<serde_json::Value> {
+    context.sources().iter().flat_map(|source| source.objects()).map(|object| {
+        let metadata = object.metadata().expect("every backend object must supply raw knowledge metadata");
+        assert!(!metadata.title.is_empty(), "object titles must not be empty");
+        serde_json::json!({
+            "path": object.relative_path(),
+            "type": object.concept_type(),
+            "title": metadata.title,
+            "description": metadata.description,
+            "relationships": object.relationships().iter().map(|relationship| serde_json::json!({
+                "relation": relationship.relation,
+                "target": relationship.target,
+            })).collect::<Vec<_>>(),
+        })
+    }).collect()
 }
 
 fn assert_directory_render(renderer: &Renderer, context: &RenderContext, object_path: &str) {
     let RenderedArtifact::Directory(files) = renderer
-        .render_with_options(
+        .render_with_format(
             context,
-            RenderOptions {
-                layout: OutputLayout::Directory,
-                ..RenderOptions::default()
+            RenderFormat::DbmdDirectory {
+                source_layout: SourceLayout::Auto,
             },
         )
         .expect("MySQL directory profile should render")
     else {
         panic!("directory options should produce a directory artifact");
     };
-    let index = String::from_utf8(files[&"index.md".parse().unwrap()].clone()).unwrap();
+    let index = files[&"index.md".parse().unwrap()]
+        .clone()
+        .into_text()
+        .unwrap();
     assert!(index.contains("tables/test.accounts.md"));
     assert!(files.keys().any(|path| path.as_str() == object_path));
 }

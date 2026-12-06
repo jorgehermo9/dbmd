@@ -1,0 +1,12 @@
+summary = "explain reports a project template root"
+interface = "cli"
+
+[[command]]
+name = "init-templates"
+args = ["init-templates"]
+status = 0
+
+[[command]]
+name = "explain"
+args = ["explain", "--template-root", "templates/dbmd"]
+status = 0

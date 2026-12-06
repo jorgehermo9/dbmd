@@ -1,0 +1,7 @@
+summary = "explain resolves the configuration without connecting"
+interface = "cli"
+
+[[command]]
+name = "explain"
+args = ["explain"]
+status = 0

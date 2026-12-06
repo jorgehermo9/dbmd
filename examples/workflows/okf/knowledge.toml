@@ -1,0 +1,23 @@
+# These stable facts enrich generated catalog concepts; they are not DB comments.
+[defaults]
+tags = ["application", "identity"]
+
+[sources.app]
+status = "stable"
+
+[concepts."app/tables/main.accounts"]
+title = "Organization accounts"
+description = "One account per organization and email; disabled accounts remain for history."
+resource = "/references/account-policy.md"
+tags = ["accounts"]
+owner = "team:identity"
+
+[[concepts."app/tables/main.accounts".sources]]
+id = "account-policy"
+resource = "/references/account-policy.md"
+title = "Account lifecycle policy"
+author = "team:identity"
+
+[concepts."app/views/main.active_accounts"]
+description = "Active account identities, excluding disabled accounts."
+tags = ["reporting"]

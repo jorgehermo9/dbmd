@@ -8,7 +8,7 @@ repository's [executable examples](../examples/README.md).
 ## Product specification
 
 - [Overview](product/overview.md) — thesis, users, goals, workflow, scope, and success criteria.
-- [Concepts](product/concepts.md) — the product model and relationships between sources, snapshots, artifacts, layouts, profiles, and drift.
+- [Concepts](product/concepts.md) — the product model and relationships between sources, snapshots, formats, destinations, profiles, and drift.
 - [Feature specifications](product/features/README.md) — observable behavior of each command and product surface.
 
 Product documents describe durable behavior and scope. Availability belongs in

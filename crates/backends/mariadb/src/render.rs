@@ -4,13 +4,16 @@ use dbmd_relational::presentation::{
     TableView, TriggerView, ViewPresentation,
 };
 use dbmd_relational::{ForeignKeyAction, ForeignKeyMatch, IndexSortOrder};
-use dbmd_render::{code_block, inline_code, object_file_name, text, RenderSource, TemplateFile};
+use dbmd_render::{
+    code_block, inline_code, object_file_name, text, ConceptType, ObjectMetadata,
+    ObjectRelationship, RenderSource, TemplateFile,
+};
 use serde::Serialize;
 
 use super::{
     Account, AccountKind, Catalog, Column, Constraint, ConstraintKind, Index, LoadableFunction,
-    Package, Plugin, Privilege, PrivilegeObjectKind, Routine, ServerDefinition, Table, Trigger,
-    View,
+    Package, Plugin, Privilege, PrivilegeObjectKind, Routine, RoutineKind, ServerDefinition, Table,
+    Trigger, View,
 };
 
 const SINGLE_FILE_TEMPLATE: &str = "backends/mariadb/single_file/source.md.j2";
@@ -30,11 +33,15 @@ pub(crate) const TEMPLATES: &[TemplateFile] = &[
 
 #[derive(Serialize)]
 struct FunctionView {
+    #[serde(skip)]
+    metadata: ObjectMetadata,
     qualified_name: String,
     file_name: String,
     comment: Option<String>,
     facts: Vec<FactView>,
     definition: Option<String>,
+    #[serde(skip)]
+    concept_type: ConceptType,
 }
 #[derive(Serialize)]
 struct SourceData {
@@ -65,6 +72,10 @@ pub(crate) fn source(
         .map(render_routine)
         .collect::<Vec<_>>();
     functions.extend(catalog.sequences.iter().map(|value| FunctionView {
+        metadata: ObjectMetadata::new(
+            format!("{}.{}", value.schema, value.name),
+            value.comment.clone(),
+        ),
         qualified_name: inline_code(&format!("{}.{}", value.schema, value.name)),
         file_name: object_file_name(&value.schema, &value.name),
         comment: value.comment.as_deref().map(text),
@@ -87,8 +98,13 @@ pub(crate) fn source(
             facts
         },
         definition: Some(code_block("sql", &value.definition)),
+        concept_type: ConceptType::new("MariaDB Sequence"),
     }));
     functions.extend(catalog.events.iter().map(|value| FunctionView {
+        metadata: ObjectMetadata::new(
+            format!("{}.{}", value.schema, value.name),
+            value.comment.clone(),
+        ),
         qualified_name: inline_code(&format!("{}.{}", value.schema, value.name)),
         file_name: object_file_name(&value.schema, &value.name),
         comment: value.comment.as_deref().map(text),
@@ -130,6 +146,7 @@ pub(crate) fn source(
             facts
         },
         definition: Some(code_block("sql", &value.create_statement)),
+        concept_type: ConceptType::new("MariaDB Event"),
     }));
     functions.extend(catalog.servers.iter().map(render_server));
     functions.extend(
@@ -146,6 +163,68 @@ pub(crate) fn source(
             .iter()
             .map(|account| render_account(account, catalog)),
     );
+    let (tables, table_objects): (Vec<_>, Vec<_>) = catalog
+        .tables
+        .iter()
+        .map(|raw| {
+            let value = render_table(raw);
+            let object = presentation::directory_object(
+                "tables",
+                ConceptType::new("MariaDB Table"),
+                "table.md.j2",
+                &value.file_name,
+                &value,
+            )
+            .with_metadata(ObjectMetadata::new(
+                format!("{}.{}", raw.schema, raw.name),
+                raw.comment.clone(),
+            ))
+            .with_relationships(table_relationships(raw));
+            (value, object)
+        })
+        .unzip();
+    let (views, view_objects): (Vec<_>, Vec<_>) = catalog
+        .views
+        .iter()
+        .map(|raw| {
+            let value = render_view(raw);
+            let object = presentation::directory_object(
+                "views",
+                ConceptType::new("MariaDB View"),
+                "view.md.j2",
+                &value.file_name,
+                &value,
+            )
+            .with_metadata(ObjectMetadata::new(
+                format!("{}.{}", raw.schema, raw.name),
+                None,
+            ));
+            (value, object)
+        })
+        .unzip();
+    let (triggers, trigger_objects): (Vec<_>, Vec<_>) = catalog
+        .triggers
+        .iter()
+        .map(|raw| {
+            let value = render_trigger(raw);
+            let object = presentation::directory_object(
+                "triggers",
+                ConceptType::new("MariaDB Trigger"),
+                "trigger.md.j2",
+                &value.file_name,
+                &value,
+            )
+            .with_metadata(ObjectMetadata::new(
+                format!("{}.{}.{}", raw.schema, raw.table, raw.name),
+                None,
+            ))
+            .with_relationships(vec![ObjectRelationship::new(
+                "Triggered on",
+                format!("tables/{}", object_file_name(&raw.schema, &raw.table)),
+            )]);
+            (value, object)
+        })
+        .unzip();
     let data = SourceData {
         section_heading,
         object_heading,
@@ -166,25 +245,24 @@ pub(crate) fn source(
                 NamespaceView::new(inline_code(&value.name), Some(description))
             })
             .collect(),
-        tables: catalog.tables.iter().map(render_table).collect(),
-        views: catalog.views.iter().map(render_view).collect(),
-        triggers: catalog.triggers.iter().map(render_trigger).collect(),
+        tables,
+        views,
+        triggers,
         functions,
     };
-    let objects = data
-        .tables
-        .iter()
-        .map(|value| {
-            presentation::directory_object("tables", "table.md.j2", &value.file_name, value)
-        })
-        .chain(data.views.iter().map(|value| {
-            presentation::directory_object("views", "view.md.j2", &value.file_name, value)
-        }))
-        .chain(data.triggers.iter().map(|value| {
-            presentation::directory_object("triggers", "trigger.md.j2", &value.file_name, value)
-        }))
+    let objects = table_objects
+        .into_iter()
+        .chain(view_objects)
+        .chain(trigger_objects)
         .chain(data.functions.iter().map(|value| {
-            presentation::directory_object("objects", "function.md.j2", &value.file_name, value)
+            presentation::directory_object(
+                "objects",
+                value.concept_type,
+                "function.md.j2",
+                &value.file_name,
+                value,
+            )
+            .with_metadata(value.metadata.clone())
         }))
         .collect();
     RenderSource::builder(
@@ -197,6 +275,21 @@ pub(crate) fn source(
     .nested(nested)
     .objects(objects)
     .build()
+}
+
+fn table_relationships(table: &Table) -> Vec<ObjectRelationship> {
+    table
+        .constraints
+        .iter()
+        .filter_map(|constraint| {
+            let schema = constraint.referenced_schema.as_ref()?;
+            let target = constraint.referenced_table.as_ref()?;
+            Some(ObjectRelationship::new(
+                "References",
+                format!("tables/{}", object_file_name(schema, target)),
+            ))
+        })
+        .collect()
 }
 
 fn render_table(table: &Table) -> TableView {
@@ -512,6 +605,10 @@ fn render_trigger(trigger: &Trigger) -> TriggerView {
 }
 fn render_routine(routine: &Routine) -> FunctionView {
     FunctionView {
+        metadata: ObjectMetadata::new(
+            format!("{}.{}", routine.schema, routine.name),
+            routine.comment.clone(),
+        ),
         qualified_name: inline_code(&format!("{}.{}", routine.schema, routine.name)),
         file_name: object_file_name(&routine.schema, &routine.name),
         comment: routine.comment.as_deref().map(text),
@@ -565,11 +662,16 @@ fn render_routine(routine: &Routine) -> FunctionView {
             ),
         ],
         definition: Some(code_block("sql", &routine.create_statement)),
+        concept_type: match routine.kind {
+            RoutineKind::Function => ConceptType::new("MariaDB Function"),
+            RoutineKind::Procedure => ConceptType::new("MariaDB Procedure"),
+        },
     }
 }
 
 fn render_loadable_function(function: &LoadableFunction) -> FunctionView {
     FunctionView {
+        metadata: ObjectMetadata::new(function.name.to_string(), None),
         qualified_name: inline_code(&function.name),
         file_name: object_file_name("loadable-function", &function.name),
         comment: None,
@@ -579,6 +681,7 @@ fn render_loadable_function(function: &LoadableFunction) -> FunctionView {
             FactView::new("Library", inline_code(&function.library)),
         ],
         definition: None,
+        concept_type: ConceptType::new("MariaDB Loadable Function"),
     }
 }
 
@@ -608,11 +711,13 @@ fn render_plugin(plugin: &Plugin) -> FunctionView {
         }
     }
     FunctionView {
+        metadata: ObjectMetadata::new(identity.to_string(), plugin.description.clone()),
         qualified_name: inline_code(&identity),
         file_name: object_file_name("plugin", &identity),
         comment: plugin.description.as_deref().map(text),
         facts,
         definition: None,
+        concept_type: ConceptType::new("MariaDB Plugin"),
     }
 }
 
@@ -650,11 +755,13 @@ fn render_server(server: &ServerDefinition) -> FunctionView {
         ));
     }
     FunctionView {
+        metadata: ObjectMetadata::new(server.name.to_string(), None),
         qualified_name: inline_code(&server.name),
         file_name: object_file_name("server", &server.name),
         comment: None,
         facts,
         definition: None,
+        concept_type: ConceptType::new("MariaDB Foreign Server"),
     }
 }
 
@@ -665,6 +772,10 @@ fn render_package(package: &Package) -> FunctionView {
         definition.push_str(&body.definition);
     }
     FunctionView {
+        metadata: ObjectMetadata::new(
+            format!("{}.{}", package.schema, package.name),
+            package.comment.clone(),
+        ),
         qualified_name: inline_code(&format!("{}.{}", package.schema, package.name)),
         file_name: object_file_name(&package.schema, &package.name),
         comment: package.comment.as_deref().map(text),
@@ -676,6 +787,7 @@ fn render_package(package: &Package) -> FunctionView {
             FactView::new("Body", if package.body.is_some() { "yes" } else { "no" }),
         ],
         definition: Some(code_block("sql", &definition)),
+        concept_type: ConceptType::new("MariaDB Package"),
     }
 }
 
@@ -757,11 +869,16 @@ fn render_account(account: &Account, catalog: &Catalog) -> FunctionView {
     }
     let identity = format!("{}@{}", account.name, account.host);
     FunctionView {
+        metadata: ObjectMetadata::new(identity.to_string(), None),
         qualified_name: inline_code(&identity),
         file_name: object_file_name("account", &identity),
         comment: None,
         facts,
         definition: None,
+        concept_type: match account.kind {
+            AccountKind::User => ConceptType::new("MariaDB User"),
+            AccountKind::Role => ConceptType::new("MariaDB Role"),
+        },
     }
 }
 

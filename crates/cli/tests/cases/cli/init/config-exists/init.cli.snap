@@ -1,0 +1,15 @@
+---
+source: crates/cli/tests/cases.rs
+description: init never replaces an existing configuration
+info:
+  program: dbmd
+  args:
+    - init
+input_file: crates/cli/tests/cases/cli/init/config-exists/case.toml
+---
+success: false
+exit_code: 1
+----- stdout -----
+
+----- stderr -----
+error: configuration `dbmd.toml` already exists

@@ -1,0 +1,7 @@
+summary = "explain rejects --stdout for a directory artifact"
+interface = "cli"
+
+[[command]]
+name = "explain"
+args = ["explain", "--stdout"]
+status = 1

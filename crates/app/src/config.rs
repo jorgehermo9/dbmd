@@ -6,25 +6,42 @@ use std::{
 
 use dbmd_backends::{Source, SourceConfig, SourceConfigResolveError, SourceValidationError};
 use dbmd_core::SourceId;
-use dbmd_render::{OutputLayout, RenderOptions, SourceLayout};
+use dbmd_render::{OkfInputError, OkfKnowledge, OkfVersion, RenderFormat, SourceLayout};
 use serde::Deserialize;
 use thiserror::Error;
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct ParsedProject {
+struct RawProject {
     sources: BTreeMap<String, SourceConfig>,
-    output: OutputConfig,
+    #[serde(default)]
+    artifact: RawArtifactConfig,
     templates: Option<TemplatesConfig>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug)]
+struct ParsedProject {
+    sources: BTreeMap<String, SourceConfig>,
+    artifact: ArtifactConfig,
+    templates: Option<TemplatesConfig>,
+}
+
+#[derive(Debug, Deserialize, Default)]
 #[serde(deny_unknown_fields)]
-struct OutputConfig {
-    path: String,
+struct RawArtifactConfig {
     sources: Option<Vec<String>>,
     profile: Option<String>,
-    layout: Option<LayoutConfig>,
+    #[serde(default)]
+    format: FormatConfig,
+    destination: Option<DestinationConfig>,
+}
+
+#[derive(Debug)]
+struct ArtifactConfig {
+    sources: Option<Vec<String>>,
+    profile: Option<String>,
+    format: FormatConfig,
+    destination: DestinationConfig,
 }
 
 #[derive(Debug, Deserialize)]
@@ -33,21 +50,67 @@ struct TemplatesConfig {
     dir: String,
 }
 
-#[derive(Debug, Deserialize, Default)]
+#[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct LayoutConfig {
-    #[serde(default)]
-    kind: LayoutKind,
-    #[serde(default)]
-    source_layout: SourceLayoutConfig,
+struct DestinationConfig {
+    file: Option<String>,
+    directory: Option<String>,
 }
 
-#[derive(Debug, Deserialize, Default)]
-#[serde(rename_all = "snake_case")]
-enum LayoutKind {
-    #[default]
-    SingleFile,
-    Directory,
+impl DestinationConfig {
+    fn parts(self) -> Result<(DestinationShape, String), ConfigError> {
+        match (self.file, self.directory) {
+            (Some(path), None) => Ok((DestinationShape::File, path)),
+            (None, Some(path)) => Ok((DestinationShape::Directory, path)),
+            (None, None) => Err(ConfigError::MissingArtifactDestination),
+            (Some(_), Some(_)) => Err(ConfigError::ConflictingArtifactDestination),
+        }
+    }
+
+    fn path(&self) -> Result<&str, ConfigError> {
+        match (&self.file, &self.directory) {
+            (Some(path), None) | (None, Some(path)) => Ok(path),
+            (None, None) => Err(ConfigError::MissingArtifactDestination),
+            (Some(_), Some(_)) => Err(ConfigError::ConflictingArtifactDestination),
+        }
+    }
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(tag = "kind", rename_all = "lowercase", deny_unknown_fields)]
+enum FormatConfig {
+    Dbmd {
+        #[serde(default)]
+        source_layout: SourceLayoutConfig,
+    },
+    Okf {
+        version: String,
+        metadata: Option<String>,
+        content: Option<String>,
+    },
+}
+
+impl Default for FormatConfig {
+    fn default() -> Self {
+        Self::Dbmd {
+            source_layout: SourceLayoutConfig::Auto,
+        }
+    }
+}
+
+impl FormatConfig {
+    fn has_knowledge_inputs(&self) -> bool {
+        matches!(
+            self,
+            Self::Okf {
+                metadata: Some(_),
+                ..
+            } | Self::Okf {
+                content: Some(_),
+                ..
+            }
+        )
+    }
 }
 
 #[derive(Debug, Deserialize, Default)]
@@ -58,18 +121,126 @@ enum SourceLayoutConfig {
     Nested,
 }
 
+impl From<SourceLayoutConfig> for SourceLayout {
+    fn from(value: SourceLayoutConfig) -> Self {
+        match value {
+            SourceLayoutConfig::Auto => Self::Auto,
+            SourceLayoutConfig::Nested => Self::Nested,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum DestinationShape {
+    File,
+    Directory,
+}
+
+#[derive(Debug)]
+pub(super) struct DestinationPaths {
+    pub effective: Option<PathBuf>,
+    pub canonical: Option<PathBuf>,
+    pub canonical_display: Option<PathBuf>,
+}
+
+#[derive(Debug)]
+pub(super) enum ArtifactPlan {
+    DbmdFile {
+        destination: DestinationPaths,
+        source_layout: SourceLayout,
+    },
+    DbmdDirectory {
+        destination: DestinationPaths,
+        source_layout: SourceLayout,
+    },
+    OkfBundle {
+        destination: DestinationPaths,
+        version: OkfVersion,
+        metadata: Option<PathBuf>,
+        content: Option<PathBuf>,
+    },
+}
+
+impl ArtifactPlan {
+    pub const fn shape(&self) -> DestinationShape {
+        match self {
+            Self::DbmdFile { .. } => DestinationShape::File,
+            Self::DbmdDirectory { .. } | Self::OkfBundle { .. } => DestinationShape::Directory,
+        }
+    }
+
+    /// Binds the resolved format to the knowledge loaded for this plan.
+    ///
+    /// Native formats ignore `knowledge`; the loader only produces non-empty
+    /// knowledge for an OKF plan.
+    pub const fn render_format<'a>(&self, knowledge: &'a OkfKnowledge) -> RenderFormat<'a> {
+        match self {
+            Self::DbmdFile { source_layout, .. } => RenderFormat::DbmdFile {
+                source_layout: *source_layout,
+            },
+            Self::DbmdDirectory { source_layout, .. } => RenderFormat::DbmdDirectory {
+                source_layout: *source_layout,
+            },
+            Self::OkfBundle { version, .. } => RenderFormat::Okf {
+                version: *version,
+                knowledge,
+            },
+        }
+    }
+
+    /// Returns the source nesting policy; OKF bundles always nest sources.
+    pub const fn source_layout(&self) -> SourceLayout {
+        match self {
+            Self::DbmdFile { source_layout, .. } | Self::DbmdDirectory { source_layout, .. } => {
+                *source_layout
+            }
+            Self::OkfBundle { .. } => SourceLayout::Nested,
+        }
+    }
+
+    /// Local files and directories the artifact format reads, for the
+    /// output module's ownership checks.
+    pub fn input_paths(&self) -> Vec<&Path> {
+        match self {
+            Self::OkfBundle {
+                metadata, content, ..
+            } => [metadata.as_deref(), content.as_deref()]
+                .into_iter()
+                .flatten()
+                .collect(),
+            Self::DbmdFile { .. } | Self::DbmdDirectory { .. } => Vec::new(),
+        }
+    }
+
+    /// Loads the authored knowledge this plan configures; empty for native
+    /// formats and for an OKF bundle without inputs.
+    pub fn knowledge(&self) -> Result<OkfKnowledge, OkfInputError> {
+        match self {
+            Self::OkfBundle {
+                metadata, content, ..
+            } => OkfKnowledge::load(metadata.as_deref(), content.as_deref()),
+            Self::DbmdFile { .. } | Self::DbmdDirectory { .. } => Ok(OkfKnowledge::default()),
+        }
+    }
+
+    pub fn destination(&self) -> &DestinationPaths {
+        match self {
+            Self::DbmdFile { destination, .. }
+            | Self::DbmdDirectory { destination, .. }
+            | Self::OkfBundle { destination, .. } => destination,
+        }
+    }
+}
+
 #[derive(Debug)]
 pub(super) struct RenderPlan {
     pub sources: Vec<Source>,
     pub project_root: Option<PathBuf>,
     pub repository_root: Option<PathBuf>,
-    pub output_path: Option<PathBuf>,
-    pub canonical_output_path: Option<PathBuf>,
-    pub canonical_output_display_path: Option<PathBuf>,
+    pub artifact: ArtifactPlan,
     pub template_root: Option<PathBuf>,
     pub template_display_root: Option<PathBuf>,
     pub profile: String,
-    pub render_options: RenderOptions,
     pub required_environment: Vec<String>,
 }
 
@@ -78,13 +249,10 @@ struct ResolvedProject {
     sources: Vec<Source>,
     project_root: Option<PathBuf>,
     repository_root: Option<PathBuf>,
-    output_path: Option<PathBuf>,
-    canonical_output_path: Option<PathBuf>,
-    canonical_output_display_path: Option<PathBuf>,
+    artifact: ArtifactPlan,
     template_root: Option<PathBuf>,
     template_display_root: Option<PathBuf>,
     profile: String,
-    render_options: RenderOptions,
     required_environment: Vec<String>,
 }
 
@@ -125,8 +293,9 @@ pub(super) fn resolve_canonical_output_display(
         .parent()
         .filter(|parent| !parent.as_os_str().is_empty())
         .unwrap_or_else(|| Path::new("."));
-    environment_names(&parsed.output.path)?;
-    Ok(resolve_path(base, &parsed.output.path))
+    let path = parsed.artifact.destination.path()?;
+    environment_names(path)?;
+    Ok(resolve_path(base, path))
 }
 
 pub(super) fn resolve_doctor(
@@ -194,12 +363,12 @@ fn environment_requirements(
         config.sources.keys().cloned().collect::<Vec<_>>()
     } else {
         config
-            .output
+            .artifact
             .sources
             .clone()
             .unwrap_or_else(|| config.sources.keys().cloned().collect())
     };
-    let output = environment_names(&config.output.path)?;
+    let output = environment_names(config.artifact.destination.path()?)?;
     let templates = config
         .templates
         .as_ref()
@@ -246,13 +415,31 @@ fn environment_names(value: &str) -> Result<BTreeSet<String>, ConfigError> {
 }
 
 fn parse(contents: &str) -> Result<ParsedProject, ConfigError> {
-    toml::from_str(contents).map_err(|error| {
+    let raw: RawProject = toml::from_str(contents).map_err(|error| {
         let kind = ConfigParseKind::from_message(error.message());
         let (line, column) = error
             .span()
             .map(|span| line_and_column(contents, span.start))
             .unwrap_or((1, 1));
         ConfigError::Parse { kind, line, column }
+    })?;
+    let destination = match (raw.artifact.destination, &raw.artifact.format) {
+        (Some(destination), _) => destination,
+        (None, FormatConfig::Dbmd { .. }) => DestinationConfig {
+            file: Some("DATABASE.md".to_string()),
+            directory: None,
+        },
+        (None, FormatConfig::Okf { .. }) => return Err(ConfigError::MissingArtifactDestination),
+    };
+    Ok(ParsedProject {
+        sources: raw.sources,
+        artifact: ArtifactConfig {
+            sources: raw.artifact.sources,
+            profile: raw.artifact.profile,
+            format: raw.artifact.format,
+            destination,
+        },
+        templates: raw.templates,
     })
 }
 
@@ -289,7 +476,7 @@ fn resolve_project(
     } else {
         overrides
             .source_selection
-            .or(config.output.sources.clone())
+            .or(config.artifact.sources.clone())
             .unwrap_or_else(|| config.sources.keys().cloned().collect())
     };
     if selection.is_empty() {
@@ -319,7 +506,10 @@ fn resolve_project(
         sources.push(source);
     }
 
-    let profile = config.output.profile.unwrap_or_else(|| "agent".to_string());
+    let profile = config
+        .artifact
+        .profile
+        .unwrap_or_else(|| "agent".to_string());
     let (template_root, template_display_root) = match overrides.template_root {
         Some(path) => {
             let path = resolve_path(base, &path.to_string_lossy());
@@ -336,46 +526,98 @@ fn resolve_project(
             None => (None, None),
         },
     };
-    let layout = config.output.layout.unwrap_or_default();
-    let render_options = RenderOptions {
-        layout: match layout.kind {
-            LayoutKind::SingleFile => OutputLayout::SingleFile,
-            LayoutKind::Directory => OutputLayout::Directory,
-        },
-        source_layout: match layout.source_layout {
-            SourceLayoutConfig::Auto => SourceLayout::Auto,
-            SourceLayoutConfig::Nested => SourceLayout::Nested,
-        },
+    let (destination_shape, configured_destination) = config.artifact.destination.parts()?;
+    let canonical_output_path = if overrides.output_path.is_none()
+        || overrides.resolve_canonical_output
+        || config.artifact.format.has_knowledge_inputs()
+    {
+        Some(resolve_path(
+            base,
+            &expand_environment(
+                &configured_destination,
+                environment,
+                &mut required_environment,
+            )?,
+        ))
+    } else {
+        None
     };
-    let canonical_output_path =
-        if overrides.output_path.is_none() || overrides.resolve_canonical_output {
-            Some(resolve_path(
-                base,
-                &expand_environment(&config.output.path, environment, &mut required_environment)?,
-            ))
-        } else {
-            None
-        };
-    let canonical_output_display_path = resolve_path(base, &config.output.path);
+    let canonical_output_display_path = resolve_path(base, &configured_destination);
     let output_path = match overrides.output_path {
         Some(path) => resolve_path(base, &path.to_string_lossy()),
         None => canonical_output_path
             .clone()
             .expect("canonical output is resolved when no override is supplied"),
     };
+    let destination = DestinationPaths {
+        effective: Some(output_path),
+        canonical: canonical_output_path,
+        canonical_display: Some(canonical_output_display_path),
+    };
+    let artifact = match (config.artifact.format, destination_shape) {
+        (FormatConfig::Dbmd { source_layout }, DestinationShape::File) => ArtifactPlan::DbmdFile {
+            destination,
+            source_layout: source_layout.into(),
+        },
+        (FormatConfig::Dbmd { source_layout }, DestinationShape::Directory) => {
+            ArtifactPlan::DbmdDirectory {
+                destination,
+                source_layout: source_layout.into(),
+            }
+        }
+        (
+            FormatConfig::Okf {
+                version,
+                metadata,
+                content,
+            },
+            DestinationShape::Directory,
+        ) => {
+            if version != OkfVersion::V0_2.as_str() {
+                return Err(ConfigError::UnsupportedFormatVersion {
+                    format: "okf",
+                    version,
+                });
+            }
+            ArtifactPlan::OkfBundle {
+                destination,
+                version: OkfVersion::V0_2,
+                metadata: resolve_knowledge_path(base, metadata, "metadata")?,
+                content: resolve_knowledge_path(base, content, "content")?,
+            }
+        }
+        (FormatConfig::Okf { .. }, DestinationShape::File) => {
+            return Err(ConfigError::IncompatibleFormatDestination {
+                format: "okf",
+                destination: "file",
+            });
+        }
+    };
     Ok(ResolvedProject {
         sources,
         project_root: Some(base.to_path_buf()),
         repository_root: find_repository_root(base),
-        output_path: Some(output_path),
-        canonical_output_path,
-        canonical_output_display_path: Some(canonical_output_display_path),
+        artifact,
         template_root,
         template_display_root,
         profile,
-        render_options,
         required_environment: required_environment.into_iter().collect(),
     })
+}
+
+fn resolve_knowledge_path(
+    base: &Path,
+    configured: Option<String>,
+    field: &'static str,
+) -> Result<Option<PathBuf>, ConfigError> {
+    configured
+        .map(|path| {
+            if path.is_empty() {
+                return Err(ConfigError::EmptyKnowledgePath(field));
+            }
+            Ok(resolve_path(base, &path))
+        })
+        .transpose()
 }
 
 impl TryFrom<ResolvedProject> for RenderPlan {
@@ -389,13 +631,10 @@ impl TryFrom<ResolvedProject> for RenderPlan {
             sources: project.sources,
             project_root: project.project_root,
             repository_root: project.repository_root,
-            output_path: project.output_path,
-            canonical_output_path: project.canonical_output_path,
-            canonical_output_display_path: project.canonical_output_display_path,
+            artifact: project.artifact,
             template_root: project.template_root,
             template_display_root: project.template_display_root,
             profile: project.profile,
-            render_options: project.render_options,
             required_environment: project.required_environment,
         })
     }
@@ -463,11 +702,11 @@ pub enum ConfigError {
     },
     #[error("project configuration contains no sources")]
     NoSources,
-    #[error("output source selection cannot be empty")]
+    #[error("artifact source selection cannot be empty")]
     EmptySelection,
-    #[error("output selects source `{0}` more than once")]
+    #[error("artifact selects source `{0}` more than once")]
     DuplicateSelection(String),
-    #[error("output selects unknown source `{0}`")]
+    #[error("artifact selects unknown source `{0}`")]
     UnknownSource(String),
     #[error("source selection overrides require project configuration")]
     SelectionWithoutConfig,
@@ -481,8 +720,24 @@ pub enum ConfigError {
     InvalidEnvironmentName(String),
     #[error("required environment variable `{0}` is not set")]
     MissingEnvironment(String),
-    #[error("unsupported output profile `{0}`")]
+    #[error("unsupported artifact profile `{0}`")]
     UnsupportedProfile(String),
+    #[error("artifact destination must declare exactly one of `file` or `directory`")]
+    MissingArtifactDestination,
+    #[error("artifact destination cannot declare both `file` and `directory`")]
+    ConflictingArtifactDestination,
+    #[error("OKF `{0}` path cannot be empty")]
+    EmptyKnowledgePath(&'static str),
+    #[error("artifact format `{format}` does not support version `{version}`")]
+    UnsupportedFormatVersion {
+        format: &'static str,
+        version: String,
+    },
+    #[error("artifact format `{format}` does not support a `{destination}` destination")]
+    IncompatibleFormatDestination {
+        format: &'static str,
+        destination: &'static str,
+    },
 }
 
 /// Credential-safe category for a TOML configuration parse failure.
@@ -536,6 +791,144 @@ impl std::fmt::Display for ConfigParseKind {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use rstest::rstest;
+
+    #[rstest]
+    #[case::omitted("")]
+    #[case::empty_table("[artifact]")]
+    #[case::native_format("[artifact]\nformat = { kind = \"dbmd\" }")]
+    fn omitted_native_settings_resolve_to_explicit_defaults(#[case] artifact: &str) {
+        let config = format!(
+            "[sources.zeta]\nbackend = \"sqlite\"\npath = \"zeta.db\"\n\
+             [sources.alpha]\nbackend = \"sqlite\"\npath = \"alpha.db\"\n{artifact}"
+        );
+
+        let plan = resolve(
+            &config,
+            Path::new("/project/dbmd.toml"),
+            &BTreeMap::new(),
+            Overrides::default(),
+        )
+        .expect("native artifact defaults should resolve");
+
+        assert!(matches!(plan.artifact, ArtifactPlan::DbmdFile { .. }));
+        assert_eq!(plan.artifact.source_layout(), SourceLayout::Auto);
+        assert_eq!(plan.profile, "agent");
+        assert_eq!(
+            plan.artifact.destination().canonical.as_deref(),
+            Some(Path::new("/project/DATABASE.md"))
+        );
+        assert_eq!(
+            plan.sources
+                .iter()
+                .map(|source| source.id().as_str())
+                .collect::<Vec<_>>(),
+            ["alpha", "zeta"]
+        );
+    }
+
+    #[test]
+    fn explicit_source_order_survives_default_artifact_settings() {
+        let config = "[sources.zeta]\nbackend = \"sqlite\"\npath = \"zeta.db\"\n\
+            [sources.alpha]\nbackend = \"sqlite\"\npath = \"alpha.db\"\n\
+            [artifact]\nsources = [\"zeta\", \"alpha\"]";
+        let plan = resolve(
+            config,
+            Path::new("/project/dbmd.toml"),
+            &BTreeMap::new(),
+            Overrides::default(),
+        )
+        .expect("explicit selection with native defaults should resolve");
+        assert_eq!(
+            plan.sources
+                .iter()
+                .map(|source| source.id().as_str())
+                .collect::<Vec<_>>(),
+            ["zeta", "alpha"]
+        );
+    }
+
+    #[rstest]
+    #[case::file("file", DestinationShape::File)]
+    #[case::directory("directory", DestinationShape::Directory)]
+    fn omitted_format_preserves_explicit_destination(
+        #[case] key: &str,
+        #[case] shape: DestinationShape,
+    ) {
+        let config = format!(
+            "[sources.app]\nbackend = \"sqlite\"\npath = \"app.db\"\n\
+            [artifact]\ndestination = {{ {key} = \"custom\" }}"
+        );
+        let plan = resolve(
+            &config,
+            Path::new("/project/dbmd.toml"),
+            &BTreeMap::new(),
+            Overrides::default(),
+        )
+        .expect("explicit destination should select native dbmd");
+        assert_eq!(plan.artifact.shape(), shape);
+        assert_eq!(
+            plan.artifact.destination().canonical.as_deref(),
+            Some(Path::new("/project/custom"))
+        );
+        assert!(!matches!(plan.artifact, ArtifactPlan::OkfBundle { .. }));
+    }
+
+    #[test]
+    fn okf_has_no_implicit_destination() {
+        assert!(matches!(
+            resolve_artifact_error("format = { kind = \"okf\", version = \"0.2\" }"),
+            ConfigError::MissingArtifactDestination
+        ));
+    }
+
+    #[rstest]
+    #[case::unknown_kind("format = { kind = \"unknown\" }")]
+    #[case::empty_format("format = {}")]
+    #[case::scalar_format("format = \"\"")]
+    #[case::wrong_type("format = 42")]
+    #[case::typo("formta = { kind = \"dbmd\" }")]
+    fn explicit_invalid_format_never_uses_defaults(#[case] artifact: &str) {
+        assert!(matches!(
+            resolve_artifact_error(artifact),
+            ConfigError::Parse { .. }
+        ));
+    }
+
+    #[test]
+    fn okf_knowledge_paths_are_literal_and_config_relative() {
+        let config = "[sources.app]\nbackend = \"sqlite\"\npath = \"app.db\"\n\
+            [artifact]\ndestination = { directory = \"knowledge\" }\n\
+            format = { kind = \"okf\", version = \"0.2\", metadata = \"${LITERAL}.toml\", content = \"authored\" }";
+
+        let plan = resolve(
+            config,
+            Path::new("/project/dbmd.toml"),
+            &BTreeMap::new(),
+            Overrides::default(),
+        )
+        .expect("authored knowledge paths should resolve without environment expansion");
+
+        let ArtifactPlan::OkfBundle {
+            metadata, content, ..
+        } = plan.artifact
+        else {
+            panic!("explicit OKF format should resolve to an OKF bundle");
+        };
+        assert_eq!(metadata, Some(PathBuf::from("/project/${LITERAL}.toml")));
+        assert_eq!(content, Some(PathBuf::from("/project/authored")));
+        assert!(plan.required_environment.is_empty());
+    }
+
+    #[rstest]
+    #[case::metadata("metadata")]
+    #[case::content("content")]
+    fn rejects_empty_okf_knowledge_paths(#[case] field: &'static str) {
+        let artifact = format!("format = {{ kind = \"okf\", version = \"0.2\", {field} = \"\" }}\ndestination = {{ directory = \"knowledge\" }}");
+        assert!(
+            matches!(resolve_artifact_error(&artifact), ConfigError::EmptyKnowledgePath(name) if name == field)
+        );
+    }
 
     #[test]
     fn expands_multiple_environment_references_without_shell_semantics() {
@@ -563,9 +956,10 @@ path = "zeta.db"
 backend = "sqlite"
 path = "alpha.db"
 
-[output]
-path = "DATABASE.md"
+[artifact]
 sources = ["zeta", "alpha"]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 "#;
 
         let plan = resolve(
@@ -596,8 +990,9 @@ path = "zeta.db"
 backend = "sqlite"
 path = "alpha.db"
 
-[output]
-path = "DATABASE.md"
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 "#;
 
         let plan = resolve(
@@ -624,8 +1019,9 @@ path = "DATABASE.md"
 backend = "sqlite"
 path = "${DATABASE_PATH}"
 
-[output]
-path = "DATABASE.md"
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 "#;
 
         let error = resolve(
@@ -654,9 +1050,10 @@ backend = "postgres"
 url = "${DATABASE_URL}"
 display_name = "Production"
 
-[output]
-path = "DATABASE.md"
+[artifact]
 sources = ["production", "local"]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 "#;
         let environment = BTreeMap::from([(
             "DATABASE_URL".to_string(),
@@ -695,8 +1092,9 @@ path = "app.db"
 backend = "sqlite"
 path = "bad.db"
 
-[output]
-path = "DATABASE.md"
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 "#;
 
         resolve(
@@ -750,9 +1148,9 @@ path = "DATABASE.md"
 backend = "sqlite"
 path = "app.db"
 
-[output]
-path = "DATABASE.md"
-
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 [templates]
 dir = "configured-templates"
 "#;
@@ -770,7 +1168,7 @@ dir = "configured-templates"
         .expect("CLI paths should resolve");
 
         assert_eq!(
-            plan.output_path.as_deref(),
+            plan.artifact.destination().effective.as_deref(),
             Some(Path::new("/project/config/alternate/DB.md"))
         );
         assert_eq!(
@@ -814,38 +1212,41 @@ dir = "configured-templates"
 backend = "sqlite"
 path = "app.db"
 password = "sentinel-secret"
-[output]
-path = "DATABASE.md"
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 "# => ConfigParseKind::UnknownField;
         classifies_missing_required_configuration_field: r#"
 [sources.app]
 backend = "sqlite"
-[output]
-path = "DATABASE.md"
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 "# => ConfigParseKind::MissingField;
         classifies_invalid_configuration_field_type: r#"
 [sources.app]
 backend = "sqlite"
 path = 7
-[output]
-path = "DATABASE.md"
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 "# => ConfigParseKind::InvalidType;
         classifies_duplicate_configuration_field: r#"
 [sources.app]
 backend = "sqlite"
 path = "app.db"
 path = "other.db"
-[output]
-path = "DATABASE.md"
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 "# => ConfigParseKind::DuplicateField;
         classifies_invalid_configuration_value: r#"
 [sources.app]
 backend = "sqlite"
 path = "app.db"
-[output]
-path = "DATABASE.md"
-[output.layout]
-kind = "archive"
+[artifact]
+format = { kind = "archive" }
+destination = { file = "DATABASE.md" }
 "# => ConfigParseKind::InvalidValue;
     }
 
@@ -856,8 +1257,9 @@ kind = "archive"
 backend = "sqlite"
 path = "{value}"
 
-[output]
-path = "DATABASE.md"
+[artifact]
+format = {{ kind = "dbmd", source_layout = "auto" }}
+destination = {{ file = "DATABASE.md" }}
 "#
         );
         let error = resolve(
@@ -902,9 +1304,10 @@ path = "DATABASE.md"
 backend = "sqlite"
 path = "app.db"
 
-[output]
-path = "DATABASE.md"
+[artifact]
 profile = "human"
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 "#;
 
         let error = resolve(
@@ -919,5 +1322,177 @@ profile = "human"
             error,
             ConfigError::UnsupportedProfile(profile) if profile == "human"
         ));
+    }
+
+    fn resolve_artifact_error(artifact: &str) -> ConfigError {
+        let config = format!(
+            r#"
+[sources.app]
+backend = "sqlite"
+path = "app.db"
+
+[artifact]
+{artifact}
+"#
+        );
+        resolve(
+            &config,
+            Path::new("/project/dbmd.toml"),
+            &BTreeMap::new(),
+            Overrides::default(),
+        )
+        .expect_err("invalid artifact contract should fail")
+    }
+
+    #[test]
+    fn resolves_okf_v02_only_as_a_directory_bundle() {
+        let config = r#"
+[sources.app]
+backend = "sqlite"
+path = "app.db"
+
+[artifact]
+format = { kind = "okf", version = "0.2" }
+destination = { directory = "database.okf" }
+"#;
+
+        let plan = resolve(
+            config,
+            Path::new("/project/dbmd.toml"),
+            &BTreeMap::new(),
+            Overrides::default(),
+        )
+        .expect("supported OKF bundle should resolve");
+
+        assert!(matches!(
+            plan.artifact,
+            ArtifactPlan::OkfBundle {
+                version: OkfVersion::V0_2,
+                ..
+            }
+        ));
+    }
+
+    #[test]
+    fn rejects_okf_file_destinations_before_database_work() {
+        let error = resolve_artifact_error(
+            r#"format = { kind = "okf", version = "0.2" }
+destination = { file = "DATABASE.md" }"#,
+        );
+
+        assert!(matches!(
+            error,
+            ConfigError::IncompatibleFormatDestination {
+                format: "okf",
+                destination: "file"
+            }
+        ));
+    }
+
+    #[test]
+    fn rejects_unsupported_okf_versions_before_database_work() {
+        let error = resolve_artifact_error(
+            r#"format = { kind = "okf", version = "9.9" }
+destination = { directory = "database.okf" }"#,
+        );
+
+        assert!(matches!(
+            error,
+            ConfigError::UnsupportedFormatVersion {
+                format: "okf",
+                version
+            } if version == "9.9"
+        ));
+    }
+
+    #[test]
+    fn rejects_a_missing_okf_version() {
+        let base = r#"
+[sources.app]
+backend = "sqlite"
+path = "app.db"
+
+[artifact]
+FORMAT
+destination = { directory = "database.okf" }
+"#;
+        assert_parse_failure(
+            &base.replace("FORMAT", "format = { kind = \"okf\" }"),
+            ConfigParseKind::MissingField,
+        );
+    }
+
+    #[test]
+    fn rejects_a_version_on_the_unversioned_native_format() {
+        let base = r#"
+[sources.app]
+backend = "sqlite"
+path = "app.db"
+
+[artifact]
+FORMAT
+destination = { directory = "database" }
+"#;
+        assert_parse_failure(
+            &base.replace("FORMAT", "format = { kind = \"dbmd\", version = \"0.2\" }"),
+            ConfigParseKind::UnknownField,
+        );
+    }
+
+    #[test]
+    fn rejects_native_source_layout_on_okf() {
+        let base = r#"
+[sources.app]
+backend = "sqlite"
+path = "app.db"
+
+[artifact]
+FORMAT
+destination = { directory = "database.okf" }
+"#;
+        assert_parse_failure(
+            &base.replace(
+                "FORMAT",
+                "format = { kind = \"okf\", version = \"0.2\", source_layout = \"nested\" }",
+            ),
+            ConfigParseKind::UnknownField,
+        );
+    }
+
+    #[test]
+    fn rejects_a_destination_with_both_physical_shapes() {
+        assert!(matches!(
+            resolve_artifact_error(
+                r#"format = { kind = "dbmd" }
+destination = { file = "DATABASE.md", directory = "database" }"#
+            ),
+            ConfigError::ConflictingArtifactDestination
+        ));
+    }
+
+    #[test]
+    fn rejects_a_destination_without_a_physical_shape() {
+        assert!(matches!(
+            resolve_artifact_error(
+                r#"format = { kind = "dbmd" }
+destination = {}"#
+            ),
+            ConfigError::MissingArtifactDestination
+        ));
+    }
+
+    #[test]
+    fn legacy_output_configuration_is_not_accepted() {
+        assert_parse_failure(
+            r#"
+[sources.app]
+backend = "sqlite"
+path = "app.db"
+
+[output]
+path = "DATABASE.md"
+"#,
+            ConfigParseKind::UnknownField,
+        );
     }
 }

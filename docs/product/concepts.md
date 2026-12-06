@@ -12,14 +12,17 @@ Project configuration
   │     └── introspection → Source snapshot
   └── Canonical artifact contract
         ├── selected and ordered sources
-        ├── output layout
+        ├── artifact format
+        ├── physical destination
         ├── profile
         └── template set
 
 Ordered source snapshots
   → Database context
-  → Render
-  → Agent-readable artifact
+  → text template execution
+  → format assembly
+  → agent-readable artifact
+  → materialize at destination
   → Compare with canonical artifact
   → Fresh or drifted
 ```
@@ -84,33 +87,49 @@ Provenance annotations should appear only when they help agents interpret the fa
 
 Every project configuration declares one canonical artifact. The contract includes:
 
-- Output path.
 - Selected sources and their order.
-- Layout and directory variant.
-- Source nesting behavior.
+- Artifact format and any exact external format version.
+- A destination pairing physical shape and path.
+- Format-owned organization, such as native source nesting.
 - Profile.
 - Template source.
 
 CLI overrides can produce alternate one-off artifacts. They do not silently redefine what `verify` checks.
 
-## Layout, profile, and template set
+## Format, destination, profile, and template set
 
 These concepts are independent:
 
-- Layout determines file organization.
+- Format determines the document convention, compatible physical shapes, and internal organization.
+- Destination pairs one compatible shape with its filesystem path.
 - Profile determines presentation policy.
 - Template set supplies the rendering implementation.
 
-`--stdout` is an output destination, not a layout. Backend identity is data available to templates, not a required top-level template dimension.
+The native dbmd format can produce one file or an object-oriented directory and
+owns its `auto` or `nested` source-layout policy. OKF v0.2 owns a fixed,
+source-nested bundle organization and requires a directory destination. A
+configuration resolver validates this pairing before introspection.
+
+`--stdout` is an operational destination for a native file artifact, not a
+format or organization. Backend identity is data available to templates, not a
+required top-level template dimension.
+
+## Text and bytes
+
+Template execution and current format assembly produce valid UTF-8 text. Each
+completed artifact file retains whether it is text or binary, while writing and
+verification consume its exact byte view. Tests never decode final bytes
+lossily. This distinction permits future mixed-media bundles without weakening
+the current text-format invariant.
 
 ## Artifact ownership
 
-The configured output path is dbmd-owned:
+The configured destination is dbmd-owned:
 
 - A single-file artifact may be overwritten atomically.
 - A directory artifact is replaced as a complete generated tree.
-- A directory output path must never be mixed with user-maintained files.
-- Verification does not modify the configured output.
+- A directory destination must never be mixed with user-maintained files.
+- Verification does not modify the configured destination.
 
 Ownership is established by configuration and workflow, not by generated headers inside Markdown.
 

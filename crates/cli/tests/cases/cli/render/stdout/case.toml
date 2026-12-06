@@ -1,0 +1,12 @@
+summary = "--stdout prints the native file artifact without writing it"
+interface = "cli"
+
+[[source]]
+id = "app"
+backend = "sqlite"
+schema_dir = "schema/app"
+
+[[command]]
+name = "render"
+args = ["render", "--stdout"]
+status = 0

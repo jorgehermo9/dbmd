@@ -1,0 +1,999 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: "--template-root renders with a copied template profile"
+input_file: crates/cli/tests/cases/cli/render/template-root/case.toml
+---
+── added custom/agent/directory/backends/clickhouse/source.md.j2 ──
+# Database: {{ source.name }}
+
+{% if source.nested -%}
+Source: `{{ source.id }}`
+
+Backend: `{{ source.backend }}`
+
+{% endif -%}
+{% if source.data.namespaces -%}
+## Databases
+
+| Name | Comment |
+|---|---|
+{% for namespace in source.data.namespaces -%}
+| {{ namespace.name }} | {{ namespace.comment or "-" }} |
+{% endfor %}
+
+{% endif -%}
+{% for pair in [("Tables", "tables", source.data.tables), ("Views", "views", source.data.views), ("Functions", "functions", source.data.functions), ("Access and workload objects", "access-and-workloads", source.data.access_objects)] -%}
+{% if pair[2] -%}
+## {{ pair[0] }}
+
+{% for object in pair[2] -%}
+- [{{ object.qualified_name }}]({{ pair[1] }}/{{ object.file_name }})
+{% endfor %}
+
+{% endif -%}
+{% endfor -%}
+
+── added custom/agent/directory/backends/duckdb/source.md.j2 ──
+# Database: {{ source.name }}
+
+{% if source.nested -%}
+Source: `{{ source.id }}`
+
+Backend: `{{ source.backend }}`
+
+{% endif -%}
+{% if source.data.namespaces -%}
+## Schemas
+
+| Name | Details |
+|---|---|
+{% for namespace in source.data.namespaces -%}
+| {{ namespace.name }} | {{ namespace.comment or "-" }} |
+{% endfor %}
+
+{% endif -%}
+{% for pair in [("Tables", "tables", source.data.tables), ("Views", "views", source.data.views), ("Types, Sequences, Functions, and Extensions", "objects", source.data.objects)] -%}
+{% if pair[2] -%}
+## {{ pair[0] }}
+
+{% for object in pair[2] -%}
+- [{{ object.qualified_name }}]({{ pair[1] }}/{{ object.file_name }})
+{% endfor %}
+
+{% endif -%}
+{% endfor -%}
+
+── added custom/agent/directory/backends/mariadb/source.md.j2 ──
+# Database: {{ source.name }}
+
+{% if source.nested -%}
+Source: `{{ source.id }}`
+
+Backend: `{{ source.backend }}`
+
+{% endif -%}
+{% if source.data.namespaces -%}
+## Schemas
+
+| Name | Details |
+|---|---|
+{% for namespace in source.data.namespaces -%}
+| {{ namespace.name }} | {{ namespace.comment or "-" }} |
+{% endfor %}
+
+{% endif -%}
+{% for pair in [("Tables", "tables", source.data.tables), ("Views", "views", source.data.views), ("Triggers", "triggers", source.data.triggers), ("Routines, Sequences, and Events", "objects", source.data.functions)] -%}
+{% if pair[2] -%}
+## {{ pair[0] }}
+
+{% for object in pair[2] -%}
+- [{{ object.qualified_name }}]({{ pair[1] }}/{{ object.file_name }})
+{% endfor %}
+
+{% endif -%}
+{% endfor -%}
+
+── added custom/agent/directory/backends/mysql/source.md.j2 ──
+# Database: {{ source.name }}
+
+{% if source.nested -%}
+Source: `{{ source.id }}`
+
+Backend: `{{ source.backend }}`
+
+{% endif -%}
+{% if source.data.namespaces -%}
+## Schemas
+
+| Name | Details |
+|---|---|
+{% for namespace in source.data.namespaces -%}
+| {{ namespace.name }} | {{ namespace.comment or "-" }} |
+{% endfor %}
+
+{% endif -%}
+{% for pair in [
+    ("Tables", "tables", source.data.tables),
+    ("Views", "views", source.data.views),
+    ("Triggers", "triggers", source.data.triggers),
+    ("Routines", "routines", source.data.routines),
+    ("Events", "events", source.data.events),
+    ("Libraries", "libraries", source.data.libraries),
+    ("Servers", "servers", source.data.servers),
+    ("Spatial Reference Systems", "spatial-reference-systems", source.data.spatial_reference_systems),
+    ("Tablespaces", "tablespaces", source.data.tablespaces),
+    ("Resource Groups", "resource-groups", source.data.resource_groups),
+    ("Loadable Functions", "loadable-functions", source.data.loadable_functions),
+    ("Plugins", "plugins", source.data.plugins),
+    ("Components", "components", source.data.components),
+    ("Accounts", "accounts", source.data.accounts),
+    ("Role Grants", "role-grants", source.data.role_grants),
+    ("Default Roles", "default-roles", source.data.default_roles),
+    ("Privileges", "privileges", source.data.privileges)
+] -%}
+{% if pair[2] -%}
+## {{ pair[0] }}
+
+{% for object in pair[2] -%}
+- [{{ object.qualified_name }}]({{ pair[1] }}/{{ object.file_name }})
+{% endfor %}
+
+{% endif -%}
+{% endfor -%}
+
+── added custom/agent/directory/backends/postgres/source.md.j2 ──
+# Database: {{ source.name }}
+
+{% if source.nested -%}
+Source: `{{ source.id }}`
+
+Backend: `{{ source.backend }}`
+
+{% endif -%}
+## Database
+
+- [{{ source.data.database.qualified_name }}](database/{{ source.data.database.file_name }})
+
+{% if source.data.cluster_databases -%}
+## Cluster Databases
+
+{% for object in source.data.cluster_databases -%}
+- [{{ object.qualified_name }}](cluster-databases/{{ object.file_name }})
+{% endfor %}
+
+{% endif -%}
+{% if source.data.tablespaces -%}
+## Tablespaces
+
+{% for object in source.data.tablespaces -%}
+- [{{ object.qualified_name }}](tablespaces/{{ object.file_name }})
+{% endfor %}
+
+{% endif -%}
+{% if source.data.namespaces -%}
+## Namespaces
+
+| Name | Owner | Comment |
+|---|---|---|
+{% for namespace in source.data.namespaces -%}
+| {{ namespace.name }} | {{ namespace.owner }} | {{ namespace.comment or "-" }} |
+{% endfor %}
+
+{% endif -%}
+{% for pair in [("Enum Types", "enums", source.data.enums), ("Composite Types", "composite-types", source.data.composite_types), ("Domains", "domains", source.data.domains), ("Base and Shell Types", "base-types", source.data.base_types), ("Range and Multirange Types", "range-types", source.data.range_types), ("Sequences", "sequences", source.data.sequences), ("Tables", "tables", source.data.tables), ("Views", "views", source.data.views), ("Triggers", "triggers", source.data.triggers), ("Functions", "functions", source.data.functions), ("Procedures", "procedures", source.data.procedures), ("Aggregates", "aggregates", source.data.aggregates), ("Casts", "casts", source.data.casts), ("Encoding Conversions", "conversions", source.data.conversions), ("Operators", "operators", source.data.operators), ("Operator Families", "operator-families", source.data.operator_families), ("Operator Classes", "operator-classes", source.data.operator_classes), ("Access Methods", "access-methods", source.data.access_methods), ("Procedural Languages", "languages", source.data.languages), ("Transforms", "transforms", source.data.transforms), ("Rewrite Rules", "rules", source.data.rules), ("Event Triggers", "event-triggers", source.data.event_triggers), ("Extended Statistics", "statistics", source.data.statistics), ("Foreign-Data Wrappers", "foreign-data-wrappers", source.data.foreign_data_wrappers), ("Foreign Servers", "foreign-servers", source.data.foreign_servers), ("User Mappings", "user-mappings", source.data.user_mappings), ("Text Search Parsers", "text-search-parsers", source.data.text_search_parsers), ("Text Search Templates", "text-search-templates", source.data.text_search_templates), ("Text Search Dictionaries", "text-search-dictionaries", source.data.text_search_dictionaries), ("Text Search Configurations", "text-search-configurations", source.data.text_search_configurations), ("Publications", "publications", source.data.publications), ("Subscriptions", "subscriptions", source.data.subscriptions), ("Roles", "roles", source.data.roles), ("Role Database Settings", "role-database-settings", source.data.role_database_settings), ("Object Privileges", "privileges", source.data.privileges), ("Default Privileges", "default-privileges", source.data.default_privileges), ("Security Labels", "security-labels", source.data.security_labels), ("Large Objects", "large-objects", source.data.large_objects), ("Collations", "collations", source.data.collations), ("Extensions", "extensions", source.data.extensions)] -%}
+{% if pair[2] -%}
+## {{ pair[0] }}
+
+{% for object in pair[2] -%}
+- [{{ object.qualified_name }}]({{ pair[1] }}/{{ object.file_name }})
+{% endfor %}
+
+{% endif -%}
+{% endfor -%}
+
+── added custom/agent/directory/backends/sqlite/source.md.j2 ──
+# Database: {{ source.name }}
+
+{% if source.nested -%}
+Source: `{{ source.id }}`
+
+Backend: `{{ source.backend }}`
+
+{% endif -%}
+{% if source.data.namespaces -%}
+## Namespaces
+
+| Name | Comment |
+|---|---|
+{% for namespace in source.data.namespaces -%}
+| {{ namespace.name }} | {{ namespace.comment or "-" }} |
+{% endfor %}
+
+{% endif -%}
+{% if source.data.tables -%}
+## Tables
+
+{% for object in source.data.tables -%}
+- [{{ object.qualified_name }}](tables/{{ object.file_name }})
+{% endfor %}
+
+{% endif -%}
+{% if source.data.views -%}
+## Views
+
+{% for object in source.data.views -%}
+- [{{ object.qualified_name }}](views/{{ object.file_name }})
+{% endfor %}
+
+{% endif -%}
+{% if source.data.triggers -%}
+## Triggers
+
+{% for object in source.data.triggers -%}
+- [{{ object.qualified_name }}](triggers/{{ object.file_name }})
+{% endfor %}
+
+{% endif -%}
+
+── added custom/agent/directory/enum.md.j2 ──
+{{ heading }} {{ object.qualified_name }}
+
+{% if object.comment -%}
+{{ object.comment }}
+
+{% endif -%}
+Owner: {{ object.owner }}
+
+Values: {{ object.values }}
+
+── added custom/agent/directory/function.md.j2 ──
+{{ heading }} {{ object.qualified_name }}
+
+{% if object.comment -%}
+{{ object.comment }}
+
+{% endif -%}
+{% for fact in object.facts -%}
+**{{ fact.label }}:** {{ fact.value }}
+
+{% endfor -%}
+{% if object.definition -%}
+{{ object.definition }}
+{% endif -%}
+
+── added custom/agent/directory/root.md.j2 ──
+# Database Context
+
+## Sources
+
+{% for source in sources -%}
+- [{{ source.name }}]({{ source.path }}) — `{{ source.id }}` (`{{ source.backend }}`)
+{% endfor -%}
+
+── added custom/agent/directory/table.md.j2 ──
+{{ heading }} {{ object.qualified_name }}
+
+{% if object.comment -%}
+{{ object.comment }}
+
+{% endif -%}
+{{ detail_heading }} Columns
+
+| Column | Type | Nullable | Default | Notes |
+|---|---|---|---|---|
+{% for column in object.columns -%}
+| {{ column.name }} | {{ column.data_type }} | {{ column.nullable }} | {{ column.default }} | {{ column.notes }} |
+{% endfor %}
+
+{% if object.constraints -%}
+{{ detail_heading }} Constraints
+
+| Name | Kind | Columns | Details |
+|---|---|---|---|
+{% for constraint in object.constraints -%}
+| {{ constraint.name }} | {{ constraint.kind }} | {{ constraint.columns }} | {{ constraint.details }} |
+{% endfor %}
+
+{% endif -%}
+{% if object.indexes -%}
+{{ detail_heading }} Indexes
+
+| Name | Terms | Unique | Origin / details | Predicate |
+|---|---|---|---|---|
+{% for index in object.indexes -%}
+| {{ index.name }} | {{ index.terms }} | {{ index.unique }} | {{ index.origin }} | {{ index.predicate }} |
+{% endfor %}
+
+{% endif -%}
+{{ detail_heading }} {{ object.backend.title }}
+
+{% for fact in object.backend.facts -%}
+**{{ fact.label }}:** {{ fact.value }}
+
+{% endfor -%}
+{% for notice in object.backend.notices -%}
+{{ notice }}
+
+{% endfor -%}
+{% if object.backend.definition -%}
+{{ object.backend.definition }}
+{% endif -%}
+
+── added custom/agent/directory/trigger.md.j2 ──
+{{ heading }} {{ object.qualified_name }}
+
+{% if object.comment -%}
+{{ object.comment }}
+
+{% endif -%}
+**{{ object.event }}** on {{ object.target }}.
+
+{% for fact in object.facts -%}
+**{{ fact.label }}:** {{ fact.value }}
+
+{% endfor -%}
+{% if object.when_expression -%}
+When: {{ object.when_expression }}
+
+{% endif -%}
+{{ object.definition }}
+
+── added custom/agent/directory/view.md.j2 ──
+{{ heading }} {{ object.qualified_name }}
+
+{% if object.comment -%}
+{{ object.comment }}
+
+{% endif -%}
+{% for fact in object.facts -%}
+**{{ fact.label }}:** {{ fact.value }}
+
+{% endfor -%}
+
+| Column | Type | Nullable |
+|---|---|---|
+{% for column in object.columns -%}
+| {{ column.name }} | {{ column.data_type }} | {{ column.nullable }} |
+{% endfor %}
+
+{% if object.indexes -%}
+{{ detail_heading }} Indexes
+
+| Name | Terms | Unique | Origin / details | Predicate |
+|---|---|---|---|---|
+{% for index in object.indexes -%}
+| {{ index.name }} | {{ index.terms }} | {{ index.unique }} | {{ index.origin }} | {{ index.predicate }} |
+{% endfor %}
+
+{% endif -%}
+{{ object.definition }}
+
+── added custom/agent/single_file/backends/clickhouse/source.md.j2 ──
+{% if source.nested -%}
+## Source: `{{ source.id }}`{% if source.has_display_name %} — {{ source.name }}{% endif %}
+
+Backend: `{{ source.backend }}`
+
+{% endif -%}
+{% if source.data.namespaces -%}
+{{ source.data.section_heading }} Databases
+
+| Name | Comment |
+|---|---|
+{% for namespace in source.data.namespaces -%}
+| {{ namespace.name }} | {{ namespace.comment or "-" }} |
+{% endfor %}
+
+{% endif -%}
+{% if source.data.tables -%}
+{{ source.data.section_heading }} Tables
+
+{% for object in source.data.tables -%}
+{% set heading = source.data.object_heading -%}
+{% set detail_heading = source.data.detail_heading -%}
+{% include "table.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% if source.data.views -%}
+{{ source.data.section_heading }} Views
+
+{% for object in source.data.views -%}
+{% set heading = source.data.object_heading -%}
+{% set detail_heading = source.data.detail_heading -%}
+{% include "view.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% if source.data.functions -%}
+{{ source.data.section_heading }} Functions
+
+{% for object in source.data.functions -%}
+{% set heading = source.data.object_heading -%}
+{% include "function.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% if source.data.access_objects -%}
+{{ source.data.section_heading }} Access and workload objects
+
+{% for object in source.data.access_objects -%}
+{% set heading = source.data.object_heading -%}
+{% include "function.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+
+── added custom/agent/single_file/backends/duckdb/source.md.j2 ──
+{% if source.nested -%}
+## Source: `{{ source.id }}`{% if source.has_display_name %} — {{ source.name }}{% endif %}
+
+Backend: `{{ source.backend }}`
+
+{% endif -%}
+{% if source.data.namespaces -%}
+{{ source.data.section_heading }} Schemas
+
+| Name | Comment |
+|---|---|
+{% for namespace in source.data.namespaces -%}
+| {{ namespace.name }} | {{ namespace.comment or "-" }} |
+{% endfor %}
+
+{% endif -%}
+{% if source.data.tables -%}
+{{ source.data.section_heading }} Tables
+
+{% for object in source.data.tables -%}
+{% set heading = source.data.object_heading -%}
+{% set detail_heading = source.data.detail_heading -%}
+{% include "table.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% if source.data.views -%}
+{{ source.data.section_heading }} Views
+
+{% for object in source.data.views -%}
+{% set heading = source.data.object_heading -%}
+{% set detail_heading = source.data.detail_heading -%}
+{% include "view.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% if source.data.objects -%}
+{{ source.data.section_heading }} Types, Sequences, Functions, and Extensions
+
+{% for object in source.data.objects -%}
+{% set heading = source.data.object_heading -%}
+{% include "function.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+
+── added custom/agent/single_file/backends/mariadb/source.md.j2 ──
+{% if source.nested -%}
+## Source: `{{ source.id }}`{% if source.has_display_name %} — {{ source.name }}{% endif %}
+
+Backend: `{{ source.backend }}`
+
+{% endif -%}
+{% if source.data.namespaces -%}
+{{ source.data.section_heading }} Schemas
+
+| Name | Details |
+|---|---|
+{% for namespace in source.data.namespaces -%}
+| {{ namespace.name }} | {{ namespace.comment or "-" }} |
+{% endfor %}
+
+{% endif -%}
+{% if source.data.tables -%}
+{{ source.data.section_heading }} Tables
+
+{% for object in source.data.tables -%}
+{% set heading = source.data.object_heading -%}
+{% set detail_heading = source.data.detail_heading -%}
+{% include "table.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% if source.data.views -%}
+{{ source.data.section_heading }} Views
+
+{% for object in source.data.views -%}
+{% set heading = source.data.object_heading -%}
+{% set detail_heading = source.data.detail_heading -%}
+{% include "view.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% if source.data.triggers -%}
+{{ source.data.section_heading }} Triggers
+
+{% for object in source.data.triggers -%}
+{% set heading = source.data.object_heading -%}
+{% include "trigger.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% if source.data.functions -%}
+{{ source.data.section_heading }} Routines, Sequences, and Events
+
+{% for object in source.data.functions -%}
+{% set heading = source.data.object_heading -%}
+{% include "function.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+
+── added custom/agent/single_file/backends/mysql/source.md.j2 ──
+{% if source.nested -%}
+## Source: `{{ source.id }}`{% if source.has_display_name %} — {{ source.name }}{% endif %}
+
+Backend: `{{ source.backend }}`
+
+{% endif -%}
+{% if source.data.namespaces -%}
+{{ source.data.section_heading }} Schemas
+
+| Name | Details |
+|---|---|
+{% for namespace in source.data.namespaces -%}
+| {{ namespace.name }} | {{ namespace.comment or "-" }} |
+{% endfor %}
+
+{% endif -%}
+{% if source.data.tables -%}
+{{ source.data.section_heading }} Tables
+
+{% for object in source.data.tables -%}
+{% set heading = source.data.object_heading -%}
+{% set detail_heading = source.data.detail_heading -%}
+{% include "table.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% if source.data.views -%}
+{{ source.data.section_heading }} Views
+
+{% for object in source.data.views -%}
+{% set heading = source.data.object_heading -%}
+{% set detail_heading = source.data.detail_heading -%}
+{% include "view.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% if source.data.triggers -%}
+{{ source.data.section_heading }} Triggers
+
+{% for object in source.data.triggers -%}
+{% set heading = source.data.object_heading -%}
+{% include "trigger.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% if source.data.routines -%}
+{{ source.data.section_heading }} Routines
+
+{% for object in source.data.routines -%}
+{% set heading = source.data.object_heading -%}
+{% include "function.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% if source.data.events -%}
+{{ source.data.section_heading }} Events
+
+{% for object in source.data.events -%}
+{% set heading = source.data.object_heading -%}
+{% include "function.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% for section in [
+    ("Libraries", source.data.libraries),
+    ("Servers", source.data.servers),
+    ("Spatial Reference Systems", source.data.spatial_reference_systems),
+    ("Tablespaces", source.data.tablespaces),
+    ("Resource Groups", source.data.resource_groups),
+    ("Loadable Functions", source.data.loadable_functions),
+    ("Plugins", source.data.plugins),
+    ("Components", source.data.components),
+    ("Accounts", source.data.accounts),
+    ("Role Grants", source.data.role_grants),
+    ("Default Roles", source.data.default_roles),
+    ("Privileges", source.data.privileges)
+] -%}
+{% if section[1] -%}
+{{ source.data.section_heading }} {{ section[0] }}
+
+{% for object in section[1] -%}
+{% set heading = source.data.object_heading -%}
+{% include "function.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% endfor -%}
+
+── added custom/agent/single_file/backends/postgres/source.md.j2 ──
+{% if source.nested -%}
+## Source: `{{ source.id }}`{% if source.has_display_name %} — {{ source.name }}{% endif %}
+
+Backend: `{{ source.backend }}`
+
+{% endif -%}
+{{ source.data.section_heading }} Database
+
+{% set object = source.data.database -%}
+{% set heading = source.data.object_heading -%}
+{% include "function.md.j2" %}
+
+{% if source.data.cluster_databases -%}
+{{ source.data.section_heading }} Cluster Databases
+
+{% for object in source.data.cluster_databases -%}
+{% set heading = source.data.object_heading -%}
+{% include "function.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% if source.data.tablespaces -%}
+{{ source.data.section_heading }} Tablespaces
+
+{% for object in source.data.tablespaces -%}
+{% set heading = source.data.object_heading -%}
+{% include "function.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% if source.data.namespaces -%}
+{{ source.data.section_heading }} Namespaces
+
+| Name | Owner | Comment |
+|---|---|---|
+{% for namespace in source.data.namespaces -%}
+| {{ namespace.name }} | {{ namespace.owner }} | {{ namespace.comment or "-" }} |
+{% endfor %}
+
+{% endif -%}
+{% if source.data.enums -%}
+{{ source.data.section_heading }} Enum Types
+
+| Type | Owner | Values | Comment |
+|---|---|---|---|
+{% for enum in source.data.enums -%}
+| {{ enum.qualified_name }} | {{ enum.owner }} | {{ enum.values }} | {{ enum.comment or "-" }} |
+{% endfor %}
+
+{% endif -%}
+{% if source.data.composite_types -%}
+{{ source.data.section_heading }} Composite Types
+
+{% for object in source.data.composite_types -%}
+{% set heading = source.data.object_heading -%}
+{% include "function.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% if source.data.domains -%}
+{{ source.data.section_heading }} Domains
+
+{% for object in source.data.domains -%}
+{% set heading = source.data.object_heading -%}
+{% include "function.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% if source.data.base_types -%}
+{{ source.data.section_heading }} Base and Shell Types
+
+{% for object in source.data.base_types -%}
+{% set heading = source.data.object_heading -%}
+{% include "function.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% if source.data.range_types -%}
+{{ source.data.section_heading }} Range and Multirange Types
+
+{% for object in source.data.range_types -%}
+{% set heading = source.data.object_heading -%}
+{% include "function.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% if source.data.sequences -%}
+{{ source.data.section_heading }} Sequences
+
+{% for object in source.data.sequences -%}
+{% set heading = source.data.object_heading -%}
+{% include "function.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% if source.data.tables -%}
+{{ source.data.section_heading }} Tables
+
+{% for object in source.data.tables -%}
+{% set heading = source.data.object_heading -%}
+{% set detail_heading = source.data.detail_heading -%}
+{% include "table.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% if source.data.views -%}
+{{ source.data.section_heading }} Views
+
+{% for object in source.data.views -%}
+{% set heading = source.data.object_heading -%}
+{% set detail_heading = source.data.detail_heading -%}
+{% include "view.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% if source.data.triggers -%}
+{{ source.data.section_heading }} Triggers
+
+{% for object in source.data.triggers -%}
+{% set heading = source.data.object_heading -%}
+{% include "trigger.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% if source.data.functions -%}
+{{ source.data.section_heading }} Functions
+
+{% for object in source.data.functions -%}
+{% set heading = source.data.object_heading -%}
+{% include "function.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% if source.data.procedures -%}
+{{ source.data.section_heading }} Procedures
+
+{% for object in source.data.procedures -%}
+{% set heading = source.data.object_heading -%}
+{% include "function.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% if source.data.aggregates -%}
+{{ source.data.section_heading }} Aggregates
+
+{% for object in source.data.aggregates -%}
+{% set heading = source.data.object_heading -%}
+{% include "function.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% if source.data.casts -%}
+{{ source.data.section_heading }} Casts
+
+{% for object in source.data.casts -%}
+{% set heading = source.data.object_heading -%}
+{% include "function.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% if source.data.conversions -%}
+{{ source.data.section_heading }} Encoding Conversions
+
+{% for object in source.data.conversions -%}
+{% set heading = source.data.object_heading -%}
+{% include "function.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% if source.data.operators -%}
+{{ source.data.section_heading }} Operators
+
+{% for object in source.data.operators -%}
+{% set heading = source.data.object_heading -%}
+{% include "function.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% if source.data.operator_families -%}
+{{ source.data.section_heading }} Operator Families
+
+{% for object in source.data.operator_families -%}
+{% set heading = source.data.object_heading -%}
+{% include "function.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% if source.data.operator_classes -%}
+{{ source.data.section_heading }} Operator Classes
+
+{% for object in source.data.operator_classes -%}
+{% set heading = source.data.object_heading -%}
+{% include "function.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% if source.data.access_methods -%}
+{{ source.data.section_heading }} Access Methods
+
+{% for object in source.data.access_methods -%}
+{% set heading = source.data.object_heading -%}
+{% include "function.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% if source.data.languages -%}
+{{ source.data.section_heading }} Procedural Languages
+
+{% for object in source.data.languages -%}
+{% set heading = source.data.object_heading -%}
+{% include "function.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% if source.data.transforms -%}
+{{ source.data.section_heading }} Transforms
+
+{% for object in source.data.transforms -%}
+{% set heading = source.data.object_heading -%}
+{% include "function.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% for pair in [("Rewrite Rules", source.data.rules), ("Event Triggers", source.data.event_triggers), ("Extended Statistics", source.data.statistics)] -%}
+{% if pair[1] -%}
+{{ source.data.section_heading }} {{ pair[0] }}
+
+{% for object in pair[1] -%}
+{% set heading = source.data.object_heading -%}
+{% include "function.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% endfor -%}
+{% for pair in [("Foreign-Data Wrappers", source.data.foreign_data_wrappers), ("Foreign Servers", source.data.foreign_servers), ("User Mappings", source.data.user_mappings)] -%}
+{% if pair[1] -%}
+{{ source.data.section_heading }} {{ pair[0] }}
+
+{% for object in pair[1] -%}
+{% set heading = source.data.object_heading -%}
+{% include "function.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% endfor -%}
+{% for pair in [("Text Search Parsers", source.data.text_search_parsers), ("Text Search Templates", source.data.text_search_templates), ("Text Search Dictionaries", source.data.text_search_dictionaries), ("Text Search Configurations", source.data.text_search_configurations)] -%}
+{% if pair[1] -%}
+{{ source.data.section_heading }} {{ pair[0] }}
+
+{% for object in pair[1] -%}
+{% set heading = source.data.object_heading -%}
+{% include "function.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% endfor -%}
+{% if source.data.publications -%}
+{{ source.data.section_heading }} Publications
+
+{% for object in source.data.publications -%}
+{% set heading = source.data.object_heading -%}
+{% include "function.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% if source.data.subscriptions -%}
+{{ source.data.section_heading }} Subscriptions
+
+{% for object in source.data.subscriptions -%}
+{% set heading = source.data.object_heading -%}
+{% include "function.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% if source.data.roles -%}
+{{ source.data.section_heading }} Roles
+
+{% for object in source.data.roles -%}
+{% set heading = source.data.object_heading -%}
+{% include "function.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% if source.data.role_database_settings -%}
+{{ source.data.section_heading }} Role Database Settings
+
+{% for object in source.data.role_database_settings -%}
+{% set heading = source.data.object_heading -%}
+{% include "function.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% for pair in [("Object Privileges", source.data.privileges), ("Default Privileges", source.data.default_privileges), ("Security Labels", source.data.security_labels), ("Large Objects", source.data.large_objects)] -%}
+{% if pair[1] -%}
+{{ source.data.section_heading }} {{ pair[0] }}
+
+{% for object in pair[1] -%}
+{% set heading = source.data.object_heading -%}
+{% include "function.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% endfor -%}
+{% if source.data.collations -%}
+{{ source.data.section_heading }} Collations
+
+{% for object in source.data.collations -%}
+{% set heading = source.data.object_heading -%}
+{% include "function.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% if source.data.extensions -%}
+{{ source.data.section_heading }} Extensions
+
+{% for object in source.data.extensions -%}
+{% set heading = source.data.object_heading -%}
+{% include "function.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+
+── added custom/agent/single_file/backends/sqlite/source.md.j2 ──
+{% if source.nested -%}
+## Source: `{{ source.id }}`{% if source.has_display_name %} — {{ source.name }}{% endif %}
+
+Backend: `{{ source.backend }}`
+
+{% endif -%}
+{% if source.data.namespaces -%}
+{{ source.data.section_heading }} Namespaces
+
+| Name | Comment |
+|---|---|
+{% for namespace in source.data.namespaces -%}
+| {{ namespace.name }} | {{ namespace.comment or "-" }} |
+{% endfor %}
+
+{% endif -%}
+{% if source.data.tables -%}
+{{ source.data.section_heading }} Tables
+
+{% for object in source.data.tables -%}
+{% set heading = source.data.object_heading -%}
+{% set detail_heading = source.data.detail_heading -%}
+{% include "table.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% if source.data.views -%}
+{{ source.data.section_heading }} Views
+
+{% for object in source.data.views -%}
+{% set heading = source.data.object_heading -%}
+{% set detail_heading = source.data.detail_heading -%}
+{% include "view.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+{% if source.data.triggers -%}
+{{ source.data.section_heading }} Triggers
+
+{% for object in source.data.triggers -%}
+{% set heading = source.data.object_heading -%}
+{% include "trigger.md.j2" %}
+
+{% endfor -%}
+{% endif -%}
+
+── added custom/agent/single_file/database.md.j2 ──
+{% if context.sources | length == 1 -%}
+# Database: {{ context.sources[0].name }}
+
+{% else -%}
+# Database Context
+
+{% endif -%}
+{% for source in context.sources -%}
+{% include source.single_file_template -%}
+{% endfor -%}

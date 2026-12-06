@@ -17,6 +17,12 @@ postgres-integration = { max-threads = 1 }
 clickhouse-integration = { max-threads = 1 }
 mysql-integration = { max-threads = 1 }
 mariadb-integration = { max-threads = 1 }
+okf-interop = { max-threads = 1 }
+
+[[profile.default.overrides]]
+filter = "binary(=okf_interop)"
+test-group = "okf-interop"
+slow-timeout = { period = "120s", terminate-after = 3 }
 
 [[profile.default.overrides]]
 filter = "binary(=postgres)"

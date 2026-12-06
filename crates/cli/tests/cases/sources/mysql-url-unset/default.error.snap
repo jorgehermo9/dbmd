@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: A mysql source whose URL variable is unset fails before connecting
+input_file: crates/cli/tests/cases/sources/mysql-url-unset/case.toml
+---
+error: required environment variable `MYSQL_URL` is not set

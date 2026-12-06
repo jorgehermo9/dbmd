@@ -1,0 +1,13 @@
+summary = "A one-off render can print to standard output"
+interface = "cli"
+
+[[source]]
+id = "app"
+backend = "sqlite"
+schema_dir = "schema/app"
+path = "app.db"
+
+[[command]]
+name = "render"
+args = ["render", "--backend", "sqlite", "--path", "app.db", "--stdout"]
+status = 0

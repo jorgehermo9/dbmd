@@ -47,7 +47,7 @@ Before introspection, render validates:
 - Non-empty source selection.
 - Required environment variables.
 - Backend-specific connection fields.
-- Layout and destination compatibility.
+- Format and destination compatibility, including exact external versions.
 - Template root, selected profile, and required entrypoints.
 - Output path safety.
 
@@ -59,12 +59,17 @@ The [multiple-sources specification](multi-source.md#selection) owns source iden
 
 ## Output destinations
 
-`--stdout` is valid only when the resolved layout produces one file. It does not change the selected layout.
+`--stdout` is valid only when the resolved artifact is one native dbmd file. It
+does not change the selected format or physical shape.
 
 Without `--stdout`, render writes to the resolved output path:
 
-- `single_file` renders one Markdown file.
-- `directory` renders a complete dbmd-owned directory tree.
+- A native file destination renders one Markdown file.
+- A native directory destination renders a complete object-oriented tree.
+- An OKF destination renders a versioned, source-nested directory bundle.
+
+The [artifact-format specification](artifact-formats.md) owns each format's
+configuration, compatibility, and organization rules.
 
 Missing parent directories are created after path validation.
 
@@ -105,7 +110,10 @@ settings; MySQL functional/invisible indexes and generated columns; MariaDB
 sequences and system-versioned tables; and DuckDB attached catalogs, macros,
 types, sequences, and extensions.
 
-Committed Markdown excludes timestamps, hashes, dbmd versions, and generated-by headers by default. Source identity appears as schema context when multiple sources require disambiguation.
+Committed artifacts exclude timestamps, hashes, dbmd versions, and generated-by
+headers by default. The required external OKF version is the only default
+format metadata. Source identity appears as schema context when the selected
+format requires disambiguation or stable nesting.
 
 ## Determinism
 

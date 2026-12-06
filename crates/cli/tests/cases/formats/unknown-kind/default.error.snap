@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: An unknown artifact format kind is rejected
+input_file: crates/cli/tests/cases/formats/unknown-kind/case.toml
+---
+error: project configuration has an invalid field value at line 6, column 19

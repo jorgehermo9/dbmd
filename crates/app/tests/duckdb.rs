@@ -40,8 +40,9 @@ extension_directory = "extensions"
 path = "warehouse.duckdb"
 read_only = true
 
-[output]
-path = "DATABASE.md"
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 "#,
     )
     .expect("DuckDB project config should be written");

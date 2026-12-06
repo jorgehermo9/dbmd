@@ -1,0 +1,17 @@
+---
+source: crates/cli/tests/cases.rs
+description: The CLI renders authored knowledge for a configuration in a subdirectory with several sources
+info:
+  program: dbmd
+  args:
+    - render
+    - "--config"
+    - dbmd.okf.toml
+input_file: crates/cli/tests/cases/knowledge/cli-nested-multi-source/case.toml
+---
+success: true
+exit_code: 0
+----- stdout -----
+Rendered 2 source(s) to ./database.okf (4467 bytes)
+
+----- stderr -----

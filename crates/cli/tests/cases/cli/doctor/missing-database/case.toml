@@ -1,0 +1,7 @@
+summary = "doctor --connect reports a database that cannot be opened"
+interface = "cli"
+
+[[command]]
+name = "doctor"
+args = ["doctor", "--connect"]
+status = 1

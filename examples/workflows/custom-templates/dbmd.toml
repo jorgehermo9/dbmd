@@ -3,10 +3,11 @@ display_name = "Templated application database"
 backend = "sqlite"
 path = "runtime/app.db"
 
-[output]
-path = "DATABASE.md"
+[artifact]
 sources = ["app"]
 profile = "agent"
+format = { kind = "dbmd" }
+destination = { file = "DATABASE.md" }
 
 [templates]
 dir = "templates/dbmd"

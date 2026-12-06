@@ -1,5 +1,9 @@
 //! Shared RAII infrastructure for integration and end-to-end tests.
 
+#[cfg(feature = "cases")]
+pub mod cases;
+pub mod tree;
+
 use std::{
     error::Error,
     fs,

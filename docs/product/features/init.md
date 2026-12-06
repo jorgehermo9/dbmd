@@ -15,7 +15,7 @@ The command creates `dbmd.toml` when no project configuration exists. It should:
 - Detect an obvious local SQLite database only when discovery is unambiguous.
 - Otherwise generate an example source that requires explicit user editing.
 - Reference secrets through environment variables.
-- Default to `DATABASE.md`, the `agent` profile, and `single_file` layout.
+- Default to unversioned native dbmd, `{ file = "DATABASE.md" }`, and the `agent` profile.
 - Explain what was created and the next `dbmd render` command.
 
 It must not silently overwrite an existing config. Base initialization has no
@@ -64,6 +64,6 @@ The generated guidance tells agents:
 - To treat `dbmd verify` failure as a request to regenerate and review changes.
 - Not to edit generated artifacts manually.
 
-Generating the snippet only parses the configured output field, preserves any
+Generating the snippet only parses the configured artifact destination, preserves any
 `${NAME}` reference literally, and never requires database credentials or
 expanded environment values.

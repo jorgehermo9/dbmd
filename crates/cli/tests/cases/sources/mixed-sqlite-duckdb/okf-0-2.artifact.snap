@@ -1,0 +1,293 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: SQLite and DuckDB sources render together
+input_file: crates/cli/tests/cases/sources/mixed-sqlite-duckdb/case.toml
+---
+── app/index.md ──
+# app
+
+- [tables](tables/index.md)
+- [views](views/index.md)
+
+── app/tables/index.md ──
+# app/tables
+
+- [main.orders](main.orders.md)
+- [main.users](main.users.md)
+
+── app/tables/main.orders.md ──
+---
+type: "SQLite Table"
+title: "main.orders"
+sources:
+  -
+    resource: "Catalog metadata from configured dbmd source app (sqlite)"
+    id: "dbmd-catalog"
+    title: "sqlite catalog"
+generated:
+  by: "dbmd/0.1.0"
+"dbmd_content_sha256": "09a810c0f96e5cfd18585e30e3358af2c3e90585d21e36f498dd6d43e6508d4c"
+---
+
+# `main.orders`
+
+## Columns
+
+| Column | Type | Nullable | Default | Notes |
+|---|---|---|---|---|
+| `id` | `INTEGER` | no | - |  |
+| `user_id` | `INTEGER` | no | - |  |
+| `total_cents` | `INTEGER` | no | - |  |
+
+
+## Constraints
+
+| Name | Kind | Columns | Details |
+|---|---|---|---|
+| - | `primary_key` | `id` | - |
+| - | `not_null` | `user_id` | - |
+| - | `foreign_key` | `user_id` | references `main.users(id)`; update `no_action`, delete `no_action`; not deferrable |
+| - | `not_null` | `total_cents` | - |
+| - | `check` | `total_cents` | `total_cents >= 0` |
+
+
+## Indexes
+
+| Name | Terms | Unique | Origin / details | Predicate |
+|---|---|---|---|---|
+| `orders_by_user` | `user_id` ascending collate `BINARY` | no | `create_index` | - |
+
+
+## SQLite
+
+**Kind:** `ordinary`
+
+```sql
+CREATE TABLE orders (
+    id INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users (id),
+    total_cents INTEGER NOT NULL CHECK (total_cents >= 0)
+)
+```
+
+## Relationships
+
+- References: [main.users](main.users.md)
+
+── app/tables/main.users.md ──
+---
+type: "SQLite Table"
+title: "main.users"
+sources:
+  -
+    resource: "Catalog metadata from configured dbmd source app (sqlite)"
+    id: "dbmd-catalog"
+    title: "sqlite catalog"
+generated:
+  by: "dbmd/0.1.0"
+"dbmd_content_sha256": "32ff673dc75fc8855877c878a240d1b75d10afc3bb51040ed059af16879fe183"
+---
+
+# `main.users`
+
+## Columns
+
+| Column | Type | Nullable | Default | Notes |
+|---|---|---|---|---|
+| `id` | `INTEGER` | no | - |  |
+| `email` | `TEXT` | no | - |  |
+
+
+## Constraints
+
+| Name | Kind | Columns | Details |
+|---|---|---|---|
+| - | `primary_key` | `id` | - |
+| - | `not_null` | `email` | - |
+| - | `unique` | `email` | - |
+
+
+## Indexes
+
+| Name | Terms | Unique | Origin / details | Predicate |
+|---|---|---|---|---|
+| `sqlite_autoindex_users_1` | `email` ascending collate `BINARY` | yes | `unique_constraint` | - |
+
+
+## SQLite
+
+**Kind:** `ordinary`
+
+```sql
+CREATE TABLE users (
+    id INTEGER PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE
+)
+```
+
+── app/views/index.md ──
+# app/views
+
+- [main.order\_totals](main.order_totals.md)
+
+── app/views/main.order_totals.md ──
+---
+type: "SQLite View"
+title: "main.order_totals"
+sources:
+  -
+    resource: "Catalog metadata from configured dbmd source app (sqlite)"
+    id: "dbmd-catalog"
+    title: "sqlite catalog"
+generated:
+  by: "dbmd/0.1.0"
+"dbmd_content_sha256": "5f855c303a95f04a0981e03274beb3d29e22c6589098797507fddd0e18cead24"
+---
+
+# `main.order_totals`
+
+| Column | Type | Nullable |
+|---|---|---|
+| `user_id` | `INTEGER` | unknown |
+| `total_cents` | `` | unknown |
+
+
+```sql
+CREATE VIEW order_totals AS
+SELECT user_id, sum(total_cents) AS total_cents FROM orders GROUP BY user_id
+```
+
+── index.md ──
+---
+okf_version: "0.2"
+---
+
+# Database Context
+
+- [app (sqlite)](app/index.md)
+- [warehouse (duckdb)](warehouse/index.md)
+
+── warehouse/index.md ──
+# warehouse
+
+- [objects](objects/index.md)
+- [tables](tables/index.md)
+- [views](views/index.md)
+
+── warehouse/objects/extensions.core_functions.md ──
+---
+type: "DuckDB Extension"
+title: "core_functions"
+description: "Core function library"
+sources:
+  -
+    resource: "Catalog metadata from configured dbmd source warehouse (duckdb)"
+    id: "dbmd-catalog"
+    title: "duckdb catalog"
+generated:
+  by: "dbmd/0.1.0"
+"dbmd_content_sha256": "91c8be9e78f8391ed83c7f5706c72676bb09a1593644c3e00d2a0273b51aef73"
+---
+
+# `core_functions`
+
+Core function library
+
+**Kind:** `extension`
+
+**Loaded:** yes
+
+**Installed:** yes
+
+**Version:** `-`
+
+**Aliases:** `-`
+
+**Install mode:** `statically linked`
+
+**Installed from:** `-`
+
+
+── warehouse/objects/index.md ──
+# warehouse/objects
+
+- [core\_functions](extensions.core_functions.md) - Core function library
+
+── warehouse/tables/index.md ──
+# warehouse/tables
+
+- [warehouse.main.events](warehouse%252Emain.events.md)
+
+── warehouse/tables/warehouse%2Emain.events.md ──
+---
+type: "DuckDB Table"
+title: "warehouse.main.events"
+sources:
+  -
+    resource: "Catalog metadata from configured dbmd source warehouse (duckdb)"
+    id: "dbmd-catalog"
+    title: "duckdb catalog"
+generated:
+  by: "dbmd/0.1.0"
+"dbmd_content_sha256": "123554db3fbf7925f7fdcbad3bf9353ccf5a0bb1b2a122c1009541b6a87bd732"
+---
+
+# `warehouse.main.events`
+
+## Columns
+
+| Column | Type | Nullable | Default | Notes |
+|---|---|---|---|---|
+| `id` | `BIGINT` | no | - |  |
+| `kind` | `VARCHAR` | no | - |  |
+| `occurred_at` | `TIMESTAMP` | no | - |  |
+
+
+## Constraints
+
+| Name | Kind | Columns | Details |
+|---|---|---|---|
+| `events_id_pkey` | `primary key` | `id` | `PRIMARY KEY(id)` |
+| `events_kind_not_null` | `not null` | `kind` | `NOT NULL` |
+| `events_occurred_at_not_null` | `not null` | `occurred_at` | `NOT NULL` |
+| `events_id_not_null` | `not null` | `id` | `NOT NULL` |
+
+
+## DuckDB
+
+**Temporary:** no
+
+```sql
+CREATE TABLE events(id BIGINT PRIMARY KEY, kind VARCHAR NOT NULL, occurred_at TIMESTAMP NOT NULL);
+```
+
+── warehouse/views/index.md ──
+# warehouse/views
+
+- [warehouse.main.event\_kinds](warehouse%252Emain.event_kinds.md)
+
+── warehouse/views/warehouse%2Emain.event_kinds.md ──
+---
+type: "DuckDB View"
+title: "warehouse.main.event_kinds"
+sources:
+  -
+    resource: "Catalog metadata from configured dbmd source warehouse (duckdb)"
+    id: "dbmd-catalog"
+    title: "duckdb catalog"
+generated:
+  by: "dbmd/0.1.0"
+"dbmd_content_sha256": "7e231b06a89dd5736ab4397fba798474ac5a1c20b03760354dad0c5c7f50e9e1"
+---
+
+# `warehouse.main.event_kinds`
+
+**Temporary:** no
+
+| Column | Type | Nullable |
+|---|---|---|
+
+
+```sql
+CREATE VIEW event_kinds AS SELECT kind, count_star() AS events FROM events GROUP BY kind;
+```

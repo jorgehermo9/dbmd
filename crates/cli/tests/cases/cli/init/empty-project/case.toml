@@ -1,0 +1,7 @@
+summary = "init writes a starter configuration when no database is detected"
+interface = "cli"
+
+[[command]]
+name = "init"
+args = ["init"]
+status = 0

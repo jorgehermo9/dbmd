@@ -1,0 +1,64 @@
+---
+source: crates/render/tests/okf.rs
+expression: tree.to_snapshot()
+---
+── app/index.md ──
+# app
+
+- [tables](tables/index.md)
+
+── app/tables/index.md ──
+# app/tables
+
+- [main.orders](main.orders.md) - One row per order.
+- [main.users](main.users.md)
+
+── app/tables/main.orders.md ──
+---
+type: "SQLite Table"
+title: "main.orders"
+description: "One row per order."
+sources:
+  -
+    resource: "Catalog metadata from configured dbmd source app (sqlite)"
+    id: "dbmd-catalog"
+    title: "sqlite catalog"
+generated:
+  by: "dbmd/0.1.0"
+"dbmd_content_sha256": "1d821f7016c170cad8a100b4ce3f783edc1b217fef38c877feef2f923e71f87e"
+---
+
+# orders
+
+Columns and constraints.
+
+## Relationships
+
+- References: [main.users](main.users.md)
+
+── app/tables/main.users.md ──
+---
+type: "SQLite Table"
+title: "main.users"
+sources:
+  -
+    resource: "Catalog metadata from configured dbmd source app (sqlite)"
+    id: "dbmd-catalog"
+    title: "sqlite catalog"
+generated:
+  by: "dbmd/0.1.0"
+"dbmd_content_sha256": "d33e5bd2f84841cab6b86757b77a76636ff5817090f7c8ccba6822d00e60d05e"
+---
+
+# users
+
+User identities.
+
+── index.md ──
+---
+okf_version: "0.2"
+---
+
+# Database Context
+
+- [app (sqlite)](app/index.md)

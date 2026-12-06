@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: A missing configuration file is reported
+input_file: crates/cli/tests/cases/cli/render/missing-config/case.toml
+---
+(no filesystem changes)

@@ -121,7 +121,14 @@ schema_dir = "schema/app"
 
 [[example]]
 path = "workflows/canonical-lifecycle"
-drift_check = true
+
+[[example.source]]
+id = "app"
+backend = "sqlite"
+schema_dir = "schema/app"
+
+[[example]]
+path = "workflows/okf"
 
 [[example.source]]
 id = "app"

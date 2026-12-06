@@ -1,0 +1,124 @@
+---
+source: crates/backends/postgres/tests/postgres.rs
+expression: semantic_manifest(&context)
+---
+- description: ~
+  path: database/database.dbmd_test_192898e476ea50ed.md
+  relationships: []
+  title: dbmd_test_192898e476ea50ed
+  type: PostgreSQL Database
+- description: ~
+  path: cluster-databases/database.dbmd_test_192898e476ea50ed.md
+  relationships: []
+  title: dbmd_test_192898e476ea50ed
+  type: PostgreSQL Database
+- description: default administrative connection database
+  path: cluster-databases/database.postgres.md
+  relationships: []
+  title: postgres
+  type: PostgreSQL Database
+- description: unmodifiable empty database
+  path: cluster-databases/database.template0.md
+  relationships: []
+  title: template0
+  type: PostgreSQL Database
+- description: default template for new databases
+  path: cluster-databases/database.template1.md
+  relationships: []
+  title: template1
+  type: PostgreSQL Database
+- description: Cluster fixture default tablespace
+  path: tablespaces/tablespace.pg_default.md
+  relationships: []
+  title: pg_default
+  type: PostgreSQL Tablespace
+- description: ~
+  path: tablespaces/tablespace.pg_global.md
+  relationships: []
+  title: pg_global
+  type: PostgreSQL Tablespace
+- description: Cluster fixture login role
+  path: roles/role.dbmd_cluster_app.md
+  relationships: []
+  title: dbmd_cluster_app
+  type: PostgreSQL Role
+- description: Cluster fixture read capability
+  path: roles/role.dbmd_cluster_reader.md
+  relationships: []
+  title: dbmd_cluster_reader
+  type: PostgreSQL Role
+- description: ~
+  path: role-database-settings/dbmd_test_192898e476ea50ed.dbmd_cluster_app.md
+  relationships: []
+  title: dbmd_cluster_app in dbmd_test_192898e476ea50ed
+  type: PostgreSQL Role Setting
+- description: ~
+  path: privileges/database.template0-postgres-PUBLIC-CONNECT.md
+  relationships: []
+  title: database template0 → PUBLIC CONNECT
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/database.template0-postgres-postgres-CREATE.md
+  relationships: []
+  title: database template0 → postgres CREATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/database.template0-postgres-postgres-CONNECT.md
+  relationships: []
+  title: database template0 → postgres CONNECT
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/database.template0-postgres-postgres-TEMPORARY.md
+  relationships: []
+  title: database template0 → postgres TEMPORARY
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/database.template1-postgres-PUBLIC-CONNECT.md
+  relationships: []
+  title: database template1 → PUBLIC CONNECT
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/database.template1-postgres-postgres-CREATE.md
+  relationships: []
+  title: database template1 → postgres CREATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/database.template1-postgres-postgres-CONNECT.md
+  relationships: []
+  title: database template1 → postgres CONNECT
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/database.template1-postgres-postgres-TEMPORARY.md
+  relationships: []
+  title: database template1 → postgres TEMPORARY
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/schema.public-pg_database_owner-PUBLIC-USAGE.md
+  relationships: []
+  title: schema public → PUBLIC USAGE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/schema.public-pg_database_owner-pg_database_owner-USAGE.md
+  relationships: []
+  title: schema public → pg_database_owner USAGE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/schema.public-pg_database_owner-pg_database_owner-CREATE.md
+  relationships: []
+  title: schema public → pg_database_owner CREATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/tablespace.pg_default-postgres-dbmd_cluster_reader-CREATE.md
+  relationships: []
+  title: tablespace pg_default → dbmd_cluster_reader CREATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/tablespace.pg_default-postgres-postgres-CREATE.md
+  relationships: []
+  title: tablespace pg_default → postgres CREATE
+  type: PostgreSQL Privilege
+- description: PL/pgSQL procedural language
+  path: extensions/extensions.plpgsql.md
+  relationships: []
+  title: plpgsql
+  type: PostgreSQL Extension

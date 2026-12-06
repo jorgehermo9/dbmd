@@ -1,0 +1,18 @@
+summary = "Artifact source selection excludes unselected sources and orders the rest"
+interface = "library"
+expect = "artifact"
+
+[[source]]
+id = "app"
+backend = "sqlite"
+schema_dir = "schema/app"
+
+[[source]]
+id = "analytics"
+backend = "sqlite"
+schema_dir = "schema/analytics"
+
+[[source]]
+id = "warehouse"
+backend = "duckdb"
+schema_dir = "schema/warehouse"

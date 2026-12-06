@@ -1,0 +1,3 @@
+[sources.db]
+backend = "mariadb"
+url = "${MARIADB_URL}"

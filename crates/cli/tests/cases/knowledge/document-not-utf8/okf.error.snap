@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: An authored document that is not UTF-8 is rejected
+input_file: crates/cli/tests/cases/knowledge/document-not-utf8/case.toml
+---
+error: OKF input `[PROJECT]/knowledge/active.md` must contain valid UTF-8 text

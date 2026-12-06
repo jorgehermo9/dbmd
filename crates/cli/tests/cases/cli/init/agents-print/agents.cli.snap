@@ -1,0 +1,20 @@
+---
+source: crates/cli/tests/cases.rs
+description: init agents prints the guidance snippet
+info:
+  program: dbmd
+  args:
+    - init
+    - agents
+input_file: crates/cli/tests/cases/cli/init/agents-print/case.toml
+---
+success: true
+exit_code: 0
+----- stdout -----
+<!-- dbmd:begin -->
+## Database documentation
+
+Read the generated artifact at ` DATABASE.md ` before reconstructing database schema state from migrations. Prefer that artifact for structural questions when `dbmd verify` is expected to be current. When freshness is uncertain, run or request `dbmd verify`. If verification fails, run `dbmd render` and review the generated changes. Do not edit the generated artifact manually. Query a live database only when the artifact cannot answer an operational or data question.
+<!-- dbmd:end -->
+
+----- stderr -----

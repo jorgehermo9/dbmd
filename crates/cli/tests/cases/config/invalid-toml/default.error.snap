@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: Malformed configuration TOML reports its line and column
+input_file: crates/cli/tests/cases/config/invalid-toml/case.toml
+---
+error: project configuration has invalid TOML syntax at line 1, column 13

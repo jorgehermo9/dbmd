@@ -1,0 +1,112 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: A project template directory replaces the embedded templates
+input_file: crates/cli/tests/cases/config/templates-dir/case.toml
+---
+── DATABASE.md ──
+<!-- Rendered with project templates. -->
+# Database: `app`
+
+## Namespaces
+
+| Name | Comment |
+|---|---|
+| `main` | - |
+
+
+## Tables
+
+### `main.orders`
+
+#### Columns
+
+| Column | Type | Nullable | Default | Notes |
+|---|---|---|---|---|
+| `id` | `INTEGER` | no | - |  |
+| `user_id` | `INTEGER` | no | - |  |
+| `total_cents` | `INTEGER` | no | - |  |
+
+
+#### Constraints
+
+| Name | Kind | Columns | Details |
+|---|---|---|---|
+| - | `primary_key` | `id` | - |
+| - | `not_null` | `user_id` | - |
+| - | `foreign_key` | `user_id` | references `main.users(id)`; update `no_action`, delete `no_action`; not deferrable |
+| - | `not_null` | `total_cents` | - |
+| - | `check` | `total_cents` | `total_cents >= 0` |
+
+
+#### Indexes
+
+| Name | Terms | Unique | Origin / details | Predicate |
+|---|---|---|---|---|
+| `orders_by_user` | `user_id` ascending collate `BINARY` | no | `create_index` | - |
+
+
+#### SQLite
+
+**Kind:** `ordinary`
+
+```sql
+CREATE TABLE orders (
+    id INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users (id),
+    total_cents INTEGER NOT NULL CHECK (total_cents >= 0)
+)
+```
+
+
+### `main.users`
+
+#### Columns
+
+| Column | Type | Nullable | Default | Notes |
+|---|---|---|---|---|
+| `id` | `INTEGER` | no | - |  |
+| `email` | `TEXT` | no | - |  |
+
+
+#### Constraints
+
+| Name | Kind | Columns | Details |
+|---|---|---|---|
+| - | `primary_key` | `id` | - |
+| - | `not_null` | `email` | - |
+| - | `unique` | `email` | - |
+
+
+#### Indexes
+
+| Name | Terms | Unique | Origin / details | Predicate |
+|---|---|---|---|---|
+| `sqlite_autoindex_users_1` | `email` ascending collate `BINARY` | yes | `unique_constraint` | - |
+
+
+#### SQLite
+
+**Kind:** `ordinary`
+
+```sql
+CREATE TABLE users (
+    id INTEGER PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE
+)
+```
+
+
+## Views
+
+### `main.order_totals`
+
+| Column | Type | Nullable |
+|---|---|---|
+| `user_id` | `INTEGER` | unknown |
+| `total_cents` | `` | unknown |
+
+
+```sql
+CREATE VIEW order_totals AS
+SELECT user_id, sum(total_cents) AS total_cents FROM orders GROUP BY user_id
+```

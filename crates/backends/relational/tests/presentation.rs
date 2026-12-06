@@ -1,8 +1,9 @@
 use dbmd_relational::{
-    presentation::{namespaces, nullable},
+    presentation::{directory_object, namespaces, nullable},
     ForeignKeyAction, ForeignKeyDeferrability, ForeignKeyInitialTiming, ForeignKeyMatch,
     ForeignKeyReference, Namespace,
 };
+use dbmd_render::ConceptType;
 
 #[test]
 fn namespaces_preserve_catalog_order_and_prepare_markdown_safe_values() {
@@ -15,6 +16,20 @@ fn namespaces_preserve_catalog_order_and_prepare_markdown_safe_values() {
     assert_eq!(prepared[0].comment.as_deref(), Some("line one<br>line two"));
     assert_eq!(prepared[1].name, "`alpha`");
     assert_eq!(prepared[1].comment, None);
+}
+
+#[test]
+fn directory_object_keeps_filesystem_family_and_semantic_type_independent() {
+    let object = directory_object(
+        "objects",
+        ConceptType::new("DuckDB Secret"),
+        "function.md.j2",
+        "secret.md",
+        (),
+    );
+
+    assert_eq!(object.concept_type(), "DuckDB Secret");
+    assert_eq!(object.relative_path(), "objects/secret.md");
 }
 
 #[test]

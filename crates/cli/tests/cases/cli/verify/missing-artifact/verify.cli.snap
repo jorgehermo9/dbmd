@@ -1,0 +1,21 @@
+---
+source: crates/cli/tests/cases.rs
+description: verify fails when the canonical artifact does not exist
+info:
+  program: dbmd
+  args:
+    - verify
+input_file: crates/cli/tests/cases/cli/verify/missing-artifact/case.toml
+---
+success: false
+exit_code: 1
+----- stdout -----
+
+----- stderr -----
+error: canonical artifact has drifted
+
+Changed:
+  added     DATABASE.md
+
+Run:
+  dbmd render

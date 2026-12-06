@@ -1,0 +1,7 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: A configured metadata file that does not exist fails before any database is opened
+input_file: crates/cli/tests/cases/knowledge/metadata-missing/case.toml
+---
+error: failed to read OKF input `[PROJECT]/knowledge.toml`
+caused by: No such file or directory (os error 2)

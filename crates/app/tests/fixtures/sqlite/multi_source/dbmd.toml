@@ -8,6 +8,7 @@ display_name = "Analytics"
 backend = "sqlite"
 path = "${DBMD_TEST_ANALYTICS_DATABASE}"
 
-[output]
-path = "DATABASE.md"
+[artifact]
 sources = ["analytics", "app"]
+format = { kind = "dbmd" }
+destination = { file = "DATABASE.md" }

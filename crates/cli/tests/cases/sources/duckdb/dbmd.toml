@@ -1,0 +1,3 @@
+[sources.warehouse]
+backend = "duckdb"
+path = "warehouse.duckdb"

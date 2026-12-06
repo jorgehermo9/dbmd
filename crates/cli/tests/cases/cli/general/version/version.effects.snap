@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: "--version prints the version"
+input_file: crates/cli/tests/cases/cli/general/version/case.toml
+---
+(no filesystem changes)

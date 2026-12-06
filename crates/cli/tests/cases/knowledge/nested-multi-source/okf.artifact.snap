@@ -1,0 +1,208 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: A configuration in a subdirectory resolves knowledge from its own directory and overlays each nested source
+input_file: crates/cli/tests/cases/knowledge/nested-multi-source/case.toml
+---
+── analytics/index.md ──
+# analytics
+
+- [tables](tables/index.md)
+
+── analytics/tables/index.md ──
+# analytics/tables
+
+- [Daily revenue](main.daily_revenue.md)
+
+── analytics/tables/main.daily_revenue.md ──
+---
+type: "SQLite Table"
+title: "Daily revenue"
+tags:
+  - "reporting"
+sources:
+  -
+    resource: "Catalog metadata from configured dbmd source analytics (sqlite)"
+    id: "dbmd-catalog"
+    title: "sqlite catalog"
+generated:
+  by: "dbmd/0.1.0"
+"dbmd_content_sha256": "dea965bf88be01a999c126a0ba6a1e7d32f547773884b87d2b32e06fbc4c0a04"
+---
+
+# `main.daily_revenue`
+
+## Columns
+
+| Column | Type | Nullable | Default | Notes |
+|---|---|---|---|---|
+| `day` | `TEXT` | yes | - |  |
+| `revenue_cents` | `INTEGER` | no | - |  |
+
+
+## Constraints
+
+| Name | Kind | Columns | Details |
+|---|---|---|---|
+| - | `primary_key` | `day` | - |
+| - | `not_null` | `revenue_cents` | - |
+
+
+## Indexes
+
+| Name | Terms | Unique | Origin / details | Predicate |
+|---|---|---|---|---|
+| `sqlite_autoindex_daily_revenue_1` | `day` ascending collate `BINARY` | yes | `primary_key` | - |
+
+
+## SQLite
+
+**Kind:** `ordinary`
+
+```sql
+CREATE TABLE daily_revenue (
+    day TEXT PRIMARY KEY,
+    revenue_cents INTEGER NOT NULL
+)
+```
+
+── app/index.md ──
+# app
+
+- [tables](tables/index.md)
+
+── app/tables/index.md ──
+# app/tables
+
+- [Customer orders](main.orders.md)
+- [main.users](main.users.md)
+
+── app/tables/main.orders.md ──
+---
+type: "SQLite Table"
+title: "Customer orders"
+tags:
+  - "operational"
+sources:
+  -
+    resource: "Catalog metadata from configured dbmd source app (sqlite)"
+    id: "dbmd-catalog"
+    title: "sqlite catalog"
+generated:
+  by: "dbmd/0.1.0"
+"dbmd_content_sha256": "3becd5774d2d322f65cf2f3276b93239d2c2150598b63ef5cd0ebb73e4763971"
+---
+
+# `main.orders`
+
+## Columns
+
+| Column | Type | Nullable | Default | Notes |
+|---|---|---|---|---|
+| `id` | `INTEGER` | no | - |  |
+| `user_id` | `INTEGER` | no | - |  |
+| `total_cents` | `INTEGER` | no | - |  |
+
+
+## Constraints
+
+| Name | Kind | Columns | Details |
+|---|---|---|---|
+| - | `primary_key` | `id` | - |
+| - | `not_null` | `user_id` | - |
+| - | `foreign_key` | `user_id` | references `main.users(id)`; update `no_action`, delete `no_action`; not deferrable |
+| - | `not_null` | `total_cents` | - |
+
+
+## SQLite
+
+**Kind:** `ordinary`
+
+```sql
+CREATE TABLE orders (
+    id INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users (id),
+    total_cents INTEGER NOT NULL
+)
+```
+
+## Relationships
+
+- References: [main.users](main.users.md)
+
+── app/tables/main.users.md ──
+---
+type: "SQLite Table"
+title: "main.users"
+tags:
+  - "operational"
+sources:
+  -
+    resource: "Catalog metadata from configured dbmd source app (sqlite)"
+    id: "dbmd-catalog"
+    title: "sqlite catalog"
+generated:
+  by: "dbmd/0.1.0"
+"dbmd_content_sha256": "d4fdff30e1b43c351982d3f0be0b2515d3fb43cea2491adf8f0cc7736734fc25"
+---
+
+# `main.users`
+
+## Columns
+
+| Column | Type | Nullable | Default | Notes |
+|---|---|---|---|---|
+| `id` | `INTEGER` | no | - |  |
+| `email` | `TEXT` | no | - |  |
+
+
+## Constraints
+
+| Name | Kind | Columns | Details |
+|---|---|---|---|
+| - | `primary_key` | `id` | - |
+| - | `not_null` | `email` | - |
+| - | `unique` | `email` | - |
+
+
+## Indexes
+
+| Name | Terms | Unique | Origin / details | Predicate |
+|---|---|---|---|---|
+| `sqlite_autoindex_users_1` | `email` ascending collate `BINARY` | yes | `unique_constraint` | - |
+
+
+## SQLite
+
+**Kind:** `ordinary`
+
+```sql
+CREATE TABLE users (
+    id INTEGER PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE
+)
+```
+
+── index.md ──
+---
+okf_version: "0.2"
+---
+
+# Database Context
+
+- [analytics (sqlite)](analytics/index.md)
+- [app (sqlite)](app/index.md)
+- [metrics](metrics/index.md)
+
+── metrics/active-users.md ──
+---
+type: Metric
+title: Active users
+---
+# Active users
+
+Users with at least one order in the last 30 days.
+
+── metrics/index.md ──
+# metrics
+
+- [Active users](active-users.md)

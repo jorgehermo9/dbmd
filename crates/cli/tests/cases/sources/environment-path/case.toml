@@ -1,0 +1,12 @@
+summary = "A source path read from the environment resolves relative to the configuration"
+interface = "library"
+expect = "artifact"
+
+[[source]]
+id = "app"
+backend = "sqlite"
+schema_dir = "schema/app"
+path = "databases/app.sqlite"
+
+[env]
+APP_DATABASE = "databases/app.sqlite"

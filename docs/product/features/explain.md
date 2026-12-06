@@ -9,19 +9,22 @@
 - Config file location.
 - Selected sources and deterministic order.
 - Backend per source, with credentials redacted.
-- Canonical versus overridden output path.
-- Layout, directory variant, and source layout.
+- Canonical versus overridden destination path and its physical shape.
+- Artifact format, exact external version when present, and format organization.
 - Profile and template root.
+- Configured OKF metadata and authored-content input paths.
 - Required template entrypoints.
 - Output files that can be determined before introspection.
 - Environment variable names that were required, never their values.
 
 ## Behavior
 
-Explain performs local parsing and resolution only. It does not connect to a
+Explain performs local parsing, resolution, and authored OKF input validation. It does not connect to a
 database; connection and compatibility diagnosis belongs to `doctor --connect`.
 
-Output-shaping overrides accepted by `render` are also accepted by `explain` so users can inspect a one-off plan before executing it.
+Destination-path overrides accepted by `render` are also accepted by `explain`
+so users can inspect a one-off plan before executing it. An override changes the
+path but retains the configured physical shape and format contract.
 
 ## Formats
 

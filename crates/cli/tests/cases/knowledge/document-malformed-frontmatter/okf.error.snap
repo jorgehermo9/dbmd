@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: An authored document with malformed frontmatter is rejected
+input_file: crates/cli/tests/cases/knowledge/document-malformed-frontmatter/case.toml
+---
+error: invalid OKF knowledge at `active.md`: invalid YAML frontmatter

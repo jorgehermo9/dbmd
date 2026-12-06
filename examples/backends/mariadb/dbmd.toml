@@ -5,6 +5,7 @@ url = "${MARIADB_URL}"
 schema = "test"
 include_global_objects = true
 
-[output]
-path = "DATABASE.md"
+[artifact]
 sources = ["commerce"]
+format = { kind = "dbmd" }
+destination = { file = "DATABASE.md" }

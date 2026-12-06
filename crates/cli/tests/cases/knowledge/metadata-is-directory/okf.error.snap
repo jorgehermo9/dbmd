@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: A metadata path that names a directory is rejected
+input_file: crates/cli/tests/cases/knowledge/metadata-is-directory/case.toml
+---
+error: unsafe OKF input `[PROJECT]/knowledge.toml`: expected a regular file

@@ -1,0 +1,3 @@
+summary = "A source ID with unsupported characters is rejected"
+interface = "library"
+expect = "error"

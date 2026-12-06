@@ -1,0 +1,8 @@
+summary = "The CLI renders a DuckDB source"
+interface = "cli"
+expect = "artifact"
+
+[[source]]
+id = "warehouse"
+backend = "duckdb"
+schema_dir = "schema/warehouse"

@@ -25,7 +25,6 @@ fn valid_manifest_preserves_typed_backend_and_case_flags() {
 
     assert_eq!(example.source[0].backend, Backend::Sqlite);
     assert!(!example.cli);
-    assert!(!example.drift_check);
 }
 
 #[test]
@@ -184,4 +183,11 @@ fn canonical_lifecycle_example_is_exact_fresh_deterministic_and_safe() {
         BTreeMap::new(),
     )
     .expect("canonical lifecycle example should execute");
+}
+
+#[test]
+fn okf_bundle_example_is_exact_fresh_deterministic_and_safe() {
+    let suite = load_suite();
+    run_example(suite.example("workflows/okf"), BTreeMap::new())
+        .expect("OKF bundle example should execute");
 }

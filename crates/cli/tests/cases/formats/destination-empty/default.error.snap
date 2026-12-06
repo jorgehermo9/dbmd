@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: A destination that names neither a file nor a directory is rejected
+input_file: crates/cli/tests/cases/formats/destination-empty/case.toml
+---
+error: artifact destination must declare exactly one of `file` or `directory`

@@ -1,0 +1,17 @@
+---
+source: crates/cli/tests/cases.rs
+description: "--template-root renders with a copied template profile"
+info:
+  program: dbmd
+  args:
+    - render
+    - "--template-root"
+    - custom
+input_file: crates/cli/tests/cases/cli/render/template-root/case.toml
+---
+success: true
+exit_code: 0
+----- stdout -----
+Rendered 1 source(s) to ./DATABASE.md (1984 bytes)
+
+----- stderr -----

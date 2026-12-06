@@ -31,7 +31,7 @@ toml.workspace = true
 
 [dev-dependencies]
 anyhow.workspace = true
-dbmd-test-support = { path = "../test-support" }
+dbmd-test-support = { path = "../test-support", features = ["cases"] }
 duckdb.workspace = true
 insta.workspace = true
 rstest.workspace = true

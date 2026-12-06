@@ -1,0 +1,73 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: A configless one-off render reads a DuckDB path
+input_file: crates/cli/tests/cases/cli/render/one-off-duckdb/case.toml
+---
+── added DATABASE.md ──
+# Database: `local`
+
+## Tables
+
+### `warehouse.main.events`
+
+#### Columns
+
+| Column | Type | Nullable | Default | Notes |
+|---|---|---|---|---|
+| `id` | `BIGINT` | no | - |  |
+| `kind` | `VARCHAR` | no | - |  |
+| `occurred_at` | `TIMESTAMP` | no | - |  |
+
+
+#### Constraints
+
+| Name | Kind | Columns | Details |
+|---|---|---|---|
+| `events_id_pkey` | `primary key` | `id` | `PRIMARY KEY(id)` |
+| `events_kind_not_null` | `not null` | `kind` | `NOT NULL` |
+| `events_occurred_at_not_null` | `not null` | `occurred_at` | `NOT NULL` |
+| `events_id_not_null` | `not null` | `id` | `NOT NULL` |
+
+
+#### DuckDB
+
+**Temporary:** no
+
+```sql
+CREATE TABLE events(id BIGINT PRIMARY KEY, kind VARCHAR NOT NULL, occurred_at TIMESTAMP NOT NULL);
+```
+
+
+## Views
+
+### `warehouse.main.event_kinds`
+
+**Temporary:** no
+
+| Column | Type | Nullable |
+|---|---|---|
+
+
+```sql
+CREATE VIEW event_kinds AS SELECT kind, count_star() AS events FROM events GROUP BY kind;
+```
+
+## Types, Sequences, Functions, and Extensions
+
+### `core_functions`
+
+Core function library
+
+**Kind:** `extension`
+
+**Loaded:** yes
+
+**Installed:** yes
+
+**Version:** `-`
+
+**Aliases:** `-`
+
+**Install mode:** `statically linked`
+
+**Installed from:** `-`

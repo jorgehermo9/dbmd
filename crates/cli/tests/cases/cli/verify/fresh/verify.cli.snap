@@ -1,0 +1,15 @@
+---
+source: crates/cli/tests/cases.rs
+description: verify exits successfully when the artifact is current
+info:
+  program: dbmd
+  args:
+    - verify
+input_file: crates/cli/tests/cases/cli/verify/fresh/case.toml
+---
+success: true
+exit_code: 0
+----- stdout -----
+Canonical artifact is fresh: ./DATABASE.md
+
+----- stderr -----

@@ -1,0 +1,3 @@
+summary = "A configuration without sources is rejected"
+interface = "library"
+expect = "error"

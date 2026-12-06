@@ -1,0 +1,18 @@
+---
+source: crates/cli/tests/cases.rs
+description: "init agents --file creates, preserves, and idempotently updates an instruction file"
+info:
+  program: dbmd
+  args:
+    - init
+    - agents
+    - "--file"
+    - AGENTS.md
+input_file: crates/cli/tests/cases/cli/init/agents-file/case.toml
+---
+success: true
+exit_code: 0
+----- stdout -----
+Unchanged AGENTS.md
+
+----- stderr -----

@@ -1,0 +1,3 @@
+summary = "Malformed configuration TOML reports its line and column"
+interface = "library"
+expect = "error"

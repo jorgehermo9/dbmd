@@ -1,0 +1,13 @@
+summary = "render --config renders another configuration"
+interface = "cli"
+
+[[source]]
+id = "app"
+backend = "sqlite"
+schema_dir = "schema/app"
+path = "app.db"
+
+[[command]]
+name = "render"
+args = ["render", "--config", "other.toml"]
+status = 0

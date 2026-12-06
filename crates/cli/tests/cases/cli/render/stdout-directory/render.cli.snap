@@ -1,0 +1,16 @@
+---
+source: crates/cli/tests/cases.rs
+description: "--stdout is rejected for a directory artifact"
+info:
+  program: dbmd
+  args:
+    - render
+    - "--stdout"
+input_file: crates/cli/tests/cases/cli/render/stdout-directory/case.toml
+---
+success: false
+exit_code: 1
+----- stdout -----
+
+----- stderr -----
+error: stdout is available only for a native file artifact

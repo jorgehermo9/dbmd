@@ -75,8 +75,10 @@ Source IDs accept ASCII letters, numbers, `_`, and `-`. dbmd rejects identifiers
 ## Selection
 
 ```toml
-[output]
+[artifact]
 sources = ["analytics", "app"]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 ```
 
 - Omitted selection renders all configured sources sorted by source ID.
@@ -85,7 +87,7 @@ sources = ["analytics", "app"]
   order.
 - Empty selection and duplicate source IDs in an explicit order are invalid.
 
-## Single-file layout
+## Native file organization
 
 The renderer emits one document with explicit source sections when multiple
 sources are selected. It preserves resolved source order.
@@ -97,7 +99,7 @@ With `source_layout = "auto"`:
 
 With `source_layout = "nested"`, even one source receives a source section. Multiple selected sources still produce one file.
 
-## Directory layout
+## Native directory organization
 
 With `source_layout = "auto"`:
 
@@ -118,6 +120,13 @@ database/
 ```
 
 Direct source-ID directories are preferred over an extra `sources/` wrapper. Display names may appear in headings but never in paths.
+
+## OKF organization
+
+OKF bundles always create stable source-ID directories, including when only one
+source is selected. Adding a second source therefore does not relocate existing
+concept documents. Root index links preserve configured selection order;
+display names remain presentation-only.
 
 ## Failure isolation
 

@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: doctor reports unset environment variables and skips their connections
+input_file: crates/cli/tests/cases/cli/doctor/missing-environment/case.toml
+---
+(no filesystem changes)

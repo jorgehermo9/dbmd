@@ -1,0 +1,8 @@
+summary = "A configured template directory that does not exist is reported"
+interface = "library"
+expect = "error"
+
+[[source]]
+id = "app"
+backend = "sqlite"
+schema_dir = "schema/app"

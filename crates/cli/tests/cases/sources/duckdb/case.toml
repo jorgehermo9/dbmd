@@ -1,0 +1,33 @@
+summary = "A DuckDB source renders in every format"
+interface = "library"
+expect = "artifact"
+
+[[source]]
+id = "warehouse"
+backend = "duckdb"
+schema_dir = "schema/warehouse"
+
+[[artifact]]
+name = "dbmd-file-auto"
+format = { kind = "dbmd" }
+destination = { file = "DATABASE.md" }
+
+[[artifact]]
+name = "dbmd-file-nested"
+format = { kind = "dbmd", source_layout = "nested" }
+destination = { file = "DATABASE.md" }
+
+[[artifact]]
+name = "dbmd-directory-auto"
+format = { kind = "dbmd" }
+destination = { directory = "database" }
+
+[[artifact]]
+name = "dbmd-directory-nested"
+format = { kind = "dbmd", source_layout = "nested" }
+destination = { directory = "database" }
+
+[[artifact]]
+name = "okf-0-2"
+format = { kind = "okf", version = "0.2" }
+destination = { directory = "database.okf" }

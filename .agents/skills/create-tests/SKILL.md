@@ -153,10 +153,22 @@ split the synthetic reaction from the real backend compatibility scenario.
 ### Support ownership
 
 Keep one-off setup in the test and repeated crate-specific builders or scenarios
-in that crate's `tests/support/`. Put only genuinely cross-crate RAII
-infrastructure in `dbmd-test-support`: isolated test-project filesystem fixtures
-and declarative Testcontainers server fixtures, including pinned images,
-readiness, endpoints, version checks, isolation, and cleanup.
+in that crate's `tests/support/`. Put only genuinely cross-crate
+infrastructure in `dbmd-test-support`: isolated test-project filesystem
+fixtures, declarative Testcontainers server fixtures, including pinned images,
+readiness, endpoints, version checks, isolation, and cleanup, and the
+declarative case harness.
+
+Prefer a declarative case for a render outcome or command line a snapshot can
+express: `just case-new <group/name> [library|cli]`, edit the inputs, run
+`just cases-update`, review the new insta snapshots, and add the case to
+`crates/cli/tests/cases/COVERAGE.md`. The harness is format-agnostic; declare
+formats as `[[artifact]]` runs and command lines as `[[command]]` entries in
+`case.toml` rather than adding format-specific harness code. The coverage
+matrix is test-owned and checked against the case tree; it is the one durable
+matrix this repository keeps. Keep an imperative test when the
+behavior needs overrides, input mutation, symlinks, special files, size limits,
+or an assertion of absence such as a secret never being echoed.
 
 A test-project fixture owns a real, disposable directory through
 `tempfile::TempDir`. It may provide small path and file-writing conveniences for
@@ -177,6 +189,30 @@ Assert small semantic facts directly. Use Insta for rich normalized catalogs,
 render contexts, Markdown, CLI output, and error reports where reviewing the
 whole diff is valuable. A snapshot does not replace focused assertions for
 critical identity, semantic-enum, safety, or redaction invariants.
+
+### Rendering snapshot ownership
+
+For format and rendering behavior, keep one canonical golden at the narrowest
+seam that owns the output contract:
+
+- **Unit:** directly assert parsing, typed content, path safety, scalar
+  encoding, and other small invariants. Snapshot only a genuinely rich unit
+  result.
+- **Hermetic renderer integration:** snapshot the complete native or external-
+  format artifact, including every relative path and exact text. This is the
+  primary format contract.
+- **Backend compatibility integration:** snapshot the ordered artifact-path to
+  semantic-type manifest. Keep backend-specific Markdown fidelity in the
+  backend presentation snapshots.
+- **Application integration:** snapshot a representative materialized tree or
+  report only when application orchestration, filesystem behavior, or
+  cross-layer assembly changes the observable result.
+- **End-to-end:** directly assert status and streams, with one representative
+  output snapshot when the process boundary adds behavior.
+
+A higher layer may traverse rendering, but it does not duplicate the complete
+renderer golden. A format change updates the renderer snapshot and only those
+higher-layer snapshots whose owning behavior changed.
 
 CI always uses `INSTA_UPDATE=no`. Update snapshots only through
 `just snapshots [backend]`, inspect every diff, and reject ambient host data,

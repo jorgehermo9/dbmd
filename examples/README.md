@@ -19,3 +19,6 @@ the [backend showcases](backends/), explore a focused project under
 
 Generated Markdown is part of each example. You can evaluate dbmd's output
 without installing a database or starting Docker.
+
+The [OKF workflow](workflows/okf/README.md) demonstrates the versioned external
+bundle format with a zero-container SQLite project.

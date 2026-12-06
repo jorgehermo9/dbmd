@@ -1,0 +1,7 @@
+summary = "--version prints the version"
+interface = "cli"
+
+[[command]]
+name = "version"
+args = ["--version"]
+status = 0

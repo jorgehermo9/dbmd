@@ -1,0 +1,17 @@
+---
+source: crates/cli/tests/cases.rs
+description: The CLI exits with a failure status and an actionable diagnostic when configured metadata is missing
+info:
+  program: dbmd
+  args:
+    - render
+    - "--config"
+    - dbmd.okf.toml
+input_file: crates/cli/tests/cases/knowledge/cli-metadata-missing/case.toml
+---
+success: false
+exit_code: 1
+----- stdout -----
+
+----- stderr -----
+error: failed to read OKF input `./knowledge.toml`: No such file or directory (os error 2)

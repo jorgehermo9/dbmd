@@ -1,0 +1,7 @@
+[sources.app]
+backend = "sqlite"
+path = "app.db"
+
+[sources.warehouse]
+backend = "duckdb"
+path = "warehouse.duckdb"

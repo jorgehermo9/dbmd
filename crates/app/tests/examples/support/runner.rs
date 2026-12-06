@@ -7,12 +7,23 @@ use std::{
 };
 
 use anyhow::{ensure, Context, Result};
-use dbmd_app::{render, verify, ArtifactChangeKind, RenderRequest, VerifyRequest};
-use dbmd_test_support::TestProject;
-use duckdb::Connection as DuckDbConnection;
-use rusqlite::Connection as SqliteConnection;
+use dbmd_test_support::cases::{
+    check_artifact, Case, CaseProject, CaseSource, Expectation, InterfaceKind, Redactions, Run,
+};
 
-use super::manifest::{Backend, Example, Suite};
+use super::{
+    library::Library,
+    manifest::{Backend, Example, Suite},
+};
+
+/// Credentials the server examples use; none may reach an artifact.
+const CREDENTIAL_SENTINELS: &[&str] = &[
+    "dbmd-password-sentinel",
+    "dbmd-engine-secret-sentinel",
+    "dbmd-dictionary-secret-sentinel",
+    "dbmd-collection-secret-sentinel",
+    "dbmd-mariadb-server-secret-sentinel",
+];
 
 const SUITE: &str = include_str!("../suite.toml");
 
@@ -54,109 +65,65 @@ pub fn schema_sql(example: &Example, source_id: &str) -> Result<String> {
     read_sql_directory(&examples_root().join(&example.path).join(&source.schema_dir))
 }
 
+/// Checks every configuration of `example` against its committed artifact
+/// with dbmd itself: `verify` must report the committed output fresh, and the
+/// shared artifact checks must hold. Regenerate with `just examples-update`,
+/// which runs each example's own `just render`.
 pub fn run_example(example: &Example, environment: BTreeMap<String, String>) -> Result<()> {
-    let source_root = examples_root().join(&example.path);
-    let project = TestProject::new();
-    copy_directory(&source_root, project.root())?;
-    initialize_embedded_sources(project.root(), example)?;
-
-    for config_name in config_names(&source_root)? {
-        let config_path = project.root().join(&config_name);
-        let output = configured_output(&config_path)?;
-        let expected = source_root.join(&output);
-        let original = read_artifact(&expected).ok();
-
-        render(RenderRequest::with_environment(
-            &config_path,
-            environment.clone(),
-        ))?;
-        let actual_path = project.root().join(&output);
-        let first = read_artifact(&actual_path)?;
-
-        if should_update_examples() {
-            replace_artifact(&actual_path, &expected)?;
-        } else {
-            let original = original.with_context(|| {
-                format!(
-                    "example `{}` is missing `{}`",
-                    example.path,
-                    output.display()
-                )
-            })?;
-            ensure!(
-                first == original,
-                "example `{}` config `{}` rendered artifact differs from `{}`",
+    let root = examples_root().join(&example.path);
+    let case = Case {
+        name: format!("examples/{}", example.path),
+        summary: "Executable example".into(),
+        interface: InterfaceKind::Library,
+        expect: Some(Expectation::Artifact),
+        sources: example
+            .source
+            .iter()
+            .map(|source| CaseSource {
+                id: source.id.clone(),
+                backend: source.backend,
+                schema_dir: PathBuf::from(&source.schema_dir),
+                path: None,
+            })
+            .collect(),
+        environment,
+        runs: config_names(&root)?
+            .into_iter()
+            .map(|config| Run {
+                name: config
+                    .file_stem()
+                    .map(|stem| stem.to_string_lossy().replace('.', "-"))
+                    .unwrap_or_default(),
+                config,
+                artifact: None,
+            })
+            .collect(),
+        commands: Vec::new(),
+        forbidden: CREDENTIAL_SENTINELS
+            .iter()
+            .map(|value| (*value).to_owned())
+            .collect(),
+        root,
+    };
+    case.validate()?;
+    let project = CaseProject::materialize(&case)?;
+    let redactions = Redactions::new(project.root(), &case.environment);
+    for run in &case.runs {
+        check_artifact(
+            &Library,
+            project.config(run),
+            &case.environment,
+            &redactions,
+            &case.forbidden,
+        )
+        .with_context(|| {
+            format!(
+                "example `{}` config `{}`; if the change is intended, run `just examples-update` and review the git diff",
                 example.path,
-                config_name.display(),
-                output.display()
-            );
-        }
-
-        let report = verify(VerifyRequest::with_environment(
-            &config_path,
-            environment.clone(),
-        ))?;
-        ensure!(
-            report.is_fresh(),
-            "example `{}` config `{}` reports drift: {:?}",
-            example.path,
-            config_name.display(),
-            report.changes
-        );
-
-        render(RenderRequest::with_environment(
-            &config_path,
-            environment.clone(),
-        ))?;
-        let second = read_artifact(&actual_path)?;
-        ensure!(
-            first == second,
-            "example `{}` is not deterministic",
-            example.path
-        );
-        assert_no_runtime_values(&first, project.root(), &environment)?;
+                run.config.display()
+            )
+        })?;
     }
-    if example.drift_check {
-        assert_drift_is_detected_without_rewrite(project.root(), &environment)?;
-    }
-    Ok(())
-}
-
-fn assert_drift_is_detected_without_rewrite(
-    project_root: &Path,
-    environment: &BTreeMap<String, String>,
-) -> Result<()> {
-    let config_path = project_root.join("dbmd.toml");
-    let output_path = project_root.join(configured_output(&config_path)?);
-    ensure!(
-        output_path.is_file(),
-        "drift example must own a single-file artifact"
-    );
-    let mut file = fs::OpenOptions::new().append(true).open(&output_path)?;
-    file.write_all(b"\nmanual example drift\n")?;
-    file.sync_all()?;
-    let drifted = fs::read(&output_path)?;
-
-    let report =
-        verify(VerifyRequest::with_environment(&config_path, environment.clone()).with_diff(true))?;
-
-    ensure!(
-        !report.is_fresh(),
-        "drift example unexpectedly remained fresh"
-    );
-    ensure!(
-        report.changes.len() == 1 && report.changes[0].kind == ArtifactChangeKind::Modified,
-        "drift example returned unexpected changes: {:?}",
-        report.changes
-    );
-    ensure!(
-        report.diff.is_some(),
-        "drift example did not produce its requested diff"
-    );
-    ensure!(
-        fs::read(&output_path)? == drifted,
-        "verify rewrote the drifted artifact"
-    );
     Ok(())
 }
 
@@ -187,16 +154,14 @@ fn assert_example_structure(examples_root: &Path, example: &Example) -> Result<(
     );
     for config in &configs {
         assert_config_sources(&root.join(config), example)?;
-        let output = configured_output(&root.join(config))?;
-        if !should_update_examples() {
-            ensure!(
-                root.join(&output).exists(),
-                "example `{}` config `{}` is missing artifact `{}`",
-                example.path,
-                config.display(),
-                output.display()
-            );
-        }
+        let output = configured_destination(&root.join(config))?;
+        ensure!(
+            root.join(&output).exists(),
+            "example `{}` config `{}` is missing artifact `{}`; create it with `just examples-update`",
+            example.path,
+            config.display(),
+            output.display()
+        );
     }
 
     for source in &example.source {
@@ -332,44 +297,6 @@ fn assert_config_sources(config_path: &Path, example: &Example) -> Result<()> {
     Ok(())
 }
 
-fn initialize_embedded_sources(project_root: &Path, example: &Example) -> Result<()> {
-    let config_path = project_root.join("dbmd.toml");
-    let config = parse_toml(&config_path)?;
-    let configured_sources = config
-        .get("sources")
-        .and_then(toml::Value::as_table)
-        .context("config has no sources")?;
-
-    for source in example
-        .source
-        .iter()
-        .filter(|source| source.backend.is_embedded())
-    {
-        let path = configured_sources
-            .get(&source.id)
-            .and_then(toml::Value::as_table)
-            .and_then(|source| source.get("path"))
-            .and_then(toml::Value::as_str)
-            .with_context(|| format!("embedded source `{}` has no path", source.id))?;
-        ensure!(
-            !path.contains("${"),
-            "embedded example source `{}` must use a project-relative path",
-            source.id
-        );
-        let database_path = project_root.join(path);
-        if let Some(parent) = database_path.parent() {
-            fs::create_dir_all(parent)?;
-        }
-        let sql = read_sql_directory(&project_root.join(&source.schema_dir))?;
-        match source.backend {
-            Backend::Sqlite => SqliteConnection::open(&database_path)?.execute_batch(&sql)?,
-            Backend::Duckdb => DuckDbConnection::open(&database_path)?.execute_batch(&sql)?,
-            _ => unreachable!("only embedded sources are selected"),
-        }
-    }
-    Ok(())
-}
-
 fn discover_example_roots(root: &Path) -> Result<BTreeSet<PathBuf>> {
     fn visit(root: &Path, current: &Path, found: &mut BTreeSet<PathBuf>) -> Result<()> {
         for entry in fs::read_dir(current)? {
@@ -412,15 +339,23 @@ fn is_dbmd_config(path: &Path) -> bool {
             .is_some_and(|stem| stem == "dbmd" || stem.starts_with("dbmd."))
 }
 
-fn configured_output(config_path: &Path) -> Result<PathBuf> {
+fn configured_destination(config_path: &Path) -> Result<PathBuf> {
     let config = parse_toml(config_path)?;
-    let output = config
-        .get("output")
+    let destination = config
+        .get("artifact")
         .and_then(toml::Value::as_table)
-        .and_then(|output| output.get("path"))
-        .and_then(toml::Value::as_str)
-        .context("config has no output path")?;
-    let output = PathBuf::from(output);
+        .and_then(|artifact| artifact.get("destination"))
+        .and_then(toml::Value::as_table)
+        .context("config has no artifact destination")?;
+    let paths = ["file", "directory"]
+        .into_iter()
+        .filter_map(|key| destination.get(key).and_then(toml::Value::as_str))
+        .collect::<Vec<_>>();
+    ensure!(
+        paths.len() == 1,
+        "artifact destination must declare exactly one of `file` or `directory`"
+    );
+    let output = PathBuf::from(paths[0]);
     ensure!(
         !output.is_absolute()
             && !output
@@ -465,95 +400,6 @@ fn just_recipes(path: &Path) -> Result<BTreeSet<String>> {
         .filter_map(|recipe| recipe.split_whitespace().next())
         .map(str::to_owned)
         .collect())
-}
-
-fn copy_directory(source: &Path, destination: &Path) -> Result<()> {
-    for entry in fs::read_dir(source)? {
-        let entry = entry?;
-        let source_path = entry.path();
-        let destination_path = destination.join(entry.file_name());
-        if source_path.is_dir() {
-            fs::create_dir_all(&destination_path)?;
-            copy_directory(&source_path, &destination_path)?;
-        } else {
-            fs::copy(&source_path, &destination_path)?;
-        }
-    }
-    Ok(())
-}
-
-fn read_artifact(path: &Path) -> Result<BTreeMap<PathBuf, Vec<u8>>> {
-    fn visit(root: &Path, current: &Path, files: &mut BTreeMap<PathBuf, Vec<u8>>) -> Result<()> {
-        if current.is_file() {
-            let relative =
-                current.strip_prefix(root.parent().context("artifact should have a parent")?)?;
-            files.insert(relative.to_path_buf(), fs::read(current)?);
-            return Ok(());
-        }
-        ensure!(
-            current.is_dir(),
-            "artifact `{}` does not exist",
-            current.display()
-        );
-        for entry in fs::read_dir(current)? {
-            visit(root, &entry?.path(), files)?;
-        }
-        Ok(())
-    }
-
-    let mut files = BTreeMap::new();
-    visit(path, path, &mut files)?;
-    Ok(files)
-}
-
-fn replace_artifact(source: &Path, destination: &Path) -> Result<()> {
-    if destination.is_dir() {
-        fs::remove_dir_all(destination)?;
-    } else if destination.exists() {
-        fs::remove_file(destination)?;
-    }
-    if source.is_dir() {
-        fs::create_dir_all(destination)?;
-        copy_directory(source, destination)
-    } else {
-        if let Some(parent) = destination.parent() {
-            fs::create_dir_all(parent)?;
-        }
-        fs::copy(source, destination)?;
-        Ok(())
-    }
-}
-
-fn assert_no_runtime_values(
-    artifact: &BTreeMap<PathBuf, Vec<u8>>,
-    project_root: &Path,
-    environment: &BTreeMap<String, String>,
-) -> Result<()> {
-    let mut forbidden = environment.values().cloned().collect::<Vec<_>>();
-    forbidden.push(project_root.to_string_lossy().into_owned());
-    forbidden.extend([
-        "dbmd-password-sentinel".to_string(),
-        "dbmd-engine-secret-sentinel".to_string(),
-        "dbmd-dictionary-secret-sentinel".to_string(),
-        "dbmd-collection-secret-sentinel".to_string(),
-        "dbmd-mariadb-server-secret-sentinel".to_string(),
-    ]);
-
-    for (path, contents) in artifact {
-        let contents = String::from_utf8_lossy(contents);
-        for value in forbidden.iter().filter(|value| !value.is_empty()) {
-            ensure!(
-                !contents.contains(value),
-                "artifact `{}` contains runtime or credential value `{value}`",
-                path.display()
-            );
-        }
-    }
-    Ok(())
-}
-
-fn should_update_examples() -> bool {
-    std::env::var("DBMD_EXAMPLES_UPDATE").as_deref() == Ok("always")
 }
 
 fn examples_root() -> PathBuf {

@@ -1,0 +1,3 @@
+summary = "An unsupported OKF version is rejected"
+interface = "library"
+expect = "error"

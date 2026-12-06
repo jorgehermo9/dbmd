@@ -1,0 +1,7 @@
+[sources.app]
+backend = "sqlite"
+path = "app.db"
+
+[artifact]
+format = { kind = "okf", version = "0.2", metadata = "" }
+destination = { directory = "database.okf" }

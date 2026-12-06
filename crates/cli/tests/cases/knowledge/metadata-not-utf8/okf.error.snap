@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: Metadata that is not UTF-8 is rejected without lossy decoding
+input_file: crates/cli/tests/cases/knowledge/metadata-not-utf8/case.toml
+---
+error: OKF input `[PROJECT]/knowledge.toml` must contain valid UTF-8 text

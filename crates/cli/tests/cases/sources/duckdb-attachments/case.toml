@@ -1,0 +1,19 @@
+summary = "DuckDB attachments are introspected as additional catalogs"
+interface = "library"
+expect = "artifact"
+
+[[source]]
+id = "warehouse"
+backend = "duckdb"
+schema_dir = "schema/warehouse"
+
+[[source]]
+id = "archive"
+backend = "duckdb"
+schema_dir = "schema/archive"
+path = "archive.duckdb"
+
+[[artifact]]
+name = "dbmd-file"
+format = { kind = "dbmd" }
+destination = { file = "DATABASE.md" }

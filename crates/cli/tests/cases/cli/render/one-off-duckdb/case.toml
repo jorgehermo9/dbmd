@@ -1,0 +1,13 @@
+summary = "A configless one-off render reads a DuckDB path"
+interface = "cli"
+
+[[source]]
+id = "warehouse"
+backend = "duckdb"
+schema_dir = "schema/warehouse"
+path = "warehouse.duckdb"
+
+[[command]]
+name = "render"
+args = ["render", "--backend", "duckdb", "--path", "warehouse.duckdb", "--output", "DATABASE.md"]
+status = 0

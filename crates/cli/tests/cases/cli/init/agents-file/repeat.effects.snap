@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: "init agents --file creates, preserves, and idempotently updates an instruction file"
+input_file: crates/cli/tests/cases/cli/init/agents-file/case.toml
+---
+(no filesystem changes)

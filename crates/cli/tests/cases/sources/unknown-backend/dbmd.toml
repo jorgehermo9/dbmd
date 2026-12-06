@@ -1,0 +1,3 @@
+[sources.app]
+backend = "oracle"
+path = "app.db"

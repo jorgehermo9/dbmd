@@ -1,0 +1,20 @@
+---
+source: crates/cli/tests/cases.rs
+description: init --config writes the configuration at another path
+info:
+  program: dbmd
+  args:
+    - init
+    - "--config"
+    - config/dbmd.toml
+input_file: crates/cli/tests/cases/cli/init/config-flag/case.toml
+---
+success: true
+exit_code: 0
+----- stdout -----
+Created config/dbmd.toml
+Edit the example SQLite source before rendering.
+Next:
+  dbmd render
+
+----- stderr -----

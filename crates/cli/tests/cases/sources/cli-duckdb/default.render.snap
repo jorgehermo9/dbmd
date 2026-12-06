@@ -1,0 +1,17 @@
+---
+source: crates/cli/tests/cases.rs
+description: The CLI renders a DuckDB source
+info:
+  program: dbmd
+  args:
+    - render
+    - "--config"
+    - dbmd.toml
+input_file: crates/cli/tests/cases/sources/cli-duckdb/case.toml
+---
+success: true
+exit_code: 0
+----- stdout -----
+Rendered 1 source(s) to ./DATABASE.md (1204 bytes)
+
+----- stderr -----

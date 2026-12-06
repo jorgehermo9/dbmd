@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: An invalid environment variable name is rejected
+input_file: crates/cli/tests/cases/config/environment-invalid-name/case.toml
+---
+error: invalid environment variable name `1DATABASE`

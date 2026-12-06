@@ -1,0 +1,8 @@
+summary = "Without an [artifact] table the native single file DATABASE.md is rendered"
+interface = "library"
+expect = "artifact"
+
+[[source]]
+id = "app"
+backend = "sqlite"
+schema_dir = "schema/app"

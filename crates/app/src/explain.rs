@@ -2,7 +2,7 @@ use std::{collections::BTreeMap, fs, path::PathBuf};
 
 use dbmd_backends::Backend;
 use dbmd_core::SourceId;
-use dbmd_render::{OutputLayout, SourceLayout};
+use dbmd_render::SourceLayout;
 use thiserror::Error;
 
 use crate::config;
@@ -119,9 +119,66 @@ impl ExplainedSource {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ExplainDestination {
     /// Credential-safe display form of the filesystem destination.
-    Filesystem { display_path: PathBuf },
+    Filesystem {
+        display_path: PathBuf,
+        shape: ArtifactShape,
+    },
     /// A single-file artifact will be emitted to standard output.
     Stdout,
+}
+
+/// Physical shape of a resolved artifact destination.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ArtifactShape {
+    File,
+    Directory,
+}
+
+impl ArtifactShape {
+    /// Returns the stable configuration spelling.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::File => "file",
+            Self::Directory => "directory",
+        }
+    }
+}
+
+impl From<config::DestinationShape> for ArtifactShape {
+    fn from(value: config::DestinationShape) -> Self {
+        match value {
+            config::DestinationShape::File => Self::File,
+            config::DestinationShape::Directory => Self::Directory,
+        }
+    }
+}
+
+/// Credential-free format contract selected for the artifact.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ExplainedFormat {
+    Dbmd,
+    Okf { version: &'static str },
+}
+
+impl ExplainedFormat {
+    /// Returns the stable format name.
+    #[must_use]
+    pub const fn name(&self) -> &'static str {
+        match self {
+            Self::Dbmd => "dbmd",
+            Self::Okf { .. } => "okf",
+        }
+    }
+
+    /// Returns the exact external version when the format is versioned.
+    #[must_use]
+    pub const fn version(&self) -> Option<&'static str> {
+        match self {
+            Self::Dbmd => None,
+            Self::Okf { version } => Some(version),
+        }
+    }
 }
 
 /// Template set selected by configuration and overrides.
@@ -133,11 +190,13 @@ pub enum TemplateSource {
     Custom { display_root: PathBuf },
 }
 
-/// File organization used inside the directory layout.
+/// Format-owned organization used inside a directory artifact.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DirectoryVariant {
     /// One stable Markdown file per supported schema object plus indexes.
     Objects,
+    /// Open Knowledge Format bundle organization.
+    OkfBundle,
 }
 
 /// Credential-free local resolution of one render operation.
@@ -153,11 +212,11 @@ pub struct ExplainReport {
     pub destination: ExplainDestination,
     /// Whether the effective destination differs from the canonical contract.
     pub output_overridden: bool,
-    /// File organization selected for rendering.
-    pub layout: OutputLayout,
+    /// Artifact format and optional external version.
+    pub format: ExplainedFormat,
     /// Source nesting policy selected for rendering.
     pub source_layout: SourceLayout,
-    /// Current directory organization, or none for single-file output.
+    /// Current directory organization, or none for a file artifact.
     pub directory_variant: Option<DirectoryVariant>,
     /// Selected template profile.
     pub profile: String,
@@ -169,16 +228,15 @@ pub struct ExplainReport {
     pub planned_display_files: Option<Vec<PathBuf>>,
     /// Required environment variable names, never their values.
     pub required_environment: Vec<String>,
+    /// Local, config-relative OKF metadata and authored-content inputs.
+    pub knowledge_inputs: Vec<PathBuf>,
 }
 
 impl ExplainReport {
-    /// Returns the stable configuration spelling for the selected layout.
+    /// Returns the stable configuration spelling for the selected format.
     #[must_use]
-    pub fn layout_name(&self) -> &'static str {
-        match self.layout {
-            OutputLayout::SingleFile => "single_file",
-            OutputLayout::Directory => "directory",
-        }
+    pub fn format_name(&self) -> &'static str {
+        self.format.name()
     }
 
     /// Returns the stable configuration spelling for source nesting.
@@ -203,9 +261,13 @@ pub(super) struct ResolvedOperation {
 /// # Errors
 ///
 /// Returns [`ExplainError`] when the config cannot be read or resolved, or
-/// when destination overrides conflict with the configured layout.
+/// when destination overrides conflict with the configured artifact.
 pub fn explain(request: ExplainRequest) -> Result<ExplainReport, ExplainError> {
     let resolved = resolve_operation(request)?;
+    crate::load_artifact_inputs(
+        &resolved.plan.artifact,
+        resolved.plan.project_root.as_deref(),
+    )?;
     Ok(report(&resolved))
 }
 
@@ -233,11 +295,12 @@ pub(super) fn resolve_operation(
             resolve_canonical_output: true,
         },
     )?;
-    if request.stdout && plan.render_options.layout != OutputLayout::SingleFile {
+    if request.stdout && plan.artifact.shape() != config::DestinationShape::File {
         return Err(ExplainError::StdoutRequiresSingleFile);
     }
     let output_overridden = request.stdout
-        || (output_override_requested && plan.output_path != plan.canonical_output_path);
+        || (output_override_requested
+            && plan.artifact.destination().effective != plan.artifact.destination().canonical);
     Ok(ResolvedOperation {
         config_path: request.config_path,
         plan,
@@ -249,7 +312,9 @@ pub(super) fn resolve_operation(
 fn report(operation: &ResolvedOperation) -> ExplainReport {
     let canonical_output_display_path = operation
         .plan
-        .canonical_output_display_path
+        .artifact
+        .destination()
+        .canonical_display
         .clone()
         .expect("configured plans always contain a canonical output display path");
     let destination = if operation.stdout {
@@ -258,22 +323,45 @@ fn report(operation: &ResolvedOperation) -> ExplainReport {
         let path = if operation.output_overridden {
             operation
                 .plan
-                .output_path
+                .artifact
+                .destination()
+                .effective
                 .clone()
                 .expect("configured plans always contain an output path")
         } else {
             canonical_output_display_path.clone()
         };
-        ExplainDestination::Filesystem { display_path: path }
-    };
-    let planned_display_files = match (&destination, operation.plan.render_options.layout) {
-        (ExplainDestination::Filesystem { display_path }, OutputLayout::SingleFile) => {
-            Some(vec![display_path.clone()])
+        ExplainDestination::Filesystem {
+            display_path: path,
+            shape: operation.plan.artifact.shape().into(),
         }
-        (ExplainDestination::Stdout, OutputLayout::SingleFile) => Some(Vec::new()),
-        (_, OutputLayout::Directory) => None,
+    };
+    let planned_display_files = match &destination {
+        ExplainDestination::Filesystem {
+            display_path,
+            shape: ArtifactShape::File,
+        } => Some(vec![display_path.clone()]),
+        ExplainDestination::Stdout => Some(Vec::new()),
+        ExplainDestination::Filesystem {
+            shape: ArtifactShape::Directory,
+            ..
+        } => None,
+    };
+    let format = match &operation.plan.artifact {
+        config::ArtifactPlan::DbmdFile { .. } | config::ArtifactPlan::DbmdDirectory { .. } => {
+            ExplainedFormat::Dbmd
+        }
+        config::ArtifactPlan::OkfBundle { version, .. } => ExplainedFormat::Okf {
+            version: version.as_str(),
+        },
     };
     ExplainReport {
+        knowledge_inputs: match &operation.plan.artifact {
+            config::ArtifactPlan::OkfBundle {
+                metadata, content, ..
+            } => metadata.iter().chain(content).cloned().collect(),
+            _ => Vec::new(),
+        },
         config_path: operation.config_path.clone(),
         sources: operation
             .plan
@@ -287,10 +375,13 @@ fn report(operation: &ResolvedOperation) -> ExplainReport {
         canonical_output_display_path,
         destination,
         output_overridden: operation.output_overridden,
-        layout: operation.plan.render_options.layout,
-        source_layout: operation.plan.render_options.source_layout,
-        directory_variant: (operation.plan.render_options.layout == OutputLayout::Directory)
-            .then_some(DirectoryVariant::Objects),
+        format,
+        source_layout: operation.plan.artifact.source_layout(),
+        directory_variant: match &operation.plan.artifact {
+            config::ArtifactPlan::DbmdFile { .. } => None,
+            config::ArtifactPlan::DbmdDirectory { .. } => Some(DirectoryVariant::Objects),
+            config::ArtifactPlan::OkfBundle { .. } => Some(DirectoryVariant::OkfBundle),
+        },
         profile: operation.plan.profile.clone(),
         template_source: operation
             .plan
@@ -323,8 +414,10 @@ pub enum ExplainError {
     },
     #[error(transparent)]
     Config(#[from] config::ConfigError),
+    #[error(transparent)]
+    Inputs(#[from] crate::ArtifactInputError),
     #[error("stdout cannot be combined with an output path")]
     ConflictingDestination,
-    #[error("stdout is available only for single-file layout")]
+    #[error("stdout is available only for a native file artifact")]
     StdoutRequiresSingleFile,
 }

@@ -1,0 +1,17 @@
+---
+source: crates/cli/tests/cases.rs
+description: The CLI nests several sources under auto layout in every format
+info:
+  program: dbmd
+  args:
+    - render
+    - "--config"
+    - dbmd.okf-0-2.toml
+input_file: crates/cli/tests/cases/formats/cli-multi-source/case.toml
+---
+success: true
+exit_code: 0
+----- stdout -----
+Rendered 2 source(s) to ./database.okf (4254 bytes)
+
+----- stderr -----

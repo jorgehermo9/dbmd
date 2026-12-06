@@ -104,3 +104,7 @@ All values are Markdown-ready and deterministically ordered. See the
 ```sh
 just test-integration-backend mariadb
 ```
+
+## Knowledge metadata and relationships
+
+Every emitted object carries a raw title and its available comment or description independently of Markdown escaping. Foreign keys and trigger targets produce explicit source-relative relationships. The backend compatibility suite snapshots the complete semantic metadata and relationship manifest alongside the existing native Markdown contract. Routine and view SQL remain definitions; they are not parsed to guess dependencies.

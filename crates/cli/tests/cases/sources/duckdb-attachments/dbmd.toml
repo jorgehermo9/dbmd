@@ -1,0 +1,4 @@
+[sources.warehouse]
+backend = "duckdb"
+path = "warehouse.duckdb"
+attachments = { archive = { path = "archive.duckdb", read_only = true } }

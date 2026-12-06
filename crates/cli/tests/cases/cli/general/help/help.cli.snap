@@ -1,0 +1,30 @@
+---
+source: crates/cli/tests/cases.rs
+description: "--help lists every command"
+info:
+  program: dbmd
+  args:
+    - "--help"
+input_file: crates/cli/tests/cases/cli/general/help/case.toml
+---
+success: true
+exit_code: 0
+----- stdout -----
+Generate agent-readable database schema artifacts
+
+Usage: dbmd <COMMAND>
+
+Commands:
+  init            Create a safe-to-commit project configuration
+  init-templates  Copy the complete built-in template profile for project customization
+  render          Render the configured database artifact
+  verify          Check whether the canonical artifact exactly matches a fresh render
+  explain         Show local configuration resolution without connecting to a database
+  doctor          Diagnose whether dbmd can operate successfully in this project
+  help            Print this message or the help of the given subcommand(s)
+
+Options:
+  -h, --help     Print help
+  -V, --version  Print version
+
+----- stderr -----

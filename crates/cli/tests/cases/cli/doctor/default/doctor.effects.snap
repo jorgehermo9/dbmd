@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: "doctor checks configuration, environment, output, and templates without connecting"
+input_file: crates/cli/tests/cases/cli/doctor/default/case.toml
+---
+(no filesystem changes)

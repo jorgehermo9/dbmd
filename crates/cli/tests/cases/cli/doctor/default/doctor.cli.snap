@@ -1,0 +1,19 @@
+---
+source: crates/cli/tests/cases.rs
+description: "doctor checks configuration, environment, output, and templates without connecting"
+info:
+  program: dbmd
+  args:
+    - doctor
+input_file: crates/cli/tests/cases/cli/doctor/default/case.toml
+---
+success: true
+exit_code: 0
+----- stdout -----
+[pass] configuration: Resolved 1 selected source(s) from dbmd.toml. Artifact format: dbmd; destination: file; organization: single document; source layout: auto.
+[pass] environment: No environment variables are required.
+[pass] output: Output path is safe and writable: ./DATABASE.md.
+[pass] templates: Template profile `agent` compiles from embedded.
+[skip] connection: Connection checks are disabled; rerun with --connect to enable them.
+
+----- stderr -----

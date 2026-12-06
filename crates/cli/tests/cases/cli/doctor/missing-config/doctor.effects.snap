@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: doctor reports a missing configuration
+input_file: crates/cli/tests/cases/cli/doctor/missing-config/case.toml
+---
+(no filesystem changes)

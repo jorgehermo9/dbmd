@@ -1,0 +1,3 @@
+summary = "A mariadb source whose URL variable is unset fails before connecting"
+interface = "library"
+expect = "error"

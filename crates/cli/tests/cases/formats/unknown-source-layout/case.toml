@@ -1,0 +1,3 @@
+summary = "An unknown source layout is rejected"
+interface = "library"
+expect = "error"

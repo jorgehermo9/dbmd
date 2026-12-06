@@ -1,0 +1,52 @@
+---
+source: crates/cli/tests/cases.rs
+description: "explain reports --source, --output, and --stdout overrides"
+info:
+  program: dbmd
+  args:
+    - explain
+    - "--output"
+    - docs/SCHEMA.md
+input_file: crates/cli/tests/cases/cli/explain/overrides/case.toml
+---
+success: true
+exit_code: 0
+----- stdout -----
+Config: dbmd.toml
+Sources:
+  1. analytics (sqlite)
+  2. app (sqlite)
+Artifact:
+  Canonical: ./DATABASE.md
+  Effective: ./docs/SCHEMA.md (file)
+  Override: yes
+Format: dbmd
+Organization: single_document
+Source layout: auto
+Profile: agent
+Templates: embedded
+Template entrypoints:
+  - single_file/database.md.j2
+  - directory/enum.md.j2
+  - directory/table.md.j2
+  - directory/view.md.j2
+  - directory/trigger.md.j2
+  - directory/function.md.j2
+  - directory/root.md.j2
+  - single_file/backends/sqlite/source.md.j2
+  - directory/backends/sqlite/source.md.j2
+  - single_file/backends/postgres/source.md.j2
+  - directory/backends/postgres/source.md.j2
+  - single_file/backends/clickhouse/source.md.j2
+  - directory/backends/clickhouse/source.md.j2
+  - single_file/backends/duckdb/source.md.j2
+  - directory/backends/duckdb/source.md.j2
+  - single_file/backends/mariadb/source.md.j2
+  - directory/backends/mariadb/source.md.j2
+  - single_file/backends/mysql/source.md.j2
+  - directory/backends/mysql/source.md.j2
+Planned files:
+  - ./docs/SCHEMA.md
+Environment: none
+
+----- stderr -----

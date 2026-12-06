@@ -1,0 +1,3 @@
+summary = "Selecting an unknown source is rejected"
+interface = "library"
+expect = "error"

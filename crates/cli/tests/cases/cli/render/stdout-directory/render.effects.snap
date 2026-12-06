@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: "--stdout is rejected for a directory artifact"
+input_file: crates/cli/tests/cases/cli/render/stdout-directory/case.toml
+---
+(no filesystem changes)

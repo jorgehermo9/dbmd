@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: "--source naming an unknown source fails"
+input_file: crates/cli/tests/cases/cli/render/source-override-unknown/case.toml
+---
+(no filesystem changes)

@@ -1,0 +1,13 @@
+summary = "init writes a configuration for a detected SQLite database"
+interface = "cli"
+
+[[source]]
+id = "app"
+backend = "sqlite"
+schema_dir = "schema/app"
+path = "app.db"
+
+[[command]]
+name = "init"
+args = ["init"]
+status = 0

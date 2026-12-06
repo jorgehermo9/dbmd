@@ -1,0 +1,7 @@
+summary = "init agents --file rejects a malformed dbmd marker block"
+interface = "cli"
+
+[[command]]
+name = "agents"
+args = ["init", "agents", "--file", "AGENTS.md"]
+status = 1

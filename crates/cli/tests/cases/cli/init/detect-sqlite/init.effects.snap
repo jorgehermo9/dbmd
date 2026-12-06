@@ -1,0 +1,15 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: init writes a configuration for a detected SQLite database
+input_file: crates/cli/tests/cases/cli/init/detect-sqlite/case.toml
+---
+── added dbmd.toml ──
+[sources.local]
+backend = "sqlite"
+path = "app.db"
+
+[artifact]
+sources = ["local"]
+profile = "agent"
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }

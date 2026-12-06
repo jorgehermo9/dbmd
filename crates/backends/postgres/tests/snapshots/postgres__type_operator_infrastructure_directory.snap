@@ -1,6 +1,6 @@
 ---
 source: crates/backends/postgres/tests/postgres.rs
-expression: "String::from_utf8(files[&index_path].clone())?"
+expression: "files[&index_path].clone().into_text()?"
 ---
 # Database: `infrastructure`
 

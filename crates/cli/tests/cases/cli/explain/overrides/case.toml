@@ -1,0 +1,17 @@
+summary = "explain reports --source, --output, and --stdout overrides"
+interface = "cli"
+
+[[command]]
+name = "source"
+args = ["explain", "--source", "analytics"]
+status = 0
+
+[[command]]
+name = "output"
+args = ["explain", "--output", "docs/SCHEMA.md"]
+status = 0
+
+[[command]]
+name = "stdout"
+args = ["explain", "--stdout"]
+status = 0

@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: verify exits successfully when the artifact is current
+input_file: crates/cli/tests/cases/cli/verify/fresh/case.toml
+---
+(no filesystem changes)

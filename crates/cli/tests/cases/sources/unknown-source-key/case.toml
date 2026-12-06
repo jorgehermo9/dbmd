@@ -1,0 +1,3 @@
+summary = "Unknown source keys are rejected"
+interface = "library"
+expect = "error"

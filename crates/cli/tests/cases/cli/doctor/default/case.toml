@@ -1,0 +1,7 @@
+summary = "doctor checks configuration, environment, output, and templates without connecting"
+interface = "cli"
+
+[[command]]
+name = "doctor"
+args = ["doctor"]
+status = 0

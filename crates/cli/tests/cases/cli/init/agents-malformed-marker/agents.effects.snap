@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: init agents --file rejects a malformed dbmd marker block
+input_file: crates/cli/tests/cases/cli/init/agents-malformed-marker/case.toml
+---
+(no filesystem changes)

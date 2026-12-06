@@ -25,8 +25,9 @@ fn renders_a_postgres_source_through_the_application_api(server: &PostgresServer
 backend = "postgres"
 url = "${DATABASE_URL}"
 
-[output]
-path = "DATABASE.md"
+[artifact]
+format = { kind = "dbmd", source_layout = "auto" }
+destination = { file = "DATABASE.md" }
 "#,
     );
     let environment = BTreeMap::from([("DATABASE_URL".to_string(), database.connection_string())]);

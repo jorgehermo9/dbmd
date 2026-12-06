@@ -1,0 +1,3 @@
+summary = "An environment reference without a closing brace is rejected"
+interface = "library"
+expect = "error"

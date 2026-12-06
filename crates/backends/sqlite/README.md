@@ -124,3 +124,7 @@ fixture evidence stay synchronized.
 ```sh
 just test-integration-backend sqlite
 ```
+
+## Knowledge metadata and relationships
+
+Every declared object carries a raw title independently of Markdown escaping. SQLite does not provide persistent object comments, so descriptions are absent. Foreign keys, trigger targets (including views), and shadow-table ownership produce explicit source-relative relationships. View SQL is retained as a definition; dbmd does not guess a dependency graph from it. The render compatibility tests snapshot the complete semantic metadata and relationship manifest and exercise quoted Unicode identifiers.

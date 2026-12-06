@@ -1,0 +1,7 @@
+summary = "A missing configuration file is reported"
+interface = "cli"
+
+[[command]]
+name = "render"
+args = ["render", "--config", "missing.toml"]
+status = 1

@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: An unsupported OKF version is rejected
+input_file: crates/cli/tests/cases/formats/okf-unsupported-version/case.toml
+---
+error: artifact format `okf` does not support version `0.3`

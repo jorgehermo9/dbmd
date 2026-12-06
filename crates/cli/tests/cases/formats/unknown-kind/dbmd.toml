@@ -1,0 +1,7 @@
+[sources.app]
+backend = "sqlite"
+path = "app.db"
+
+[artifact]
+format = { kind = "html" }
+destination = { file = "DATABASE.html" }

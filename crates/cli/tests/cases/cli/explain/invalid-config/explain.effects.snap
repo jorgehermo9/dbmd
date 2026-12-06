@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: explain reports an invalid configuration
+input_file: crates/cli/tests/cases/cli/explain/invalid-config/case.toml
+---
+(no filesystem changes)

@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: A profile without embedded templates requires a template root
+input_file: crates/cli/tests/cases/config/profile-unsupported/case.toml
+---
+error: unsupported artifact profile `human`

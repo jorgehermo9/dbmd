@@ -1,0 +1,3 @@
+summary = "An unknown artifact format kind is rejected"
+interface = "library"
+expect = "error"

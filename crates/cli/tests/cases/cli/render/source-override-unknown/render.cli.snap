@@ -1,0 +1,17 @@
+---
+source: crates/cli/tests/cases.rs
+description: "--source naming an unknown source fails"
+info:
+  program: dbmd
+  args:
+    - render
+    - "--source"
+    - missing
+input_file: crates/cli/tests/cases/cli/render/source-override-unknown/case.toml
+---
+success: false
+exit_code: 1
+----- stdout -----
+
+----- stderr -----
+error: artifact selects unknown source `missing`

@@ -174,8 +174,11 @@ impl RenderSourceBuilder {
 #[non_exhaustive]
 pub struct RenderObject {
     relative_path: String,
+    concept_type: ConceptType,
     template: &'static str,
     data: Value,
+    metadata: Option<ObjectMetadata>,
+    relationships: Vec<ObjectRelationship>,
 }
 
 impl RenderObject {
@@ -184,20 +187,56 @@ impl RenderObject {
     #[must_use]
     pub fn new(
         relative_path: impl Into<String>,
+        concept_type: ConceptType,
         template: &'static str,
         data: impl Serialize,
     ) -> Self {
         Self {
             relative_path: relative_path.into(),
+            concept_type,
             template,
             data: Value::from_serialize(data),
+            metadata: None,
+            relationships: Vec::new(),
         }
+    }
+
+    /// Attaches raw display metadata, before Markdown or YAML encoding.
+    #[must_use]
+    pub fn with_metadata(mut self, metadata: ObjectMetadata) -> Self {
+        self.metadata = Some(metadata);
+        self
+    }
+
+    /// Attaches catalog-proven relationships in source-relative artifact space.
+    #[must_use]
+    pub fn with_relationships(mut self, relationships: Vec<ObjectRelationship>) -> Self {
+        self.relationships = relationships;
+        self
+    }
+
+    /// Returns raw metadata owned by the backend mapping.
+    #[must_use]
+    pub fn metadata(&self) -> Option<&ObjectMetadata> {
+        self.metadata.as_ref()
+    }
+
+    /// Returns catalog-proven relationships; targets may be outside selected coverage.
+    #[must_use]
+    pub fn relationships(&self) -> &[ObjectRelationship] {
+        &self.relationships
     }
 
     #[must_use]
     /// Returns the source-relative artifact path declared by the backend.
     pub fn relative_path(&self) -> &str {
         &self.relative_path
+    }
+
+    #[must_use]
+    /// Returns the semantic concept type exposed to external artifact formats.
+    pub const fn concept_type(&self) -> &str {
+        self.concept_type.as_str()
     }
 
     #[must_use]
@@ -210,6 +249,75 @@ impl RenderObject {
     /// Returns the opaque backend-owned presentation payload.
     pub fn data(&self) -> &Value {
         &self.data
+    }
+}
+
+/// Raw concept display facts, independent of template-specific escaping.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct ObjectMetadata {
+    /// Backend-qualified display identity.
+    pub title: String,
+    /// An observed comment, before one-line summary normalization.
+    pub description: Option<String>,
+}
+
+impl ObjectMetadata {
+    /// Creates raw display facts from catalog values.
+    #[must_use]
+    pub fn new(title: impl Into<String>, description: Option<String>) -> Self {
+        Self {
+            title: title.into(),
+            description,
+        }
+    }
+}
+
+/// One relationship established by a backend catalog.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct ObjectRelationship {
+    /// Human-readable relationship meaning, such as `References`.
+    pub relation: &'static str,
+    /// Source-relative path of the target object artifact.
+    pub target: String,
+}
+
+impl ObjectRelationship {
+    /// Creates a relationship without interpreting a backend's object identity.
+    #[must_use]
+    pub fn new(relation: &'static str, target: impl Into<String>) -> Self {
+        Self {
+            relation,
+            target: target.into(),
+        }
+    }
+}
+
+/// A backend-declared, human-readable semantic type for an artifact concept.
+///
+/// This value is independent of filesystem organization. Backends must choose
+/// it explicitly rather than deriving it from a directory name or vendor code.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+pub struct ConceptType(&'static str);
+
+impl ConceptType {
+    /// Declares a stable semantic concept type owned by a backend mapping.
+    ///
+    /// # Panics
+    ///
+    /// Panics when `value` is empty or contains only whitespace.
+    #[must_use]
+    pub fn new(value: &'static str) -> Self {
+        assert!(
+            !value.trim().is_empty(),
+            "concept type must contain a non-whitespace character"
+        );
+        Self(value)
+    }
+
+    /// Returns the human-readable type name.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        self.0
     }
 }
 
@@ -271,4 +379,15 @@ fn path_component(value: &str) -> String {
         }
     }
     encoded
+}
+
+#[cfg(test)]
+mod tests {
+    use super::ConceptType;
+
+    #[test]
+    #[should_panic(expected = "concept type must contain a non-whitespace character")]
+    fn concept_type_rejects_unicode_whitespace_only_values() {
+        let _ = ConceptType::new("\u{2003}\u{2009}");
+    }
 }

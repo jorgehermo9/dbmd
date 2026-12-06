@@ -1,0 +1,185 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: SQLite and DuckDB sources render together
+input_file: crates/cli/tests/cases/sources/mixed-sqlite-duckdb/case.toml
+---
+── DATABASE.md ──
+# Database Context
+
+## Source: `app`
+
+Backend: `sqlite`
+
+### Namespaces
+
+| Name | Comment |
+|---|---|
+| `main` | - |
+
+
+### Tables
+
+#### `main.orders`
+
+##### Columns
+
+| Column | Type | Nullable | Default | Notes |
+|---|---|---|---|---|
+| `id` | `INTEGER` | no | - |  |
+| `user_id` | `INTEGER` | no | - |  |
+| `total_cents` | `INTEGER` | no | - |  |
+
+
+##### Constraints
+
+| Name | Kind | Columns | Details |
+|---|---|---|---|
+| - | `primary_key` | `id` | - |
+| - | `not_null` | `user_id` | - |
+| - | `foreign_key` | `user_id` | references `main.users(id)`; update `no_action`, delete `no_action`; not deferrable |
+| - | `not_null` | `total_cents` | - |
+| - | `check` | `total_cents` | `total_cents >= 0` |
+
+
+##### Indexes
+
+| Name | Terms | Unique | Origin / details | Predicate |
+|---|---|---|---|---|
+| `orders_by_user` | `user_id` ascending collate `BINARY` | no | `create_index` | - |
+
+
+##### SQLite
+
+**Kind:** `ordinary`
+
+```sql
+CREATE TABLE orders (
+    id INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users (id),
+    total_cents INTEGER NOT NULL CHECK (total_cents >= 0)
+)
+```
+
+
+#### `main.users`
+
+##### Columns
+
+| Column | Type | Nullable | Default | Notes |
+|---|---|---|---|---|
+| `id` | `INTEGER` | no | - |  |
+| `email` | `TEXT` | no | - |  |
+
+
+##### Constraints
+
+| Name | Kind | Columns | Details |
+|---|---|---|---|
+| - | `primary_key` | `id` | - |
+| - | `not_null` | `email` | - |
+| - | `unique` | `email` | - |
+
+
+##### Indexes
+
+| Name | Terms | Unique | Origin / details | Predicate |
+|---|---|---|---|---|
+| `sqlite_autoindex_users_1` | `email` ascending collate `BINARY` | yes | `unique_constraint` | - |
+
+
+##### SQLite
+
+**Kind:** `ordinary`
+
+```sql
+CREATE TABLE users (
+    id INTEGER PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE
+)
+```
+
+
+### Views
+
+#### `main.order_totals`
+
+| Column | Type | Nullable |
+|---|---|---|
+| `user_id` | `INTEGER` | unknown |
+| `total_cents` | `` | unknown |
+
+
+```sql
+CREATE VIEW order_totals AS
+SELECT user_id, sum(total_cents) AS total_cents FROM orders GROUP BY user_id
+```
+
+## Source: `warehouse`
+
+Backend: `duckdb`
+
+### Tables
+
+#### `warehouse.main.events`
+
+##### Columns
+
+| Column | Type | Nullable | Default | Notes |
+|---|---|---|---|---|
+| `id` | `BIGINT` | no | - |  |
+| `kind` | `VARCHAR` | no | - |  |
+| `occurred_at` | `TIMESTAMP` | no | - |  |
+
+
+##### Constraints
+
+| Name | Kind | Columns | Details |
+|---|---|---|---|
+| `events_id_pkey` | `primary key` | `id` | `PRIMARY KEY(id)` |
+| `events_kind_not_null` | `not null` | `kind` | `NOT NULL` |
+| `events_occurred_at_not_null` | `not null` | `occurred_at` | `NOT NULL` |
+| `events_id_not_null` | `not null` | `id` | `NOT NULL` |
+
+
+##### DuckDB
+
+**Temporary:** no
+
+```sql
+CREATE TABLE events(id BIGINT PRIMARY KEY, kind VARCHAR NOT NULL, occurred_at TIMESTAMP NOT NULL);
+```
+
+
+### Views
+
+#### `warehouse.main.event_kinds`
+
+**Temporary:** no
+
+| Column | Type | Nullable |
+|---|---|---|
+
+
+```sql
+CREATE VIEW event_kinds AS SELECT kind, count_star() AS events FROM events GROUP BY kind;
+```
+
+### Types, Sequences, Functions, and Extensions
+
+#### `core_functions`
+
+Core function library
+
+**Kind:** `extension`
+
+**Loaded:** yes
+
+**Installed:** yes
+
+**Version:** `-`
+
+**Aliases:** `-`
+
+**Install mode:** `statically linked`
+
+**Installed from:** `-`

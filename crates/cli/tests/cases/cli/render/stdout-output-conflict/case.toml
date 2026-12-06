@@ -1,0 +1,12 @@
+summary = "--stdout and --output cannot be combined"
+interface = "cli"
+
+[[source]]
+id = "app"
+backend = "sqlite"
+schema_dir = "schema/app"
+
+[[command]]
+name = "render"
+args = ["render", "--stdout", "--output", "x.md"]
+status = 2

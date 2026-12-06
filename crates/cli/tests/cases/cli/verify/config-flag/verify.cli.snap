@@ -1,0 +1,17 @@
+---
+source: crates/cli/tests/cases.rs
+description: verify --config checks another configuration
+info:
+  program: dbmd
+  args:
+    - verify
+    - "--config"
+    - other.toml
+input_file: crates/cli/tests/cases/cli/verify/config-flag/case.toml
+---
+success: true
+exit_code: 0
+----- stdout -----
+Canonical artifact is fresh: ./DATABASE.md
+
+----- stderr -----

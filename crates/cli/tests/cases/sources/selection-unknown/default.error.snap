@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: Selecting an unknown source is rejected
+input_file: crates/cli/tests/cases/sources/selection-unknown/case.toml
+---
+error: artifact selects unknown source `missing`

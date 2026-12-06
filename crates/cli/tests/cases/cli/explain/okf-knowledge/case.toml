@@ -1,0 +1,7 @@
+summary = "explain discloses OKF format and knowledge inputs"
+interface = "cli"
+
+[[command]]
+name = "explain"
+args = ["explain"]
+status = 0

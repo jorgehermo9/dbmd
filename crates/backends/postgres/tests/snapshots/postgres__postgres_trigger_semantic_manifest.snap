@@ -1,0 +1,144 @@
+---
+source: crates/backends/postgres/tests/postgres.rs
+expression: semantic_manifest(&context)
+---
+- description: ~
+  path: database/database.dbmd_test_10c716fb330a68da.md
+  relationships: []
+  title: dbmd_test_10c716fb330a68da
+  type: PostgreSQL Database
+- description: ~
+  path: tables/audit.account_limits.md
+  relationships: []
+  title: audit.account_limits
+  type: PostgreSQL Table
+- description: ~
+  path: tables/audit.accounts.md
+  relationships: []
+  title: audit.accounts
+  type: PostgreSQL Table
+- description: ~
+  path: tables/audit.partitioned_events.md
+  relationships: []
+  title: audit.partitioned_events
+  type: PostgreSQL Table
+- description: ~
+  path: tables/audit.partitioned_events_2026.md
+  relationships:
+    - relation: Inherits from
+      target: tables/audit.partitioned_events.md
+    - relation: Partition of
+      target: tables/audit.partitioned_events.md
+  title: audit.partitioned_events_2026
+  type: PostgreSQL Table
+- description: ~
+  path: sequences/audit.accounts_id_seq.md
+  relationships:
+    - relation: Owned by
+      target: tables/audit.accounts.md
+  title: audit.accounts_id_seq
+  type: PostgreSQL Sequence
+- description: Writable account email projection
+  path: views/audit.account_emails.md
+  relationships: []
+  title: audit.account_emails
+  type: PostgreSQL View
+- description: ~
+  path: triggers/audit.account_emails%2Eaccount_emails_write.md
+  relationships:
+    - relation: Calls
+      target: functions/audit.capture_row_change%28%29.md
+    - relation: Triggered on
+      target: views/audit.account_emails.md
+  title: audit.account_emails.account_emails_write
+  type: PostgreSQL Trigger
+- description: ~
+  path: triggers/audit.accounts%2Eaccounts_balance_constraint.md
+  relationships:
+    - relation: Calls
+      target: functions/audit.capture_row_change%28%29.md
+    - relation: References
+      target: tables/audit.account_limits.md
+    - relation: Triggered on
+      target: tables/audit.accounts.md
+  title: audit.accounts.accounts_balance_constraint
+  type: PostgreSQL Trigger
+- description: ~
+  path: triggers/audit.accounts%2Eaccounts_transition.md
+  relationships:
+    - relation: Calls
+      target: functions/audit.capture_statement_change%28%29.md
+    - relation: Triggered on
+      target: tables/audit.accounts.md
+  title: audit.accounts.accounts_transition
+  type: PostgreSQL Trigger
+- description: ~
+  path: triggers/audit.accounts%2Eaccounts_truncate.md
+  relationships:
+    - relation: Calls
+      target: functions/audit.capture_statement_change%28%29.md
+    - relation: Triggered on
+      target: tables/audit.accounts.md
+  title: audit.accounts.accounts_truncate
+  type: PostgreSQL Trigger
+- description: Captures relevant account row changes
+  path: triggers/audit.accounts%2Ezz_accounts_change.md
+  relationships:
+    - relation: Calls
+      target: functions/audit.capture_row_change%28%29.md
+    - relation: Triggered on
+      target: tables/audit.accounts.md
+  title: audit.accounts.zz_accounts_change
+  type: PostgreSQL Trigger
+- description: ~
+  path: triggers/audit.partitioned_events%2Epartitioned_events_change.md
+  relationships:
+    - relation: Calls
+      target: functions/audit.capture_row_change%28%29.md
+    - relation: Triggered on
+      target: tables/audit.partitioned_events.md
+  title: audit.partitioned_events.partitioned_events_change
+  type: PostgreSQL Trigger
+- description: ~
+  path: triggers/audit.partitioned_events_2026%2Epartitioned_events_change.md
+  relationships:
+    - relation: Calls
+      target: functions/audit.capture_row_change%28%29.md
+    - relation: Triggered on
+      target: tables/audit.partitioned_events_2026.md
+  title: audit.partitioned_events_2026.partitioned_events_change
+  type: PostgreSQL Trigger
+- description: ~
+  path: functions/audit.capture_row_change%28%29.md
+  relationships:
+    - relation: Uses language
+      target: languages/languages.plpgsql.md
+  title: audit.capture_row_change()
+  type: PostgreSQL Function
+- description: ~
+  path: functions/audit.capture_statement_change%28%29.md
+  relationships:
+    - relation: Uses language
+      target: languages/languages.plpgsql.md
+  title: audit.capture_statement_change()
+  type: PostgreSQL Function
+- description: ~
+  path: privileges/schema.public-pg_database_owner-PUBLIC-USAGE.md
+  relationships: []
+  title: schema public → PUBLIC USAGE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/schema.public-pg_database_owner-pg_database_owner-CREATE.md
+  relationships: []
+  title: schema public → pg_database_owner CREATE
+  type: PostgreSQL Privilege
+- description: ~
+  path: privileges/schema.public-pg_database_owner-pg_database_owner-USAGE.md
+  relationships: []
+  title: schema public → pg_database_owner USAGE
+  type: PostgreSQL Privilege
+- description: PL/pgSQL procedural language
+  path: extensions/extensions.plpgsql.md
+  relationships: []
+  title: plpgsql
+  type: PostgreSQL Extension

@@ -5,15 +5,26 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 
+[features]
+okf-interop-tests = ["dep:testcontainers-modules"]
+
 [dependencies]
 anyhow.workspace = true
 clap.workspace = true
 dbmd-app = { path = "../app" }
+testcontainers-modules = { workspace = true, optional = true }
 
 [dev-dependencies]
 dbmd-backends = { path = "../backends/composition" }
 dbmd-render = { path = "../render" }
-dbmd-test-support = { path = "../test-support" }
+dbmd-test-support = { path = "../test-support", features = ["cases"] }
 duckdb.workspace = true
+insta.workspace = true
+insta-cmd.workspace = true
 rstest.workspace = true
 rusqlite.workspace = true
+serde_json.workspace = true
+
+[[test]]
+name = "okf_interop"
+required-features = ["okf-interop-tests"]

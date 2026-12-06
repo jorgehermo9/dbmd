@@ -5,14 +5,15 @@ use dbmd_relational::presentation::{
 };
 use dbmd_relational::{ForeignKeyAction, ForeignKeyMatch, IndexSortOrder};
 use dbmd_render::{
-    code_block, inline_code, object_file_name, text, RenderObject, RenderSource, TemplateFile,
+    code_block, inline_code, object_file_name, text, ConceptType, ObjectMetadata,
+    ObjectRelationship, RenderObject, RenderSource, TemplateFile,
 };
 use serde::Serialize;
 
 use super::{
     Account, Catalog, Column, Component, Constraint, ConstraintKind, DefaultRole, Index, Library,
-    LoadableFunction, Plugin, Privilege, ResourceGroup, RoleGrant, Routine, ServerDefinition,
-    SpatialReferenceSystem, Table, Tablespace, Trigger, View, ViewKind,
+    LoadableFunction, Plugin, Privilege, ResourceGroup, RoleGrant, Routine, RoutineKind,
+    ServerDefinition, SpatialReferenceSystem, Table, Tablespace, Trigger, View, ViewKind,
 };
 
 const SINGLE_FILE_TEMPLATE: &str = "backends/mysql/single_file/source.md.j2";
@@ -32,6 +33,8 @@ pub(crate) const TEMPLATES: &[TemplateFile] = &[
 
 #[derive(Serialize)]
 struct RoutineView {
+    #[serde(skip)]
+    metadata: ObjectMetadata,
     qualified_name: String,
     file_name: String,
     comment: Option<String>,
@@ -40,6 +43,8 @@ struct RoutineView {
 }
 #[derive(Serialize)]
 struct EventView {
+    #[serde(skip)]
+    metadata: ObjectMetadata,
     qualified_name: String,
     file_name: String,
     comment: Option<String>,
@@ -82,6 +87,105 @@ pub(crate) fn source(
     } else {
         ("##", "###", "####")
     };
+    let (tables, table_objects): (Vec<_>, Vec<_>) = catalog
+        .tables
+        .iter()
+        .map(|raw| {
+            let value = render_table(raw);
+            let object = presentation::directory_object(
+                "tables",
+                ConceptType::new("MySQL Table"),
+                "table.md.j2",
+                &value.file_name,
+                &value,
+            )
+            .with_metadata(ObjectMetadata::new(
+                format!("{}.{}", raw.schema, raw.name),
+                raw.comment.clone(),
+            ))
+            .with_relationships(table_relationships(raw));
+            (value, object)
+        })
+        .unzip();
+    let (views, view_objects): (Vec<_>, Vec<_>) = catalog
+        .views
+        .iter()
+        .map(|raw| {
+            let value = render_view(raw);
+            let object = presentation::directory_object(
+                "views",
+                match raw.kind {
+                    ViewKind::Sql => ConceptType::new("MySQL View"),
+                    ViewKind::JsonRelationalDuality => {
+                        ConceptType::new("MySQL JSON Relational Duality View")
+                    }
+                },
+                "view.md.j2",
+                &value.file_name,
+                &value,
+            )
+            .with_metadata(ObjectMetadata::new(
+                format!("{}.{}", raw.schema, raw.name),
+                None,
+            ))
+            .with_relationships(
+                raw.duality
+                    .iter()
+                    .flat_map(|duality| duality.tables.iter())
+                    .map(|table| {
+                        ObjectRelationship::new(
+                            "Projects table",
+                            format!("tables/{}", object_file_name(&table.schema, &table.name)),
+                        )
+                    })
+                    .collect(),
+            );
+            (value, object)
+        })
+        .unzip();
+    let (triggers, trigger_objects): (Vec<_>, Vec<_>) = catalog
+        .triggers
+        .iter()
+        .map(|raw| {
+            let value = render_trigger(raw);
+            let object = presentation::directory_object(
+                "triggers",
+                ConceptType::new("MySQL Trigger"),
+                "trigger.md.j2",
+                &value.file_name,
+                &value,
+            )
+            .with_metadata(ObjectMetadata::new(
+                format!("{}.{}.{}", raw.schema, raw.table, raw.name),
+                None,
+            ))
+            .with_relationships(vec![ObjectRelationship::new(
+                "Triggered on",
+                format!("tables/{}", object_file_name(&raw.schema, &raw.table)),
+            )]);
+            (value, object)
+        })
+        .unzip();
+    let (routines, routine_objects): (Vec<_>, Vec<_>) = catalog
+        .routines
+        .iter()
+        .map(|routine| {
+            let value = render_routine(routine);
+            let object = presentation::directory_object(
+                "routines",
+                match routine.kind {
+                    RoutineKind::Function => ConceptType::new("MySQL Function"),
+                    RoutineKind::Procedure => ConceptType::new("MySQL Procedure"),
+                },
+                "function.md.j2",
+                &value.file_name,
+                &value,
+            )
+            .with_metadata(value.metadata.clone())
+            .with_relationships(library_relationships(&routine.libraries));
+            (value, object)
+        })
+        .unzip();
     let data = SourceData {
         section_heading,
         object_heading,
@@ -106,14 +210,18 @@ pub(crate) fn source(
                 )
             })
             .collect(),
-        tables: catalog.tables.iter().map(render_table).collect(),
-        views: catalog.views.iter().map(render_view).collect(),
-        triggers: catalog.triggers.iter().map(render_trigger).collect(),
-        routines: catalog.routines.iter().map(render_routine).collect(),
+        tables,
+        views,
+        triggers,
+        routines,
         events: catalog
             .events
             .iter()
             .map(|event| EventView {
+                metadata: ObjectMetadata::new(
+                    format!("{}.{}", event.schema, event.name),
+                    event.comment.clone(),
+                ),
                 qualified_name: inline_code(&format!("{}.{}", event.schema, event.name)),
                 file_name: object_file_name(&event.schema, &event.name),
                 comment: event.comment.as_deref().map(text),
@@ -168,42 +276,81 @@ pub(crate) fn source(
             .collect(),
         privileges: catalog.privileges.iter().map(render_privilege).collect(),
     };
-    let objects = data
-        .tables
-        .iter()
-        .map(|value| {
-            presentation::directory_object("tables", "table.md.j2", &value.file_name, value)
-        })
-        .chain(data.views.iter().map(|value| {
-            presentation::directory_object("views", "view.md.j2", &value.file_name, value)
-        }))
-        .chain(data.triggers.iter().map(|value| {
-            presentation::directory_object("triggers", "trigger.md.j2", &value.file_name, value)
-        }))
-        .chain(data.routines.iter().map(|value| {
-            presentation::directory_object("routines", "function.md.j2", &value.file_name, value)
-        }))
+    let objects = table_objects
+        .into_iter()
+        .chain(view_objects)
+        .chain(trigger_objects)
+        .chain(routine_objects)
         .chain(data.events.iter().map(|value| {
-            presentation::directory_object("events", "function.md.j2", &value.file_name, value)
+            presentation::directory_object(
+                "events",
+                ConceptType::new("MySQL Event"),
+                "function.md.j2",
+                &value.file_name,
+                value,
+            )
+            .with_metadata(value.metadata.clone())
         }))
-        .chain(directory_objects("libraries", &data.libraries))
-        .chain(directory_objects("servers", &data.servers))
+        .chain(directory_objects(
+            "libraries",
+            ConceptType::new("MySQL Component Library"),
+            &data.libraries,
+        ))
+        .chain(directory_objects(
+            "servers",
+            ConceptType::new("MySQL Foreign Server"),
+            &data.servers,
+        ))
         .chain(directory_objects(
             "spatial-reference-systems",
+            ConceptType::new("MySQL Spatial Reference System"),
             &data.spatial_reference_systems,
         ))
-        .chain(directory_objects("tablespaces", &data.tablespaces))
-        .chain(directory_objects("resource-groups", &data.resource_groups))
+        .chain(directory_objects(
+            "tablespaces",
+            ConceptType::new("MySQL Tablespace"),
+            &data.tablespaces,
+        ))
+        .chain(directory_objects(
+            "resource-groups",
+            ConceptType::new("MySQL Resource Group"),
+            &data.resource_groups,
+        ))
         .chain(directory_objects(
             "loadable-functions",
+            ConceptType::new("MySQL Loadable Function"),
             &data.loadable_functions,
         ))
-        .chain(directory_objects("plugins", &data.plugins))
-        .chain(directory_objects("components", &data.components))
-        .chain(directory_objects("accounts", &data.accounts))
-        .chain(directory_objects("role-grants", &data.role_grants))
-        .chain(directory_objects("default-roles", &data.default_roles))
-        .chain(directory_objects("privileges", &data.privileges))
+        .chain(directory_objects(
+            "plugins",
+            ConceptType::new("MySQL Plugin"),
+            &data.plugins,
+        ))
+        .chain(directory_objects(
+            "components",
+            ConceptType::new("MySQL Component"),
+            &data.components,
+        ))
+        .chain(directory_objects(
+            "accounts",
+            ConceptType::new("MySQL Account"),
+            &data.accounts,
+        ))
+        .chain(directory_objects(
+            "role-grants",
+            ConceptType::new("MySQL Role Grant"),
+            &data.role_grants,
+        ))
+        .chain(directory_objects(
+            "default-roles",
+            ConceptType::new("MySQL Default Role"),
+            &data.default_roles,
+        ))
+        .chain(directory_objects(
+            "privileges",
+            ConceptType::new("MySQL Privilege"),
+            &data.privileges,
+        ))
         .collect();
     RenderSource::builder(
         id.as_str(),
@@ -219,15 +366,24 @@ pub(crate) fn source(
 
 fn directory_objects<'a>(
     directory: &'static str,
+    concept_type: ConceptType,
     objects: &'a [RoutineView],
 ) -> impl Iterator<Item = RenderObject> + 'a {
     objects.iter().map(move |value| {
-        presentation::directory_object(directory, "function.md.j2", &value.file_name, value)
+        presentation::directory_object(
+            directory,
+            concept_type,
+            "function.md.j2",
+            &value.file_name,
+            value,
+        )
+        .with_metadata(value.metadata.clone())
     })
 }
 
 fn render_server(server: &ServerDefinition) -> RoutineView {
     RoutineView {
+        metadata: ObjectMetadata::new(server.name.to_string(), None),
         qualified_name: inline_code(&server.name),
         file_name: object_file_name("server", &server.name),
         comment: None,
@@ -261,6 +417,10 @@ fn render_spatial_reference_system(srs: &SpatialReferenceSystem) -> RoutineView 
         facts.push(FactView::new("Organization ID", id.to_string()));
     }
     RoutineView {
+        metadata: ObjectMetadata::new(
+            format!("{} ({})", srs.name, srs.id),
+            srs.description.clone(),
+        ),
         qualified_name: inline_code(&format!("{} ({})", srs.name, srs.id)),
         file_name: object_file_name("srs", &srs.id.to_string()),
         comment: srs.description.as_deref().map(text),
@@ -292,6 +452,7 @@ fn render_tablespace(tablespace: &Tablespace) -> RoutineView {
         facts.push(FactView::new("Engine attribute", inline_code(value)));
     }
     RoutineView {
+        metadata: ObjectMetadata::new(tablespace.name.to_string(), None),
         qualified_name: inline_code(&tablespace.name),
         file_name: object_file_name("tablespace", &tablespace.name),
         comment: None,
@@ -302,6 +463,7 @@ fn render_tablespace(tablespace: &Tablespace) -> RoutineView {
 
 fn render_resource_group(group: &ResourceGroup) -> RoutineView {
     RoutineView {
+        metadata: ObjectMetadata::new(group.name.to_string(), None),
         qualified_name: inline_code(&group.name),
         file_name: object_file_name("resource-group", &group.name),
         comment: None,
@@ -317,6 +479,7 @@ fn render_resource_group(group: &ResourceGroup) -> RoutineView {
 
 fn render_loadable_function(function: &LoadableFunction) -> RoutineView {
     RoutineView {
+        metadata: ObjectMetadata::new(function.name.to_string(), None),
         qualified_name: inline_code(&function.name),
         file_name: object_file_name("loadable-function", &function.name),
         comment: None,
@@ -334,6 +497,10 @@ fn render_loadable_function(function: &LoadableFunction) -> RoutineView {
 
 fn render_library(library: &Library) -> RoutineView {
     RoutineView {
+        metadata: ObjectMetadata::new(
+            format!("{}.{}", library.schema, library.name),
+            library.comment.clone(),
+        ),
         qualified_name: inline_code(&format!("{}.{}", library.schema, library.name)),
         file_name: object_file_name(&library.schema, &library.name),
         comment: library.comment.as_deref().map(text),
@@ -372,6 +539,7 @@ fn render_plugin(plugin: &Plugin) -> RoutineView {
         facts.push(FactView::new("Author", text(author)));
     }
     RoutineView {
+        metadata: ObjectMetadata::new(plugin.name.to_string(), plugin.description.clone()),
         qualified_name: inline_code(&plugin.name),
         file_name: object_file_name("plugin", &plugin.name),
         comment: plugin.description.as_deref().map(text),
@@ -382,6 +550,7 @@ fn render_plugin(plugin: &Plugin) -> RoutineView {
 
 fn render_component(component: &Component) -> RoutineView {
     RoutineView {
+        metadata: ObjectMetadata::new(component.urn.to_string(), None),
         qualified_name: inline_code(&component.urn),
         file_name: object_file_name("component", &component.urn),
         comment: None,
@@ -475,6 +644,7 @@ fn render_account(account: &Account) -> RoutineView {
         }
     }
     RoutineView {
+        metadata: ObjectMetadata::new(identity.to_string(), account.comment.clone()),
         qualified_name: inline_code(&identity),
         file_name: object_file_name("account", &identity),
         comment: account.comment.as_deref().map(text),
@@ -489,6 +659,7 @@ fn render_role_grant(grant: &RoleGrant) -> RoutineView {
         grant.role_user, grant.role_host, grant.member_user, grant.member_host
     );
     RoutineView {
+        metadata: ObjectMetadata::new(identity.to_string(), None),
         qualified_name: inline_code(&identity),
         file_name: object_file_name("role-grant", &identity),
         comment: None,
@@ -506,6 +677,7 @@ fn render_default_role(role: &DefaultRole) -> RoutineView {
         role.user, role.host, role.role_user, role.role_host
     );
     RoutineView {
+        metadata: ObjectMetadata::new(identity.to_string(), None),
         qualified_name: inline_code(&identity),
         file_name: object_file_name("default-role", &identity),
         comment: None,
@@ -523,6 +695,7 @@ fn render_privilege(privilege: &Privilege) -> RoutineView {
         privilege.object_identity
     );
     RoutineView {
+        metadata: ObjectMetadata::new(identity.to_string(), None),
         qualified_name: inline_code(&identity),
         file_name: object_file_name("privilege", &identity),
         comment: None,
@@ -532,6 +705,36 @@ fn render_privilege(privilege: &Privilege) -> RoutineView {
         )],
         definition: None,
     }
+}
+
+fn library_relationships(libraries: &[super::RoutineLibrary]) -> Vec<ObjectRelationship> {
+    libraries
+        .iter()
+        .map(|library| {
+            ObjectRelationship::new(
+                "Imports library",
+                format!(
+                    "libraries/{}",
+                    object_file_name(&library.schema, &library.name)
+                ),
+            )
+        })
+        .collect()
+}
+
+fn table_relationships(table: &Table) -> Vec<ObjectRelationship> {
+    table
+        .constraints
+        .iter()
+        .filter_map(|constraint| {
+            let schema = constraint.referenced_schema.as_ref()?;
+            let target = constraint.referenced_table.as_ref()?;
+            Some(ObjectRelationship::new(
+                "References",
+                format!("tables/{}", object_file_name(schema, target)),
+            ))
+        })
+        .collect()
 }
 
 fn render_table(table: &Table) -> TableView {
@@ -947,6 +1150,10 @@ fn render_routine(routine: &Routine) -> RoutineView {
         )
     }));
     RoutineView {
+        metadata: ObjectMetadata::new(
+            format!("{}.{}", routine.schema, routine.name),
+            routine.comment.clone(),
+        ),
         qualified_name: inline_code(&format!("{}.{}", routine.schema, routine.name)),
         file_name: object_file_name(&routine.schema, &routine.name),
         comment: routine.comment.as_deref().map(text),
@@ -971,4 +1178,24 @@ fn event_schedule(event: &super::Event) -> String {
         schedule.push_str(&format!(" ENDS {ends}"));
     }
     schedule
+}
+
+#[cfg(test)]
+mod tests {
+    use super::library_relationships;
+    use crate::RoutineLibrary;
+
+    #[test]
+    fn library_links_preserve_schema_and_literal_dots_without_using_import_versions_as_identity() {
+        let libraries = vec![RoutineLibrary {
+            schema: "app.tools".into(),
+            name: "shared.code".into(),
+            version: Some("1.0".into()),
+        }];
+        let links = library_relationships(&libraries);
+        assert_eq!(links.len(), 1);
+        assert_eq!(links[0].relation, "Imports library");
+        assert_eq!(links[0].target, "libraries/app%2Etools.shared%2Ecode.md");
+        assert!(library_relationships(&[]).is_empty());
+    }
 }
