@@ -1,0 +1,3 @@
+summary = "A destination that names both a file and a directory is rejected"
+interface = "library"
+expect = "error"

@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: A destination that names both a file and a directory is rejected
+input_file: crates/cli/tests/cases/formats/destination-conflicting/case.toml
+---
+error: artifact destination cannot declare both `file` and `directory`

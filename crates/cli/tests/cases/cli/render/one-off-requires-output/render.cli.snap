@@ -1,0 +1,19 @@
+---
+source: crates/cli/tests/cases.rs
+description: A one-off render requires --output or --stdout
+info:
+  program: dbmd
+  args:
+    - render
+    - "--backend"
+    - sqlite
+    - "--path"
+    - app.db
+input_file: crates/cli/tests/cases/cli/render/one-off-requires-output/case.toml
+---
+success: false
+exit_code: 1
+----- stdout -----
+
+----- stderr -----
+error: one-off rendering requires `--output` unless `--stdout` is selected

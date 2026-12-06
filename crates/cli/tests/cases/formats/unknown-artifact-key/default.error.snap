@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: "Unknown [artifact] keys are rejected"
+input_file: crates/cli/tests/cases/formats/unknown-artifact-key/case.toml
+---
+error: project configuration has an unknown field at line 6, column 1

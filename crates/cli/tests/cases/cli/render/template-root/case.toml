@@ -1,0 +1,17 @@
+summary = "--template-root renders with a copied template profile"
+interface = "cli"
+
+[[source]]
+id = "app"
+backend = "sqlite"
+schema_dir = "schema/app"
+
+[[command]]
+name = "init-templates"
+args = ["init-templates", "--dir", "custom"]
+status = 0
+
+[[command]]
+name = "render"
+args = ["render", "--template-root", "custom"]
+status = 0

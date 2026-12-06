@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: "--help lists every command"
+input_file: crates/cli/tests/cases/cli/general/help/case.toml
+---
+(no filesystem changes)

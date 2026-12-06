@@ -1,0 +1,17 @@
+---
+source: crates/cli/tests/cases.rs
+description: The CLI nests several sources under auto layout in every format
+info:
+  program: dbmd
+  args:
+    - render
+    - "--config"
+    - dbmd.dbmd-directory-auto.toml
+input_file: crates/cli/tests/cases/formats/cli-multi-source/case.toml
+---
+success: true
+exit_code: 0
+----- stdout -----
+Rendered 2 source(s) to ./database (3119 bytes)
+
+----- stderr -----

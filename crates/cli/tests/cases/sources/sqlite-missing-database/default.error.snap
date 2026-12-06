@@ -1,0 +1,8 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: A SQLite path that does not exist fails without creating a database
+input_file: crates/cli/tests/cases/sources/sqlite-missing-database/case.toml
+---
+error: failed to open SQLite source `app`
+caused by: unable to open database file: [PROJECT]/missing.db
+caused by: Error code 14: unable to open database file

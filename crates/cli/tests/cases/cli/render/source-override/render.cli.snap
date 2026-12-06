@@ -1,0 +1,19 @@
+---
+source: crates/cli/tests/cases.rs
+description: Repeated --source replaces the configured selection in flag order
+info:
+  program: dbmd
+  args:
+    - render
+    - "--source"
+    - analytics
+    - "--source"
+    - app
+input_file: crates/cli/tests/cases/cli/render/source-override/case.toml
+---
+success: true
+exit_code: 0
+----- stdout -----
+Rendered 2 source(s) to ./DATABASE.md (2829 bytes)
+
+----- stderr -----

@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: A review bound to a content hash that no longer matches the concept fails
+input_file: crates/cli/tests/cases/knowledge/stale-review-hash/case.toml
+---
+error: invalid OKF knowledge at `app/tables/main.orders.md`: content_sha256 no longer matches; review the changed concept and refresh its explicit evidence binding

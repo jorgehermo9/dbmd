@@ -1,0 +1,25 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: "init ci writes a workflow, refuses to replace it, and --force replaces it"
+input_file: crates/cli/tests/cases/cli/init/ci/case.toml
+---
+── added .github/workflows/dbmd.yml ──
+name: dbmd
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dbmd
+        run: cargo install dbmd --locked --version 0.1.0
+      - name: Verify database documentation
+        run: dbmd verify
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          # Add any additional source variables using GitHub Actions secrets.

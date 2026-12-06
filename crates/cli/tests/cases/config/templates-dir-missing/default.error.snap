@@ -1,0 +1,7 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: A configured template directory that does not exist is reported
+input_file: crates/cli/tests/cases/config/templates-dir-missing/case.toml
+---
+error: failed to read required template `[PROJECT]/templates/agent/single_file/database.md.j2`
+caused by: No such file or directory (os error 2)

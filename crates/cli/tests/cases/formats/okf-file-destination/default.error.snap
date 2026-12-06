@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: OKF cannot be written to a single file
+input_file: crates/cli/tests/cases/formats/okf-file-destination/case.toml
+---
+error: artifact format `okf` does not support a `file` destination

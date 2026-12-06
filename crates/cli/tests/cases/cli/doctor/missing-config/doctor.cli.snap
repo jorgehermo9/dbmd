@@ -1,0 +1,15 @@
+---
+source: crates/cli/tests/cases.rs
+description: doctor reports a missing configuration
+info:
+  program: dbmd
+  args:
+    - doctor
+input_file: crates/cli/tests/cases/cli/doctor/missing-config/case.toml
+---
+success: false
+exit_code: 1
+----- stdout -----
+[fail] configuration: Could not read dbmd.toml (NotFound). Fix the path and rerun doctor.
+
+----- stderr -----

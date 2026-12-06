@@ -1,0 +1,17 @@
+---
+source: crates/cli/tests/cases.rs
+description: verify --config checks another configuration
+info:
+  program: dbmd
+  args:
+    - render
+    - "--config"
+    - other.toml
+input_file: crates/cli/tests/cases/cli/verify/config-flag/case.toml
+---
+success: true
+exit_code: 0
+----- stdout -----
+Rendered 1 source(s) to ./DATABASE.md (1984 bytes)
+
+----- stderr -----

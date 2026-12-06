@@ -1,0 +1,3 @@
+summary = "OKF cannot be written to a single file"
+interface = "library"
+expect = "error"

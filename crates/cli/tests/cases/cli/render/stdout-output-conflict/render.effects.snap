@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: "--stdout and --output cannot be combined"
+input_file: crates/cli/tests/cases/cli/render/stdout-output-conflict/case.toml
+---
+(no filesystem changes)

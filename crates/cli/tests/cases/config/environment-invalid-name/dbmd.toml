@@ -1,0 +1,3 @@
+[sources.app]
+backend = "sqlite"
+path = "${1DATABASE}"

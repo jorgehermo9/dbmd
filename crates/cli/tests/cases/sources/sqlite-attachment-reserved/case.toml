@@ -1,0 +1,8 @@
+summary = "A SQLite attachment cannot use a reserved namespace"
+interface = "library"
+expect = "error"
+
+[[source]]
+id = "app"
+backend = "sqlite"
+schema_dir = "schema/app"

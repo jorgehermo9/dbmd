@@ -1,0 +1,7 @@
+summary = "init-templates never overlays an existing template root"
+interface = "cli"
+
+[[command]]
+name = "init-templates"
+args = ["init-templates", "--dir", "templates"]
+status = 1

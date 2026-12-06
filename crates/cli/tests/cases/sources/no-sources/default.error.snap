@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: A configuration without sources is rejected
+input_file: crates/cli/tests/cases/sources/no-sources/case.toml
+---
+error: project configuration contains no sources

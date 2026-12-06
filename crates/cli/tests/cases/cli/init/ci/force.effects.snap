@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: "init ci writes a workflow, refuses to replace it, and --force replaces it"
+input_file: crates/cli/tests/cases/cli/init/ci/case.toml
+---
+(no filesystem changes)

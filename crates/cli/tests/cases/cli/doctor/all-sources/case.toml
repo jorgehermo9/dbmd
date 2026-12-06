@@ -1,0 +1,17 @@
+summary = "doctor --all-sources includes sources outside the artifact selection"
+interface = "cli"
+
+[[source]]
+id = "app"
+backend = "sqlite"
+schema_dir = "schema/app"
+
+[[source]]
+id = "analytics"
+backend = "sqlite"
+schema_dir = "schema/analytics"
+
+[[command]]
+name = "doctor"
+args = ["doctor", "--all-sources", "--connect"]
+status = 0

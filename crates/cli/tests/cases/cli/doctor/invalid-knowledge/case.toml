@@ -1,0 +1,7 @@
+summary = "doctor reports invalid OKF knowledge before connecting"
+interface = "cli"
+
+[[command]]
+name = "doctor"
+args = ["doctor", "--connect"]
+status = 1

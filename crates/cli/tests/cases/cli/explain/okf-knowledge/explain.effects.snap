@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: explain discloses OKF format and knowledge inputs
+input_file: crates/cli/tests/cases/cli/explain/okf-knowledge/case.toml
+---
+(no filesystem changes)

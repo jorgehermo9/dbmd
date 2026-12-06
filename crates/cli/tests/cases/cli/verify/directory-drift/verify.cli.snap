@@ -1,0 +1,25 @@
+---
+source: crates/cli/tests/cases.rs
+description: "verify reports added, modified, and deleted files of a directory artifact"
+info:
+  program: dbmd
+  args:
+    - verify
+input_file: crates/cli/tests/cases/cli/verify/directory-drift/case.toml
+---
+success: false
+exit_code: 1
+----- stdout -----
+
+----- stderr -----
+error: canonical artifact has drifted
+
+Changed:
+  modified  index.md
+  deleted   stale.md
+  added     tables/main.orders.md
+  added     tables/main.users.md
+  added     views/main.order_totals.md
+
+Run:
+  dbmd render

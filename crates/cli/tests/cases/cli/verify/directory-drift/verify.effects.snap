@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: "verify reports added, modified, and deleted files of a directory artifact"
+input_file: crates/cli/tests/cases/cli/verify/directory-drift/case.toml
+---
+(no filesystem changes)

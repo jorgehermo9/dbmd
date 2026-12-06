@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: A required environment variable that is unset is reported by name
+input_file: crates/cli/tests/cases/config/environment-unset/case.toml
+---
+error: required environment variable `APP_DATABASE` is not set

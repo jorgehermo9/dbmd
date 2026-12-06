@@ -1,0 +1,16 @@
+---
+source: crates/cli/tests/cases.rs
+description: "init ci writes a workflow, refuses to replace it, and --force replaces it"
+info:
+  program: dbmd
+  args:
+    - init
+    - ci
+input_file: crates/cli/tests/cases/cli/init/ci/case.toml
+---
+success: true
+exit_code: 0
+----- stdout -----
+Created .github/workflows/dbmd.yml
+
+----- stderr -----

@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: init agents prints the guidance snippet
+input_file: crates/cli/tests/cases/cli/init/agents-print/case.toml
+---
+(no filesystem changes)

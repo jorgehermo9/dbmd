@@ -1,0 +1,24 @@
+summary = "SQLite attachments are introspected as additional namespaces"
+interface = "library"
+expect = "artifact"
+
+[[source]]
+id = "app"
+backend = "sqlite"
+schema_dir = "schema/app"
+
+[[source]]
+id = "analytics"
+backend = "sqlite"
+schema_dir = "schema/analytics"
+path = "analytics.db"
+
+[[artifact]]
+name = "dbmd-file"
+format = { kind = "dbmd" }
+destination = { file = "DATABASE.md" }
+
+[[artifact]]
+name = "okf-0-2"
+format = { kind = "okf", version = "0.2" }
+destination = { directory = "database.okf" }

@@ -1,0 +1,17 @@
+---
+source: crates/cli/tests/cases.rs
+description: "--output replaces the configured destination"
+info:
+  program: dbmd
+  args:
+    - render
+    - "--output"
+    - docs/SCHEMA.md
+input_file: crates/cli/tests/cases/cli/render/output/case.toml
+---
+success: true
+exit_code: 0
+----- stdout -----
+Rendered 1 source(s) to ./docs/SCHEMA.md (1984 bytes)
+
+----- stderr -----

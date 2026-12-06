@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: An authored document without a type is rejected
+input_file: crates/cli/tests/cases/knowledge/document-missing-type/case.toml
+---
+error: invalid OKF knowledge at `active.md`: invalid concept frontmatter; check required type and optional field shapes

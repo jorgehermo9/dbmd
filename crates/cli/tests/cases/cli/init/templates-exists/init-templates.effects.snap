@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: init-templates never overlays an existing template root
+input_file: crates/cli/tests/cases/cli/init/templates-exists/case.toml
+---
+(no filesystem changes)

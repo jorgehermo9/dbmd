@@ -1,0 +1,18 @@
+---
+source: crates/cli/tests/cases.rs
+description: init writes a starter configuration when no database is detected
+info:
+  program: dbmd
+  args:
+    - init
+input_file: crates/cli/tests/cases/cli/init/empty-project/case.toml
+---
+success: true
+exit_code: 0
+----- stdout -----
+Created dbmd.toml
+Edit the example SQLite source before rendering.
+Next:
+  dbmd render
+
+----- stderr -----

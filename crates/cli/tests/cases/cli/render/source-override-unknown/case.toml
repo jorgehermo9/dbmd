@@ -1,0 +1,12 @@
+summary = "--source naming an unknown source fails"
+interface = "cli"
+
+[[source]]
+id = "app"
+backend = "sqlite"
+schema_dir = "schema/app"
+
+[[command]]
+name = "render"
+args = ["render", "--source", "missing"]
+status = 1

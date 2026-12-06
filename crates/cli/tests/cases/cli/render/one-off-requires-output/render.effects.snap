@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: A one-off render requires --output or --stdout
+input_file: crates/cli/tests/cases/cli/render/one-off-requires-output/case.toml
+---
+(no filesystem changes)

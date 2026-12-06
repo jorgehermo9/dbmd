@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: An authored index.md collides with the generated index and is rejected
+input_file: crates/cli/tests/cases/knowledge/document-reserved-index/case.toml
+---
+error: invalid OKF knowledge at `index.md`: index.md is generated from the complete bundle inventory

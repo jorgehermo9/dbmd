@@ -1,0 +1,5 @@
+[sources.analytics]
+tags = ["reporting"]
+
+[concepts."app/tables/main.orders"]
+title = "Customer orders"

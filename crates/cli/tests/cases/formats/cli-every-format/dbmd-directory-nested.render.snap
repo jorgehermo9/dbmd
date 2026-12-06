@@ -1,0 +1,17 @@
+---
+source: crates/cli/tests/cases.rs
+description: "The CLI renders, verifies, and detects drift for every format and layout"
+info:
+  program: dbmd
+  args:
+    - render
+    - "--config"
+    - dbmd.dbmd-directory-nested.toml
+input_file: crates/cli/tests/cases/formats/cli-every-format/case.toml
+---
+success: true
+exit_code: 0
+----- stdout -----
+Rendered 1 source(s) to ./database (2203 bytes)
+
+----- stderr -----

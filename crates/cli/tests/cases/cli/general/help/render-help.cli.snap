@@ -1,0 +1,28 @@
+---
+source: crates/cli/tests/cases.rs
+description: "--help lists every command"
+info:
+  program: dbmd
+  args:
+    - render
+    - "--help"
+input_file: crates/cli/tests/cases/cli/general/help/case.toml
+---
+success: true
+exit_code: 0
+----- stdout -----
+Render the configured database artifact
+
+Usage: dbmd render [OPTIONS]
+
+Options:
+      --config <CONFIG>                Project configuration path
+      --source <SOURCES>               Source ID to render; repeat to replace configured selection in flag order
+      --backend <BACKEND>              Backend for a configless one-off render [possible values: duckdb, sqlite]
+      --path <PATH>                    Database path for a configless one-off render
+      --output <OUTPUT>                Replace the configured output path, or set it for a one-off render
+      --stdout                         Print a native file artifact without writing the configured destination
+      --template-root <TEMPLATE_ROOT>  Complete custom template root containing the selected profile
+  -h, --help                           Print help
+
+----- stderr -----

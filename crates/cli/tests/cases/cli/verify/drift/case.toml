@@ -1,0 +1,17 @@
+summary = "verify reports a stale artifact without rewriting it, and --diff prints the diff"
+interface = "cli"
+
+[[source]]
+id = "app"
+backend = "sqlite"
+schema_dir = "schema/app"
+
+[[command]]
+name = "verify"
+args = ["verify"]
+status = 1
+
+[[command]]
+name = "verify-diff"
+args = ["verify", "--diff"]
+status = 1

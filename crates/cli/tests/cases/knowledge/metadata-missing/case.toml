@@ -1,5 +1,5 @@
-summary = "The CLI exits with a failure status and an actionable diagnostic when configured metadata is missing"
-interface = "cli"
+summary = "A configured metadata file that does not exist fails before any database is opened"
+interface = "library"
 expect = "error"
 
 [[artifact]]

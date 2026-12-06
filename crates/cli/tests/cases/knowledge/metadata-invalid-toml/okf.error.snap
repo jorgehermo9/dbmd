@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: Malformed metadata TOML reports its line and column
+input_file: crates/cli/tests/cases/knowledge/metadata-invalid-toml/case.toml
+---
+error: invalid OKF metadata TOML in `[PROJECT]/knowledge.toml` at line 3, column 21

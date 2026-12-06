@@ -1,0 +1,245 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: The CLI renders authored knowledge for a configuration in a subdirectory with several sources
+input_file: crates/cli/tests/cases/knowledge/cli-nested-multi-source/case.toml
+---
+── analytics/index.md ──
+# analytics
+
+- [tables](tables/index.md)
+
+── analytics/tables/index.md ──
+# analytics/tables
+
+- [main.daily\_revenue](main.daily_revenue.md)
+
+── analytics/tables/main.daily_revenue.md ──
+---
+type: "SQLite Table"
+title: "main.daily_revenue"
+tags:
+  - "reporting"
+sources:
+  -
+    resource: "Catalog metadata from configured dbmd source analytics (sqlite)"
+    id: "dbmd-catalog"
+    title: "sqlite catalog"
+generated:
+  by: "dbmd/0.1.0"
+"dbmd_content_sha256": "bcb132448b0e795083f030a0300bda80204e129e8f705a2d5dac2d1a5c5b47b9"
+---
+
+# `main.daily_revenue`
+
+## Columns
+
+| Column | Type | Nullable | Default | Notes |
+|---|---|---|---|---|
+| `day` | `TEXT` | yes | - |  |
+| `revenue_cents` | `INTEGER` | no | - |  |
+
+
+## Constraints
+
+| Name | Kind | Columns | Details |
+|---|---|---|---|
+| - | `primary_key` | `day` | - |
+| - | `not_null` | `revenue_cents` | - |
+
+
+## Indexes
+
+| Name | Terms | Unique | Origin / details | Predicate |
+|---|---|---|---|---|
+| `sqlite_autoindex_daily_revenue_1` | `day` ascending collate `BINARY` | yes | `primary_key` | - |
+
+
+## SQLite
+
+**Kind:** `ordinary`
+
+```sql
+CREATE TABLE daily_revenue (
+    day TEXT PRIMARY KEY,
+    revenue_cents INTEGER NOT NULL
+)
+```
+
+── app/index.md ──
+# app
+
+- [tables](tables/index.md)
+- [views](views/index.md)
+
+── app/tables/index.md ──
+# app/tables
+
+- [Customer orders](main.orders.md)
+- [main.users](main.users.md)
+
+── app/tables/main.orders.md ──
+---
+type: "SQLite Table"
+title: "Customer orders"
+sources:
+  -
+    resource: "Catalog metadata from configured dbmd source app (sqlite)"
+    id: "dbmd-catalog"
+    title: "sqlite catalog"
+generated:
+  by: "dbmd/0.1.0"
+"dbmd_content_sha256": "8bf4bd24d645598db9ef9aa09c42a2fdd417b34c83bc212242fe81ad4a3e9eaf"
+---
+
+# `main.orders`
+
+## Columns
+
+| Column | Type | Nullable | Default | Notes |
+|---|---|---|---|---|
+| `id` | `INTEGER` | no | - |  |
+| `user_id` | `INTEGER` | no | - |  |
+| `total_cents` | `INTEGER` | no | - |  |
+
+
+## Constraints
+
+| Name | Kind | Columns | Details |
+|---|---|---|---|
+| - | `primary_key` | `id` | - |
+| - | `not_null` | `user_id` | - |
+| - | `foreign_key` | `user_id` | references `main.users(id)`; update `no_action`, delete `no_action`; not deferrable |
+| - | `not_null` | `total_cents` | - |
+| - | `check` | `total_cents` | `total_cents >= 0` |
+
+
+## Indexes
+
+| Name | Terms | Unique | Origin / details | Predicate |
+|---|---|---|---|---|
+| `orders_by_user` | `user_id` ascending collate `BINARY` | no | `create_index` | - |
+
+
+## SQLite
+
+**Kind:** `ordinary`
+
+```sql
+CREATE TABLE orders (
+    id INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users (id),
+    total_cents INTEGER NOT NULL CHECK (total_cents >= 0)
+)
+```
+
+## Relationships
+
+- References: [main.users](main.users.md)
+
+── app/tables/main.users.md ──
+---
+type: "SQLite Table"
+title: "main.users"
+sources:
+  -
+    resource: "Catalog metadata from configured dbmd source app (sqlite)"
+    id: "dbmd-catalog"
+    title: "sqlite catalog"
+generated:
+  by: "dbmd/0.1.0"
+"dbmd_content_sha256": "32ff673dc75fc8855877c878a240d1b75d10afc3bb51040ed059af16879fe183"
+---
+
+# `main.users`
+
+## Columns
+
+| Column | Type | Nullable | Default | Notes |
+|---|---|---|---|---|
+| `id` | `INTEGER` | no | - |  |
+| `email` | `TEXT` | no | - |  |
+
+
+## Constraints
+
+| Name | Kind | Columns | Details |
+|---|---|---|---|
+| - | `primary_key` | `id` | - |
+| - | `not_null` | `email` | - |
+| - | `unique` | `email` | - |
+
+
+## Indexes
+
+| Name | Terms | Unique | Origin / details | Predicate |
+|---|---|---|---|---|
+| `sqlite_autoindex_users_1` | `email` ascending collate `BINARY` | yes | `unique_constraint` | - |
+
+
+## SQLite
+
+**Kind:** `ordinary`
+
+```sql
+CREATE TABLE users (
+    id INTEGER PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE
+)
+```
+
+── app/views/index.md ──
+# app/views
+
+- [main.order\_totals](main.order_totals.md)
+
+── app/views/main.order_totals.md ──
+---
+type: "SQLite View"
+title: "main.order_totals"
+sources:
+  -
+    resource: "Catalog metadata from configured dbmd source app (sqlite)"
+    id: "dbmd-catalog"
+    title: "sqlite catalog"
+generated:
+  by: "dbmd/0.1.0"
+"dbmd_content_sha256": "5f855c303a95f04a0981e03274beb3d29e22c6589098797507fddd0e18cead24"
+---
+
+# `main.order_totals`
+
+| Column | Type | Nullable |
+|---|---|---|
+| `user_id` | `INTEGER` | unknown |
+| `total_cents` | `` | unknown |
+
+
+```sql
+CREATE VIEW order_totals AS
+SELECT user_id, sum(total_cents) AS total_cents FROM orders GROUP BY user_id
+```
+
+── index.md ──
+---
+okf_version: "0.2"
+---
+
+# Database Context
+
+- [analytics (sqlite)](analytics/index.md)
+- [app (sqlite)](app/index.md)
+- [metrics](metrics/index.md)
+
+── metrics/active-users.md ──
+---
+type: Metric
+title: Active users
+---
+# Active users
+
+Users with at least one order in the last 30 days.
+
+── metrics/index.md ──
+# metrics
+
+- [Active users](active-users.md)

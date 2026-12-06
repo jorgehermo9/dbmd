@@ -1,0 +1,7 @@
+summary = "doctor reports a missing configuration"
+interface = "cli"
+
+[[command]]
+name = "doctor"
+args = ["doctor"]
+status = 1

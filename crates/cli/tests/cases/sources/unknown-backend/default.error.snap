@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: An unknown backend is rejected
+input_file: crates/cli/tests/cases/sources/unknown-backend/case.toml
+---
+error: project configuration has an invalid field value at line 2, column 11

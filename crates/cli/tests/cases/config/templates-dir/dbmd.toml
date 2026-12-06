@@ -1,0 +1,6 @@
+[sources.app]
+backend = "sqlite"
+path = "app.db"
+
+[templates]
+dir = "templates"

@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: verify --config checks another configuration
+input_file: crates/cli/tests/cases/cli/verify/config-flag/case.toml
+---
+(no filesystem changes)

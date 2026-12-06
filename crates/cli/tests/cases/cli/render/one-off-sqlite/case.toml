@@ -1,0 +1,13 @@
+summary = "A configless one-off render reads a SQLite path"
+interface = "cli"
+
+[[source]]
+id = "app"
+backend = "sqlite"
+schema_dir = "schema/app"
+path = "app.db"
+
+[[command]]
+name = "render"
+args = ["render", "--backend", "sqlite", "--path", "app.db", "--output", "DATABASE.md"]
+status = 0

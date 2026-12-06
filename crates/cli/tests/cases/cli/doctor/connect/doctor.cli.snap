@@ -1,0 +1,20 @@
+---
+source: crates/cli/tests/cases.rs
+description: doctor --connect introspects the selected sources
+info:
+  program: dbmd
+  args:
+    - doctor
+    - "--connect"
+input_file: crates/cli/tests/cases/cli/doctor/connect/case.toml
+---
+success: true
+exit_code: 0
+----- stdout -----
+[pass] configuration: Resolved 1 selected source(s) from dbmd.toml. Artifact format: dbmd; destination: file; organization: single document; source layout: auto.
+[pass] environment: No environment variables are required.
+[pass] output: Output path is safe and writable: ./DATABASE.md.
+[pass] templates: Template profile `agent` compiles from embedded.
+[pass] connection (app): Connection and full schema introspection succeeded.
+
+----- stderr -----

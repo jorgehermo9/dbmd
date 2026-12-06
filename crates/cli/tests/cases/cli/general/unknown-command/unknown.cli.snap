@@ -1,0 +1,19 @@
+---
+source: crates/cli/tests/cases.rs
+description: An unknown command fails with usage
+info:
+  program: dbmd
+  args:
+    - frobnicate
+input_file: crates/cli/tests/cases/cli/general/unknown-command/case.toml
+---
+success: false
+exit_code: 2
+----- stdout -----
+
+----- stderr -----
+error: unrecognized subcommand 'frobnicate'
+
+Usage: dbmd <COMMAND>
+
+For more information, try '--help'.

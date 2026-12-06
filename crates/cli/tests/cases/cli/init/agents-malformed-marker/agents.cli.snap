@@ -1,0 +1,18 @@
+---
+source: crates/cli/tests/cases.rs
+description: init agents --file rejects a malformed dbmd marker block
+info:
+  program: dbmd
+  args:
+    - init
+    - agents
+    - "--file"
+    - AGENTS.md
+input_file: crates/cli/tests/cases/cli/init/agents-malformed-marker/case.toml
+---
+success: false
+exit_code: 1
+----- stdout -----
+
+----- stderr -----
+error: instruction file `AGENTS.md` contains a malformed dbmd marker block

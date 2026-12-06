@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: init never replaces an existing configuration
+input_file: crates/cli/tests/cases/cli/init/config-exists/case.toml
+---
+(no filesystem changes)

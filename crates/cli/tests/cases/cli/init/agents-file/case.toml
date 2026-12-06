@@ -1,0 +1,17 @@
+summary = "init agents --file creates, preserves, and idempotently updates an instruction file"
+interface = "cli"
+
+[[command]]
+name = "create"
+args = ["init", "agents", "--file", "AGENTS.md"]
+status = 0
+
+[[command]]
+name = "repeat"
+args = ["init", "agents", "--file", "AGENTS.md"]
+status = 0
+
+[[command]]
+name = "append"
+args = ["init", "agents", "--file", "CLAUDE.md"]
+status = 0

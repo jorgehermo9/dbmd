@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: Unknown source keys are rejected
+input_file: crates/cli/tests/cases/sources/unknown-source-key/case.toml
+---
+error: project configuration has an unknown field at line 1, column 1

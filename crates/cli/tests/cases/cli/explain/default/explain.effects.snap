@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: explain resolves the configuration without connecting
+input_file: crates/cli/tests/cases/cli/explain/default/case.toml
+---
+(no filesystem changes)

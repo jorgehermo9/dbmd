@@ -1,0 +1,21 @@
+---
+source: crates/cli/tests/cases.rs
+description: A configless one-off render reads a SQLite path
+info:
+  program: dbmd
+  args:
+    - render
+    - "--backend"
+    - sqlite
+    - "--path"
+    - app.db
+    - "--output"
+    - DATABASE.md
+input_file: crates/cli/tests/cases/cli/render/one-off-sqlite/case.toml
+---
+success: true
+exit_code: 0
+----- stdout -----
+Rendered 1 source(s) to DATABASE.md (1986 bytes)
+
+----- stderr -----

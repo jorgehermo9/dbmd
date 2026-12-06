@@ -1,0 +1,17 @@
+---
+source: crates/cli/tests/cases.rs
+description: "The CLI renders the native default artifact without an [artifact] table"
+info:
+  program: dbmd
+  args:
+    - render
+    - "--config"
+    - dbmd.toml
+input_file: crates/cli/tests/cases/formats/cli-default-artifact/case.toml
+---
+success: true
+exit_code: 0
+----- stdout -----
+Rendered 1 source(s) to ./DATABASE.md (1984 bytes)
+
+----- stderr -----

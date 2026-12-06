@@ -1,0 +1,3 @@
+[sources.db]
+backend = "clickhouse"
+url = "${CLICKHOUSE_URL}"

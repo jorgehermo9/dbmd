@@ -1,0 +1,3 @@
+summary = "Selecting a source twice is rejected"
+interface = "library"
+expect = "error"

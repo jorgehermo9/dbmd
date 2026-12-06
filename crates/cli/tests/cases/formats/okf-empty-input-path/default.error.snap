@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: An empty OKF metadata path is rejected
+input_file: crates/cli/tests/cases/formats/okf-empty-input-path/case.toml
+---
+error: OKF `metadata` path cannot be empty

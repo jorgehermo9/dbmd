@@ -1,0 +1,17 @@
+summary = "Repeated --source replaces the configured selection in flag order"
+interface = "cli"
+
+[[source]]
+id = "app"
+backend = "sqlite"
+schema_dir = "schema/app"
+
+[[source]]
+id = "analytics"
+backend = "sqlite"
+schema_dir = "schema/analytics"
+
+[[command]]
+name = "render"
+args = ["render", "--source", "analytics", "--source", "app"]
+status = 0

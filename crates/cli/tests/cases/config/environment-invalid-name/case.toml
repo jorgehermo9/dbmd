@@ -1,0 +1,3 @@
+summary = "An invalid environment variable name is rejected"
+interface = "library"
+expect = "error"

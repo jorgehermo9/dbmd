@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: An empty source selection is rejected
+input_file: crates/cli/tests/cases/sources/selection-empty/case.toml
+---
+error: artifact source selection cannot be empty

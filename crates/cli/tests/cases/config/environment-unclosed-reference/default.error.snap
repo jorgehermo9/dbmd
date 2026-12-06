@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: An environment reference without a closing brace is rejected
+input_file: crates/cli/tests/cases/config/environment-unclosed-reference/case.toml
+---
+error: environment reference is missing a closing brace

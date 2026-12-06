@@ -1,0 +1,7 @@
+summary = "init agents prints the guidance snippet"
+interface = "cli"
+
+[[command]]
+name = "agents"
+args = ["init", "agents"]
+status = 0

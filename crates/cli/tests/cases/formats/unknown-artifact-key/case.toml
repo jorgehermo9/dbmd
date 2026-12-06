@@ -1,0 +1,3 @@
+summary = "Unknown [artifact] keys are rejected"
+interface = "library"
+expect = "error"

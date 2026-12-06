@@ -1,0 +1,12 @@
+summary = "verify fails when the canonical artifact does not exist"
+interface = "cli"
+
+[[source]]
+id = "app"
+backend = "sqlite"
+schema_dir = "schema/app"
+
+[[command]]
+name = "verify"
+args = ["verify"]
+status = 1

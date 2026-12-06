@@ -1,0 +1,7 @@
+summary = "An unknown command fails with usage"
+interface = "cli"
+
+[[command]]
+name = "unknown"
+args = ["frobnicate"]
+status = 2

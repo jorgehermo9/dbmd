@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: An unknown command fails with usage
+input_file: crates/cli/tests/cases/cli/general/unknown-command/case.toml
+---
+(no filesystem changes)

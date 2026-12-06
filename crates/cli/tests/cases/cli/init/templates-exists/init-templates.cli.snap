@@ -1,0 +1,17 @@
+---
+source: crates/cli/tests/cases.rs
+description: init-templates never overlays an existing template root
+info:
+  program: dbmd
+  args:
+    - init-templates
+    - "--dir"
+    - templates
+input_file: crates/cli/tests/cases/cli/init/templates-exists/case.toml
+---
+success: false
+exit_code: 1
+----- stdout -----
+
+----- stderr -----
+error: template root `templates` already exists

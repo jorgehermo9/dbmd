@@ -1,0 +1,12 @@
+summary = "--help lists every command"
+interface = "cli"
+
+[[command]]
+name = "help"
+args = ["--help"]
+status = 0
+
+[[command]]
+name = "render-help"
+args = ["render", "--help"]
+status = 0

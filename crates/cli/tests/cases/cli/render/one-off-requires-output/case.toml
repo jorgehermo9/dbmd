@@ -1,0 +1,13 @@
+summary = "A one-off render requires --output or --stdout"
+interface = "cli"
+
+[[source]]
+id = "app"
+backend = "sqlite"
+schema_dir = "schema/app"
+path = "app.db"
+
+[[command]]
+name = "render"
+args = ["render", "--backend", "sqlite", "--path", "app.db"]
+status = 1

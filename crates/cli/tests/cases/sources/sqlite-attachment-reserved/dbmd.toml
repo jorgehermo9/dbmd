@@ -1,0 +1,4 @@
+[sources.app]
+backend = "sqlite"
+path = "app.db"
+attachments = { main = { path = "app.db" } }

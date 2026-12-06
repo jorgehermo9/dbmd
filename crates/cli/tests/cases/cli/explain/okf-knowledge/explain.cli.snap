@@ -1,0 +1,51 @@
+---
+source: crates/cli/tests/cases.rs
+description: explain discloses OKF format and knowledge inputs
+info:
+  program: dbmd
+  args:
+    - explain
+input_file: crates/cli/tests/cases/cli/explain/okf-knowledge/case.toml
+---
+success: true
+exit_code: 0
+----- stdout -----
+Config: dbmd.toml
+Sources:
+  1. app (sqlite)
+Artifact:
+  Canonical: ./database.okf
+  Effective: ./database.okf (directory)
+  Override: no
+Format: okf 0.2
+Organization: okf_bundle
+Source layout: nested
+Profile: agent
+Knowledge inputs:
+  - ./knowledge.toml
+  - ./knowledge
+Templates: embedded
+Template entrypoints:
+  - single_file/database.md.j2
+  - directory/enum.md.j2
+  - directory/table.md.j2
+  - directory/view.md.j2
+  - directory/trigger.md.j2
+  - directory/function.md.j2
+  - directory/root.md.j2
+  - single_file/backends/sqlite/source.md.j2
+  - directory/backends/sqlite/source.md.j2
+  - single_file/backends/postgres/source.md.j2
+  - directory/backends/postgres/source.md.j2
+  - single_file/backends/clickhouse/source.md.j2
+  - directory/backends/clickhouse/source.md.j2
+  - single_file/backends/duckdb/source.md.j2
+  - directory/backends/duckdb/source.md.j2
+  - single_file/backends/mariadb/source.md.j2
+  - directory/backends/mariadb/source.md.j2
+  - single_file/backends/mysql/source.md.j2
+  - directory/backends/mysql/source.md.j2
+Planned files: requires introspection
+Environment: none
+
+----- stderr -----

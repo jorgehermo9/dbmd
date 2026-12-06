@@ -1,0 +1,22 @@
+summary = "init ci writes a workflow, refuses to replace it, and --force replaces it"
+interface = "cli"
+
+[[command]]
+name = "create"
+args = ["init", "ci"]
+status = 0
+
+[[command]]
+name = "again"
+args = ["init", "ci"]
+status = 1
+
+[[command]]
+name = "force"
+args = ["init", "ci", "--force"]
+status = 0
+
+[[command]]
+name = "custom-path"
+args = ["init", "ci", "--path", "ci/dbmd.yml"]
+status = 0

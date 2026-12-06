@@ -1,0 +1,3 @@
+[concepts."app/tables/main.orders"]
+content_sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+verified = { by = "human:finance", at = "2026-01-01T00:00:00Z" }

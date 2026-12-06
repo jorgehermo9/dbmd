@@ -1,0 +1,15 @@
+---
+source: crates/cli/tests/cases.rs
+description: explain reports an invalid configuration
+info:
+  program: dbmd
+  args:
+    - explain
+input_file: crates/cli/tests/cases/cli/explain/invalid-config/case.toml
+---
+success: false
+exit_code: 1
+----- stdout -----
+
+----- stderr -----
+error: project configuration contains no sources

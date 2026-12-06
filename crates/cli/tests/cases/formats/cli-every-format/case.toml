@@ -1,0 +1,33 @@
+summary = "The CLI renders, verifies, and detects drift for every format and layout"
+interface = "cli"
+expect = "artifact"
+
+[[source]]
+id = "app"
+backend = "sqlite"
+schema_dir = "schema/app"
+
+[[artifact]]
+name = "dbmd-file-auto"
+format = { kind = "dbmd" }
+destination = { file = "DATABASE.md" }
+
+[[artifact]]
+name = "dbmd-file-nested"
+format = { kind = "dbmd", source_layout = "nested" }
+destination = { file = "DATABASE.md" }
+
+[[artifact]]
+name = "dbmd-directory-auto"
+format = { kind = "dbmd" }
+destination = { directory = "database" }
+
+[[artifact]]
+name = "dbmd-directory-nested"
+format = { kind = "dbmd", source_layout = "nested" }
+destination = { directory = "database" }
+
+[[artifact]]
+name = "okf-0-2"
+format = { kind = "okf", version = "0.2" }
+destination = { directory = "database.okf" }

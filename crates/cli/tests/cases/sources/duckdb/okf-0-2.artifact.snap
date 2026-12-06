@@ -1,0 +1,138 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: A DuckDB source renders in every format
+input_file: crates/cli/tests/cases/sources/duckdb/case.toml
+---
+── index.md ──
+---
+okf_version: "0.2"
+---
+
+# Database Context
+
+- [warehouse (duckdb)](warehouse/index.md)
+
+── warehouse/index.md ──
+# warehouse
+
+- [objects](objects/index.md)
+- [tables](tables/index.md)
+- [views](views/index.md)
+
+── warehouse/objects/extensions.core_functions.md ──
+---
+type: "DuckDB Extension"
+title: "core_functions"
+description: "Core function library"
+sources:
+  -
+    resource: "Catalog metadata from configured dbmd source warehouse (duckdb)"
+    id: "dbmd-catalog"
+    title: "duckdb catalog"
+generated:
+  by: "dbmd/0.1.0"
+"dbmd_content_sha256": "91c8be9e78f8391ed83c7f5706c72676bb09a1593644c3e00d2a0273b51aef73"
+---
+
+# `core_functions`
+
+Core function library
+
+**Kind:** `extension`
+
+**Loaded:** yes
+
+**Installed:** yes
+
+**Version:** `-`
+
+**Aliases:** `-`
+
+**Install mode:** `statically linked`
+
+**Installed from:** `-`
+
+
+── warehouse/objects/index.md ──
+# warehouse/objects
+
+- [core\_functions](extensions.core_functions.md) - Core function library
+
+── warehouse/tables/index.md ──
+# warehouse/tables
+
+- [warehouse.main.events](warehouse%252Emain.events.md)
+
+── warehouse/tables/warehouse%2Emain.events.md ──
+---
+type: "DuckDB Table"
+title: "warehouse.main.events"
+sources:
+  -
+    resource: "Catalog metadata from configured dbmd source warehouse (duckdb)"
+    id: "dbmd-catalog"
+    title: "duckdb catalog"
+generated:
+  by: "dbmd/0.1.0"
+"dbmd_content_sha256": "123554db3fbf7925f7fdcbad3bf9353ccf5a0bb1b2a122c1009541b6a87bd732"
+---
+
+# `warehouse.main.events`
+
+## Columns
+
+| Column | Type | Nullable | Default | Notes |
+|---|---|---|---|---|
+| `id` | `BIGINT` | no | - |  |
+| `kind` | `VARCHAR` | no | - |  |
+| `occurred_at` | `TIMESTAMP` | no | - |  |
+
+
+## Constraints
+
+| Name | Kind | Columns | Details |
+|---|---|---|---|
+| `events_id_pkey` | `primary key` | `id` | `PRIMARY KEY(id)` |
+| `events_kind_not_null` | `not null` | `kind` | `NOT NULL` |
+| `events_occurred_at_not_null` | `not null` | `occurred_at` | `NOT NULL` |
+| `events_id_not_null` | `not null` | `id` | `NOT NULL` |
+
+
+## DuckDB
+
+**Temporary:** no
+
+```sql
+CREATE TABLE events(id BIGINT PRIMARY KEY, kind VARCHAR NOT NULL, occurred_at TIMESTAMP NOT NULL);
+```
+
+── warehouse/views/index.md ──
+# warehouse/views
+
+- [warehouse.main.event\_kinds](warehouse%252Emain.event_kinds.md)
+
+── warehouse/views/warehouse%2Emain.event_kinds.md ──
+---
+type: "DuckDB View"
+title: "warehouse.main.event_kinds"
+sources:
+  -
+    resource: "Catalog metadata from configured dbmd source warehouse (duckdb)"
+    id: "dbmd-catalog"
+    title: "duckdb catalog"
+generated:
+  by: "dbmd/0.1.0"
+"dbmd_content_sha256": "7e231b06a89dd5736ab4397fba798474ac5a1c20b03760354dad0c5c7f50e9e1"
+---
+
+# `warehouse.main.event_kinds`
+
+**Temporary:** no
+
+| Column | Type | Nullable |
+|---|---|---|
+
+
+```sql
+CREATE VIEW event_kinds AS SELECT kind, count_star() AS events FROM events GROUP BY kind;
+```

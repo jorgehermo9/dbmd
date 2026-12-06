@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: doctor --all-sources includes sources outside the artifact selection
+input_file: crates/cli/tests/cases/cli/doctor/all-sources/case.toml
+---
+(no filesystem changes)

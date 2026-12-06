@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: A destination outside the project is rejected
+input_file: crates/cli/tests/cases/config/unsafe-destination/case.toml
+---
+error: unsafe artifact output path `[PROJECT]/../DATABASE.md`

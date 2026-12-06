@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: "--stdout prints the native file artifact without writing it"
+input_file: crates/cli/tests/cases/cli/render/stdout/case.toml
+---
+(no filesystem changes)

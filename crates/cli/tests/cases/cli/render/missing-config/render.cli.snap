@@ -1,0 +1,17 @@
+---
+source: crates/cli/tests/cases.rs
+description: A missing configuration file is reported
+info:
+  program: dbmd
+  args:
+    - render
+    - "--config"
+    - missing.toml
+input_file: crates/cli/tests/cases/cli/render/missing-config/case.toml
+---
+success: false
+exit_code: 1
+----- stdout -----
+
+----- stderr -----
+error: failed to read configuration `missing.toml`: No such file or directory (os error 2)

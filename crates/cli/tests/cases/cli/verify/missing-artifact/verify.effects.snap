@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: verify fails when the canonical artifact does not exist
+input_file: crates/cli/tests/cases/cli/verify/missing-artifact/case.toml
+---
+(no filesystem changes)

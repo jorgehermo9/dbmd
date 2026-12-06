@@ -1,0 +1,21 @@
+---
+source: crates/cli/tests/cases.rs
+description: "verify reports a stale artifact without rewriting it, and --diff prints the diff"
+info:
+  program: dbmd
+  args:
+    - verify
+input_file: crates/cli/tests/cases/cli/verify/drift/case.toml
+---
+success: false
+exit_code: 1
+----- stdout -----
+
+----- stderr -----
+error: canonical artifact has drifted
+
+Changed:
+  modified  DATABASE.md
+
+Run:
+  dbmd render

@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: A content path that names a file is rejected
+input_file: crates/cli/tests/cases/knowledge/content-is-file/case.toml
+---
+error: unsafe OKF input `[PROJECT]/knowledge`: expected a directory

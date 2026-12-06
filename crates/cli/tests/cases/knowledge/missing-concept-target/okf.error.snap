@@ -1,0 +1,6 @@
+---
+source: crates/test-support/src/cases/runner.rs
+description: A metadata overlay for a concept the catalog does not contain fails instead of disappearing
+input_file: crates/cli/tests/cases/knowledge/missing-concept-target/case.toml
+---
+error: invalid OKF knowledge at `app/tables/main.missing`: metadata concept does not exist in selected catalog output

@@ -1,0 +1,12 @@
+summary = "--output replaces the configured destination"
+interface = "cli"
+
+[[source]]
+id = "app"
+backend = "sqlite"
+schema_dir = "schema/app"
+
+[[command]]
+name = "render"
+args = ["render", "--output", "docs/SCHEMA.md"]
+status = 0
