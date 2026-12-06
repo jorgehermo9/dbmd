@@ -89,27 +89,38 @@ materialization and verification.
   semantic `type` frontmatter to non-reserved concept documents outside
   template control.
 
-OKF knowledge inputs cross the filesystem boundary in `dbmd-app::knowledge`.
-The loader bounds reads, rejects unsafe ownership and special files, parses
-committed metadata, and constructs `OkfKnowledge` before introspection. The
-backend-neutral renderer validates typed metadata and authored concepts, applies
-overlays, binds explicit review events to semantic content hashes, merges
-supporting files, and creates progressive indexes. Native rendering does not
-consume OKF knowledge inputs.
+All OKF-specific code lives in `dbmd-render`'s `okf` module. Its `inputs`
+submodule reads authored inputs: `OkfKnowledge::load` takes the configured
+`metadata` file and `content` tree, bounds every read (file, tree, entry, and
+depth limits), rejects symlinks and special files inside the inputs, requires
+UTF-8 where OKF needs text, reports metadata TOML errors by position only, and
+validates the result into `OkfKnowledge`. The rest of the module validates
+typed metadata and authored concepts, applies overlays, binds explicit review
+events to semantic content hashes, merges supporting files, and creates
+progressive indexes. Native rendering does not consume OKF knowledge.
+
+The application owns only format-neutral policy. `dbmd_app::load_artifact_inputs`
+is the one entry point shared by render, verify, explain, and doctor: it asks
+the plan for the paths its format reads (`ArtifactPlan::input_paths`), lets the
+output module reject symlinked path components and any overlap with the
+canonical or effective destination (`output::validate_inputs`), then asks the
+plan to load its format's inputs (`ArtifactPlan::knowledge`). A missing input
+ends the ownership check so the format reports it in its own terms. Errors
+surface as `ArtifactInputError`: `Ownership` from the output module or `Okf`
+from the format.
 
 `RenderFormat::Okf` borrows the loaded `OkfKnowledge`, so no OKF render can be
-requested without the knowledge it merges. The application loads knowledge
-once through `knowledge::load`, shared by render, verify, explain, and doctor,
-then binds it with `ArtifactPlan::render_format`. `OkfKnowledge::default()` is
-the valid empty input: it stands for an unconfigured knowledge source, decided
-from the configuration's absent `metadata` and `content` paths. A configured
-input that is missing or invalid is an error, never a fallback to empty
-knowledge, and inputs are never discovered implicitly.
+requested without the knowledge it merges; `ArtifactPlan::render_format` binds
+it. `OkfKnowledge::default()` is the valid empty input: it stands for an
+unconfigured knowledge source, decided from the configuration's absent
+`metadata` and `content` paths. A configured input that is missing or invalid
+is an error, never a fallback to empty knowledge, and inputs are never
+discovered implicitly.
 
 The YAML boundary quotes strings for both YAML 1.1 and 1.2 consumers. Optional
 metadata uses typed fields; consumer extensions remain YAML values. Filesystem
 writing, network access, SQL execution, clocks, and attestation runtimes never
-enter format assembly.
+enter format assembly; bounded reads of declared inputs happen before it.
 
 Format assembly finishes completely in memory before output replacement. The
 application owns stdout, atomic file/tree replacement, and exact byte/file-set

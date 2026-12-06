@@ -432,6 +432,145 @@ fn validate_directory(
     }
 }
 
+/// Checks that local artifact inputs may be read: no symlinked path component
+/// below the nearest ancestor shared with `project_root`, and no overlap with
+/// any artifact destination in either direction, so a render can never read
+/// what it replaces. A missing input ends its check; the format's loader
+/// reports it.
+pub(super) fn validate_inputs(
+    inputs: &[&Path],
+    destinations: &[&Path],
+    project_root: Option<&Path>,
+) -> Result<(), OutputError> {
+    for input in inputs {
+        reject_input_symlink_ancestors(input, project_root)?;
+        let canonical_input = match fs::canonicalize(input) {
+            Ok(path) => path,
+            Err(error) if error.kind() == io::ErrorKind::NotFound => continue,
+            Err(source) => {
+                return Err(OutputError::Inspect {
+                    path: input.to_path_buf(),
+                    source,
+                })
+            }
+        };
+        for destination in destinations {
+            let canonical_destination = prospective_canonical(destination)?;
+            if canonical_input.starts_with(&canonical_destination)
+                || canonical_destination.starts_with(&canonical_input)
+            {
+                return Err(OutputError::InputOverlap {
+                    input: input.to_path_buf(),
+                    destination: destination.to_path_buf(),
+                });
+            }
+        }
+    }
+    Ok(())
+}
+
+fn reject_input_symlink_ancestors(input: &Path, root: Option<&Path>) -> Result<(), OutputError> {
+    // Walk the path as written, not lexically normalized: `link/../x` must
+    // still inspect `link`, because the operating system follows it.
+    let absolute = absolute_path(input)?;
+    let root = root.map(absolute_lexical).transpose()?;
+    let start = root
+        .as_deref()
+        .and_then(|root| {
+            root.ancestors()
+                .find(|ancestor| absolute.starts_with(ancestor))
+        })
+        .map(Path::to_path_buf);
+    let (mut candidate, relative) = match &start {
+        Some(start) => (
+            start.clone(),
+            absolute
+                .strip_prefix(start)
+                .map_err(|_| OutputError::UnsafePath(input.to_path_buf()))?,
+        ),
+        None => (PathBuf::new(), absolute.as_path()),
+    };
+    for component in relative.components() {
+        candidate.push(component);
+        match fs::symlink_metadata(&candidate) {
+            Ok(metadata) if metadata.file_type().is_symlink() => {
+                return Err(OutputError::SymlinkedInput {
+                    input: input.to_path_buf(),
+                    component: candidate,
+                });
+            }
+            Ok(_) => {}
+            Err(error) if error.kind() == io::ErrorKind::NotFound => break,
+            Err(source) => {
+                return Err(OutputError::Inspect {
+                    path: candidate,
+                    source,
+                })
+            }
+        }
+    }
+    Ok(())
+}
+
+fn prospective_canonical(path: &Path) -> Result<PathBuf, OutputError> {
+    let absolute = absolute_lexical(path)?;
+    let mut ancestor = absolute.as_path();
+    loop {
+        match fs::canonicalize(ancestor) {
+            Ok(canonical) => {
+                let remainder = absolute
+                    .strip_prefix(ancestor)
+                    .map_err(|_| OutputError::UnsafePath(path.to_path_buf()))?;
+                return Ok(canonical.join(remainder));
+            }
+            Err(error)
+                if matches!(
+                    error.kind(),
+                    io::ErrorKind::NotFound | io::ErrorKind::NotADirectory
+                ) =>
+            {
+                ancestor = ancestor.parent().ok_or_else(|| OutputError::Inspect {
+                    path: path.to_path_buf(),
+                    source: error,
+                })?;
+            }
+            Err(source) => {
+                return Err(OutputError::Inspect {
+                    path: path.to_path_buf(),
+                    source,
+                })
+            }
+        }
+    }
+}
+
+fn absolute_path(path: &Path) -> Result<PathBuf, OutputError> {
+    if path.is_absolute() {
+        return Ok(path.to_path_buf());
+    }
+    Ok(std::env::current_dir()
+        .map_err(|source| OutputError::Inspect {
+            path: path.to_path_buf(),
+            source,
+        })?
+        .join(path))
+}
+
+fn absolute_lexical(path: &Path) -> Result<PathBuf, OutputError> {
+    let absolute = absolute_path(path)?;
+    let mut normalized = PathBuf::new();
+    for component in absolute.components() {
+        match component {
+            Component::CurDir => {}
+            Component::ParentDir => {
+                normalized.pop();
+            }
+            component => normalized.push(component.as_os_str()),
+        }
+    }
+    Ok(normalized)
+}
+
 fn validate_ancestor_symlinks(path: &Path, root: Option<&Path>) -> Result<(), OutputError> {
     let Some(root) = root.filter(|root| path.starts_with(root)) else {
         return Ok(());
@@ -485,6 +624,13 @@ fn artifact_parent(path: &Path) -> &Path {
 pub enum OutputError {
     #[error("unsafe artifact output path `{0}`")]
     UnsafePath(PathBuf),
+    #[error("artifact input `{input}` overlaps artifact destination `{destination}`")]
+    InputOverlap {
+        input: PathBuf,
+        destination: PathBuf,
+    },
+    #[error("artifact input `{input}` has a symbolic link component `{component}`; symbolic links are not supported")]
+    SymlinkedInput { input: PathBuf, component: PathBuf },
     #[error("failed to inspect output path `{path}`")]
     Inspect {
         path: PathBuf,

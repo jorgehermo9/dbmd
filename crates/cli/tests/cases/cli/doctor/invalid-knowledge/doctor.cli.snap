@@ -15,7 +15,7 @@ exit_code: 1
 [pass] environment: No environment variables are required.
 [pass] output: Output path is safe and writable: ./database.okf.
 [pass] templates: Template profile `agent` compiles from embedded.
-[fail] knowledge: failed to read OKF input `[PROJECT]/knowledge.toml`
+[fail] knowledge: failed to read OKF input `./knowledge.toml`
 [skip] connection: Connection checks skipped because local OKF knowledge inputs are invalid.
 
 ----- stderr -----

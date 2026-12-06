@@ -1,4 +1,10 @@
-//! OKF knowledge assembly. Catalogs and filesystem access stay with their owners.
+//! OKF knowledge: the authored-input model, its bounded loading from disk, and
+//! bundle assembly. Catalogs and project filesystem policy stay with their
+//! owners.
+
+mod inputs;
+
+pub use inputs::OkfInputError;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;

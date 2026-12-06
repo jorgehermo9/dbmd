@@ -177,7 +177,7 @@ pub fn doctor(request: DoctorRequest) -> DoctorReport {
         config::ArtifactPlan::OkfBundle { .. }
     ) {
         let result =
-            crate::knowledge::load(&plan.render.artifact, plan.render.project_root.as_deref());
+            crate::load_artifact_inputs(&plan.render.artifact, plan.render.project_root.as_deref());
         diagnostics.push(Diagnostic {
             stage: DiagnosticStage::Knowledge,
             source: None,

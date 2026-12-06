@@ -7,7 +7,6 @@ mod init;
 mod init_agents;
 mod init_ci;
 mod init_templates;
-mod knowledge;
 mod output;
 
 pub use config::{ConfigError, ConfigParseKind};
@@ -24,7 +23,6 @@ pub use init_ci::{init_ci, InitCiError, InitCiReport, InitCiRequest};
 pub use init_templates::{
     init_templates, InitTemplatesError, InitTemplatesReport, InitTemplatesRequest,
 };
-pub use knowledge::KnowledgeError;
 pub use output::OutputError;
 
 use std::{collections::BTreeMap, fs, path::Path, path::PathBuf, str::FromStr};
@@ -465,7 +463,7 @@ fn generate(
             )?)
         }
     };
-    let knowledge = knowledge::load(&plan.artifact, plan.project_root.as_deref())?;
+    let knowledge = load_artifact_inputs(&plan.artifact, plan.project_root.as_deref())?;
     let template_files = backends::all_template_files();
     let renderer = match &plan.template_root {
         Some(root) => Renderer::from_template_root(root, &plan.profile, &template_files)?,
@@ -502,6 +500,40 @@ enum BuildDestination {
 }
 
 /// Why a canonical artifact could not be built in memory.
+/// Checks and loads the local inputs an artifact format reads; the one entry
+/// point shared by render, verify, explain, and doctor. Filesystem ownership is
+/// the output module's format-neutral policy; reading and validating the
+/// inputs belongs to the format itself.
+pub(crate) fn load_artifact_inputs(
+    artifact: &config::ArtifactPlan,
+    project_root: Option<&Path>,
+) -> Result<dbmd_render::OkfKnowledge, ArtifactInputError> {
+    let inputs = artifact.input_paths();
+    if !inputs.is_empty() {
+        let destination = artifact.destination();
+        let destinations = [
+            destination.effective.as_deref(),
+            destination.canonical.as_deref(),
+        ]
+        .into_iter()
+        .flatten()
+        .collect::<Vec<_>>();
+        output::validate_inputs(&inputs, &destinations, project_root)?;
+    }
+    Ok(artifact.knowledge()?)
+}
+
+/// The local inputs of an artifact format could not be used.
+#[derive(Debug, Error)]
+pub enum ArtifactInputError {
+    /// An input may not be read relative to the project or its destination.
+    #[error(transparent)]
+    Ownership(#[from] OutputError),
+    /// An authored OKF input is missing, unsafe, too large, or invalid.
+    #[error(transparent)]
+    Okf(#[from] dbmd_render::OkfInputError),
+}
+
 #[derive(Debug, Error)]
 pub enum ArtifactBuildError {
     #[error("failed to read configuration `{path}`")]
@@ -513,7 +545,7 @@ pub enum ArtifactBuildError {
     #[error(transparent)]
     Config(#[from] ConfigError),
     #[error(transparent)]
-    Knowledge(#[from] KnowledgeError),
+    Inputs(#[from] ArtifactInputError),
     #[error(transparent)]
     Introspection(#[from] IntrospectionError),
     #[error(transparent)]

@@ -11,7 +11,7 @@ pub use context::{
     code_block, inline_code, object_file_name, text, ConceptType, ObjectMetadata,
     ObjectRelationship, RenderContext, RenderObject, RenderSource, RenderSourceBuilder,
 };
-pub use okf::{OkfError, OkfKnowledge, OkfMetadata};
+pub use okf::{OkfError, OkfInputError, OkfKnowledge, OkfMetadata};
 
 use std::{fs, path::Path, path::PathBuf};
 

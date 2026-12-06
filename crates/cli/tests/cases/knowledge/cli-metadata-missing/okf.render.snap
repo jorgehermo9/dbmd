@@ -14,4 +14,4 @@ exit_code: 1
 ----- stdout -----
 
 ----- stderr -----
-error: failed to read OKF input `[PROJECT]/knowledge.toml`: No such file or directory (os error 2)
+error: failed to read OKF input `./knowledge.toml`: No such file or directory (os error 2)

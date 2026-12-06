@@ -264,7 +264,7 @@ pub(super) struct ResolvedOperation {
 /// when destination overrides conflict with the configured artifact.
 pub fn explain(request: ExplainRequest) -> Result<ExplainReport, ExplainError> {
     let resolved = resolve_operation(request)?;
-    crate::knowledge::load(
+    crate::load_artifact_inputs(
         &resolved.plan.artifact,
         resolved.plan.project_root.as_deref(),
     )?;
@@ -415,7 +415,7 @@ pub enum ExplainError {
     #[error(transparent)]
     Config(#[from] config::ConfigError),
     #[error(transparent)]
-    Knowledge(#[from] crate::KnowledgeError),
+    Inputs(#[from] crate::ArtifactInputError),
     #[error("stdout cannot be combined with an output path")]
     ConflictingDestination,
     #[error("stdout is available only for a native file artifact")]

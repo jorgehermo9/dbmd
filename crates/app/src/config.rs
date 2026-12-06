@@ -6,7 +6,7 @@ use std::{
 
 use dbmd_backends::{Source, SourceConfig, SourceConfigResolveError, SourceValidationError};
 use dbmd_core::SourceId;
-use dbmd_render::{OkfKnowledge, OkfVersion, RenderFormat, SourceLayout};
+use dbmd_render::{OkfInputError, OkfKnowledge, OkfVersion, RenderFormat, SourceLayout};
 use serde::Deserialize;
 use thiserror::Error;
 
@@ -195,6 +195,31 @@ impl ArtifactPlan {
                 *source_layout
             }
             Self::OkfBundle { .. } => SourceLayout::Nested,
+        }
+    }
+
+    /// Local files and directories the artifact format reads, for the
+    /// output module's ownership checks.
+    pub fn input_paths(&self) -> Vec<&Path> {
+        match self {
+            Self::OkfBundle {
+                metadata, content, ..
+            } => [metadata.as_deref(), content.as_deref()]
+                .into_iter()
+                .flatten()
+                .collect(),
+            Self::DbmdFile { .. } | Self::DbmdDirectory { .. } => Vec::new(),
+        }
+    }
+
+    /// Loads the authored knowledge this plan configures; empty for native
+    /// formats and for an OKF bundle without inputs.
+    pub fn knowledge(&self) -> Result<OkfKnowledge, OkfInputError> {
+        match self {
+            Self::OkfBundle {
+                metadata, content, ..
+            } => OkfKnowledge::load(metadata.as_deref(), content.as_deref()),
+            Self::DbmdFile { .. } | Self::DbmdDirectory { .. } => Ok(OkfKnowledge::default()),
         }
     }
 
