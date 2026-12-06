@@ -6,7 +6,7 @@ use dbmd_backend_clickhouse::{
 };
 use dbmd_core::SourceId;
 use dbmd_render::{
-    OkfVersion, RenderContext, RenderFormat, RenderedArtifact, Renderer, SourceLayout,
+    OkfKnowledge, OkfVersion, RenderContext, RenderFormat, RenderedArtifact, Renderer, SourceLayout,
 };
 use dbmd_test_support::ClickHouseServer;
 
@@ -550,7 +550,13 @@ fn introspects_the_clickhouse_schema_surface_deterministically() {
         true,
     )]);
     let RenderedArtifact::Directory(okf) = renderer
-        .render_with_format(&okf_context, RenderFormat::Okf(OkfVersion::V0_2))
+        .render_with_format(
+            &okf_context,
+            RenderFormat::Okf {
+                version: OkfVersion::V0_2,
+                knowledge: &OkfKnowledge::default(),
+            },
+        )
         .expect("ClickHouse catalog should compose into OKF")
     else {
         panic!("OKF should produce a directory bundle");

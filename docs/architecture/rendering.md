@@ -97,6 +97,15 @@ overlays, binds explicit review events to semantic content hashes, merges
 supporting files, and creates progressive indexes. Native rendering does not
 consume OKF knowledge inputs.
 
+`RenderFormat::Okf` borrows the loaded `OkfKnowledge`, so no OKF render can be
+requested without the knowledge it merges. The application loads knowledge
+once through `knowledge::load`, shared by render, verify, explain, and doctor,
+then binds it with `ArtifactPlan::render_format`. `OkfKnowledge::default()` is
+the valid empty input: it stands for an unconfigured knowledge source, decided
+from the configuration's absent `metadata` and `content` paths. A configured
+input that is missing or invalid is an error, never a fallback to empty
+knowledge, and inputs are never discovered implicitly.
+
 The YAML boundary quotes strings for both YAML 1.1 and 1.2 consumers. Optional
 metadata uses typed fields; consumer extensions remain YAML values. Filesystem
 writing, network access, SQL execution, clocks, and attestation runtimes never

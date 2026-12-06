@@ -16,7 +16,7 @@ use dbmd_backend_postgres::{
 use dbmd_core::SourceId;
 use dbmd_relational::{ForeignKeyAction, ForeignKeyInitialTiming, ForeignKeyMatch, IndexSortOrder};
 use dbmd_render::{
-    OkfVersion, RenderContext, RenderFormat, RenderedArtifact, Renderer, SourceLayout,
+    OkfKnowledge, OkfVersion, RenderContext, RenderFormat, RenderedArtifact, Renderer, SourceLayout,
 };
 use dbmd_test_support::{run_postgres_cases, PostgresCase, PostgresServer, TestResult};
 use postgres::{Client, NoTls};
@@ -1096,8 +1096,13 @@ fn introspects_namespaces_enums_views_and_functions(server: &PostgresServer) -> 
         snapshot.catalog(),
         true,
     )]);
-    let RenderedArtifact::Directory(okf) =
-        renderer.render_with_format(&okf_context, RenderFormat::Okf(OkfVersion::V0_2))?
+    let RenderedArtifact::Directory(okf) = renderer.render_with_format(
+        &okf_context,
+        RenderFormat::Okf {
+            version: OkfVersion::V0_2,
+            knowledge: &OkfKnowledge::default(),
+        },
+    )?
     else {
         panic!("OKF should produce a directory bundle");
     };

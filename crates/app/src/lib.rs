@@ -486,12 +486,8 @@ fn generate(
     let nested = source_layout == SourceLayout::Nested
         || (source_layout == SourceLayout::Auto && context.sources().len() > 1);
     let render_context = backends::render_context(&context, nested);
-    let artifact = match plan.artifact.render_format() {
-        dbmd_render::RenderFormat::Okf(version) => {
-            renderer.render_okf(&render_context, version, &knowledge)?
-        }
-        format => renderer.render_with_format(&render_context, format)?,
-    };
+    let artifact =
+        renderer.render_with_format(&render_context, plan.artifact.render_format(&knowledge))?;
     Ok(GeneratedArtifact {
         output_path,
         source_ids,

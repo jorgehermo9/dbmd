@@ -1,9 +1,9 @@
 use std::fs;
 
 use dbmd_render::{
-    embedded_template_files, ArtifactContent, ArtifactPath, ConceptType, OkfVersion, RenderContext,
-    RenderError, RenderFormat, RenderObject, RenderSource, RenderedArtifact, Renderer,
-    SourceLayout, TemplateFile,
+    embedded_template_files, ArtifactContent, ArtifactPath, ConceptType, OkfKnowledge, OkfVersion,
+    RenderContext, RenderError, RenderFormat, RenderObject, RenderSource, RenderedArtifact,
+    Renderer, SourceLayout, TemplateFile,
 };
 use serde::Serialize;
 use serde_json::Value;
@@ -408,7 +408,13 @@ fn okf_bundle() -> std::collections::BTreeMap<ArtifactPath, ArtifactContent> {
     let context = RenderContext::new(vec![source("app", Some("App"), "users", true)]);
     let artifact = Renderer::embedded(TEST_TEMPLATES)
         .expect("embedded templates should compile")
-        .render_with_format(&context, RenderFormat::Okf(OkfVersion::V0_2))
+        .render_with_format(
+            &context,
+            RenderFormat::Okf {
+                version: OkfVersion::V0_2,
+                knowledge: &OkfKnowledge::default(),
+            },
+        )
         .expect("OKF bundle should render");
     let RenderedArtifact::Directory(files) = artifact else {
         panic!("OKF should always produce a directory bundle");
@@ -506,7 +512,10 @@ fn okf_source_paths_remain_stable_when_a_second_source_is_added() {
     let first = renderer
         .render_with_format(
             &RenderContext::new(vec![app.clone()]),
-            RenderFormat::Okf(OkfVersion::V0_2),
+            RenderFormat::Okf {
+                version: OkfVersion::V0_2,
+                knowledge: &OkfKnowledge::default(),
+            },
         )
         .expect("one-source OKF bundle should render");
     let second = renderer
@@ -515,7 +524,10 @@ fn okf_source_paths_remain_stable_when_a_second_source_is_added() {
                 source("warehouse", Some("Warehouse"), "events", true),
                 app,
             ]),
-            RenderFormat::Okf(OkfVersion::V0_2),
+            RenderFormat::Okf {
+                version: OkfVersion::V0_2,
+                knowledge: &OkfKnowledge::default(),
+            },
         )
         .expect("multi-source OKF bundle should render");
     let RenderedArtifact::Directory(first) = first else {
@@ -539,7 +551,13 @@ fn okf_root_links_preserve_render_context_order() {
         source("app", Some("App"), "users", true),
     ]);
     let RenderedArtifact::Directory(files) = renderer
-        .render_with_format(&context, RenderFormat::Okf(OkfVersion::V0_2))
+        .render_with_format(
+            &context,
+            RenderFormat::Okf {
+                version: OkfVersion::V0_2,
+                knowledge: &OkfKnowledge::default(),
+            },
+        )
         .expect("multi-source OKF bundle should render")
     else {
         panic!("OKF should render a directory")
@@ -565,7 +583,13 @@ fn okf_semantic_types_are_encoded_as_yaml_safe_scalars() {
     )]);
     let RenderedArtifact::Directory(files) = Renderer::embedded(TEST_TEMPLATES)
         .expect("templates should compile")
-        .render_with_format(&context, RenderFormat::Okf(OkfVersion::V0_2))
+        .render_with_format(
+            &context,
+            RenderFormat::Okf {
+                version: OkfVersion::V0_2,
+                knowledge: &OkfKnowledge::default(),
+            },
+        )
         .expect("OKF bundle should render")
     else {
         panic!("OKF should render a directory")
@@ -612,7 +636,10 @@ fn okf_rejects_non_markdown_concept_paths() {
         .expect("templates should compile")
         .render_with_format(
             &RenderContext::new(vec![source]),
-            RenderFormat::Okf(OkfVersion::V0_2),
+            RenderFormat::Okf {
+                version: OkfVersion::V0_2,
+                knowledge: &OkfKnowledge::default(),
+            },
         )
         .expect_err("OKF concepts must be Markdown documents");
 
@@ -657,7 +684,10 @@ fn okf_rejects_reserved_concept_filenames_at_any_depth() {
             .expect("templates should compile")
             .render_with_format(
                 &RenderContext::new(vec![source]),
-                RenderFormat::Okf(OkfVersion::V0_2),
+                RenderFormat::Okf {
+                    version: OkfVersion::V0_2,
+                    knowledge: &OkfKnowledge::default(),
+                },
             )
             .expect_err("OKF reserved names must not become concepts");
 

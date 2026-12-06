@@ -18,6 +18,13 @@ const TREE_BYTES: u64 = 64 * 1024 * 1024;
 const TREE_ENTRIES: u64 = 4096;
 const TREE_DEPTH: u64 = 32;
 
+/// Loads the authored OKF knowledge a plan configures; the one loader shared
+/// by render, verify, explain, and doctor.
+///
+/// Knowledge is empty only when the plan configures none: a native format, or
+/// an OKF bundle without `metadata` and `content`. Inputs are never discovered
+/// implicitly, and a configured input that is missing or invalid is an error,
+/// never a fallback to empty knowledge.
 pub(super) fn load(
     plan: &ArtifactPlan,
     project_root: Option<&Path>,
@@ -31,6 +38,9 @@ pub(super) fn load(
     else {
         return Ok(OkfKnowledge::default());
     };
+    if metadata.is_none() && content.is_none() {
+        return Ok(OkfKnowledge::default());
+    }
     for input in [metadata.as_deref(), content.as_deref()]
         .into_iter()
         .flatten()

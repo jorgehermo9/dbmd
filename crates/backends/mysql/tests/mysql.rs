@@ -8,7 +8,7 @@ use dbmd_backend_mysql::{
 use dbmd_core::SourceId;
 use dbmd_relational::{ForeignKeyAction, IndexSortOrder};
 use dbmd_render::{
-    OkfVersion, RenderContext, RenderFormat, RenderedArtifact, Renderer, SourceLayout,
+    OkfKnowledge, OkfVersion, RenderContext, RenderFormat, RenderedArtifact, Renderer, SourceLayout,
 };
 use dbmd_test_support::MysqlServer;
 
@@ -195,7 +195,13 @@ fn introspects_and_renders_the_mysql_schema_surface_deterministically() {
         true,
     )]);
     let RenderedArtifact::Directory(okf) = renderer
-        .render_with_format(&okf_context, RenderFormat::Okf(OkfVersion::V0_2))
+        .render_with_format(
+            &okf_context,
+            RenderFormat::Okf {
+                version: OkfVersion::V0_2,
+                knowledge: &OkfKnowledge::default(),
+            },
+        )
         .expect("MySQL catalog should compose into OKF")
     else {
         panic!("OKF should produce a directory bundle");

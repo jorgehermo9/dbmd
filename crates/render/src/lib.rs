@@ -54,17 +54,25 @@ impl OkfVersion {
 }
 
 /// A fully resolved format and physical shape accepted by the renderer.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum RenderFormat {
+///
+/// An OKF format borrows the already loaded authored knowledge, so an OKF
+/// render cannot be requested without the knowledge it must merge.
+#[derive(Debug, Clone, Copy)]
+pub enum RenderFormat<'a> {
     /// Native dbmd Markdown assembled into one file.
     DbmdFile { source_layout: SourceLayout },
     /// Native dbmd Markdown assembled into an object-oriented directory.
     DbmdDirectory { source_layout: SourceLayout },
     /// An OKF directory bundle for an exact supported version.
-    Okf(OkfVersion),
+    Okf {
+        /// Exact OKF contract version.
+        version: OkfVersion,
+        /// Validated authored knowledge; empty when none is configured.
+        knowledge: &'a OkfKnowledge,
+    },
 }
 
-impl Default for RenderFormat {
+impl Default for RenderFormat<'_> {
     fn default() -> Self {
         Self::DbmdFile {
             source_layout: SourceLayout::Auto,
@@ -72,7 +80,7 @@ impl Default for RenderFormat {
     }
 }
 
-impl RenderFormat {
+impl RenderFormat<'_> {
     /// Returns the source nesting policy required by this resolved format.
     #[must_use]
     pub const fn source_layout(self) -> SourceLayout {
@@ -80,7 +88,7 @@ impl RenderFormat {
             Self::DbmdFile { source_layout } | Self::DbmdDirectory { source_layout } => {
                 source_layout
             }
-            Self::Okf(_) => SourceLayout::Nested,
+            Self::Okf { .. } => SourceLayout::Nested,
         }
     }
 }
@@ -238,7 +246,7 @@ impl Renderer {
     pub fn render_with_format(
         &self,
         render_context: &RenderContext,
-        format: RenderFormat,
+        format: RenderFormat<'_>,
     ) -> Result<RenderedArtifact, RenderError> {
         let source_layout = format.source_layout();
         let nested = source_layout == SourceLayout::Nested
@@ -257,8 +265,8 @@ impl Renderer {
                 Ok(RenderedArtifact::File(ArtifactContent::Text(markdown)))
             }
             RenderFormat::DbmdDirectory { .. } => self.render_directory(render_context, nested),
-            RenderFormat::Okf(version) => {
-                self.render_okf(render_context, version, &OkfKnowledge::default())
+            RenderFormat::Okf { version, knowledge } => {
+                self.render_okf(render_context, version, knowledge)
             }
         }
     }

@@ -618,10 +618,13 @@ fn yaml_scalar(value: &Value) -> Result<String, OkfError> {
 impl Renderer {
     /// Assembles an OKF bundle from observed catalog concepts and committed knowledge.
     ///
+    /// Reached only through [`Renderer::render_with_format`], whose OKF format
+    /// carries the knowledge.
+    ///
     /// # Errors
     /// Returns errors for invalid metadata, conflicting paths, stale review bindings,
     /// unsafe paths, or failed templates. No external code is executed.
-    pub fn render_okf(
+    pub(crate) fn render_okf(
         &self,
         context: &RenderContext,
         version: OkfVersion,

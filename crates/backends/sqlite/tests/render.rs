@@ -5,7 +5,9 @@ use std::str::FromStr;
 
 use dbmd_backend_sqlite::{introspect, render_source, template_files, SqliteSource};
 use dbmd_core::SourceId;
-use dbmd_render::{OkfVersion, RenderContext, RenderFormat, RenderedArtifact, Renderer};
+use dbmd_render::{
+    OkfKnowledge, OkfVersion, RenderContext, RenderFormat, RenderedArtifact, Renderer,
+};
 use support::TestDatabase;
 
 #[test]
@@ -87,7 +89,13 @@ fn maps_the_sqlite_catalog_and_templates_into_a_renderable_source() {
         true,
     )]);
     let RenderedArtifact::Directory(okf) = renderer
-        .render_with_format(&okf_context, RenderFormat::Okf(OkfVersion::V0_2))
+        .render_with_format(
+            &okf_context,
+            RenderFormat::Okf {
+                version: OkfVersion::V0_2,
+                knowledge: &OkfKnowledge::default(),
+            },
+        )
         .expect("SQLite catalog should compose into OKF")
     else {
         panic!("OKF should produce a directory bundle");

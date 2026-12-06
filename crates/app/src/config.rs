@@ -6,7 +6,7 @@ use std::{
 
 use dbmd_backends::{Source, SourceConfig, SourceConfigResolveError, SourceValidationError};
 use dbmd_core::SourceId;
-use dbmd_render::{OkfVersion, RenderFormat, SourceLayout};
+use dbmd_render::{OkfKnowledge, OkfVersion, RenderFormat, SourceLayout};
 use serde::Deserialize;
 use thiserror::Error;
 
@@ -169,7 +169,11 @@ impl ArtifactPlan {
         }
     }
 
-    pub const fn render_format(&self) -> RenderFormat {
+    /// Binds the resolved format to the knowledge loaded for this plan.
+    ///
+    /// Native formats ignore `knowledge`; the loader only produces non-empty
+    /// knowledge for an OKF plan.
+    pub const fn render_format<'a>(&self, knowledge: &'a OkfKnowledge) -> RenderFormat<'a> {
         match self {
             Self::DbmdFile { source_layout, .. } => RenderFormat::DbmdFile {
                 source_layout: *source_layout,
@@ -177,12 +181,21 @@ impl ArtifactPlan {
             Self::DbmdDirectory { source_layout, .. } => RenderFormat::DbmdDirectory {
                 source_layout: *source_layout,
             },
-            Self::OkfBundle { version, .. } => RenderFormat::Okf(*version),
+            Self::OkfBundle { version, .. } => RenderFormat::Okf {
+                version: *version,
+                knowledge,
+            },
         }
     }
 
+    /// Returns the source nesting policy; OKF bundles always nest sources.
     pub const fn source_layout(&self) -> SourceLayout {
-        self.render_format().source_layout()
+        match self {
+            Self::DbmdFile { source_layout, .. } | Self::DbmdDirectory { source_layout, .. } => {
+                *source_layout
+            }
+            Self::OkfBundle { .. } => SourceLayout::Nested,
+        }
     }
 
     pub fn destination(&self) -> &DestinationPaths {

@@ -3,8 +3,9 @@
 use std::collections::BTreeMap;
 
 use dbmd_render::{
-    ArtifactContent, ConceptType, ObjectMetadata, ObjectRelationship, OkfKnowledge, OkfVersion,
-    RenderContext, RenderObject, RenderSource, RenderedArtifact, Renderer, TemplateFile,
+    ArtifactContent, ConceptType, ObjectMetadata, ObjectRelationship, OkfKnowledge, OkfMetadata,
+    OkfVersion, RenderContext, RenderFormat, RenderObject, RenderSource, RenderedArtifact,
+    Renderer, TemplateFile,
 };
 
 const TEMPLATES: &[TemplateFile] = &[
@@ -53,7 +54,13 @@ fn context() -> RenderContext {
 fn render(knowledge: &OkfKnowledge) -> BTreeMap<String, ArtifactContent> {
     let RenderedArtifact::Directory(files) = Renderer::embedded(TEMPLATES)
         .unwrap()
-        .render_okf(&context(), OkfVersion::V0_2, knowledge)
+        .render_with_format(
+            &context(),
+            RenderFormat::Okf {
+                version: OkfVersion::V0_2,
+                knowledge,
+            },
+        )
         .unwrap()
     else {
         panic!("OKF is a directory");
@@ -177,7 +184,13 @@ fn unknown_overlay_targets_fail_instead_of_silently_disappearing(
     let input = knowledge(metadata, &[]).unwrap();
     let error = Renderer::embedded(TEMPLATES)
         .unwrap()
-        .render_okf(&context(), OkfVersion::V0_2, &input)
+        .render_with_format(
+            &context(),
+            RenderFormat::Okf {
+                version: OkfVersion::V0_2,
+                knowledge: &input,
+            },
+        )
         .unwrap_err();
     assert!(error.to_string().contains(message), "{error}");
 }
@@ -256,7 +269,13 @@ fn generated_reviews_require_exact_content_binding_and_fail_after_a_semantic_cha
     let changed = knowledge(&format!("{fields}    description: Changed meaning\n"), &[]).unwrap();
     let error = Renderer::embedded(TEMPLATES)
         .unwrap()
-        .render_okf(&context(), OkfVersion::V0_2, &changed)
+        .render_with_format(
+            &context(),
+            RenderFormat::Okf {
+                version: OkfVersion::V0_2,
+                knowledge: &changed,
+            },
+        )
         .unwrap_err();
     assert!(error.to_string().contains("no longer matches"));
 }
@@ -380,7 +399,13 @@ fn authored_content_cannot_overwrite_a_generated_catalog_concept() {
     .unwrap();
     let error = Renderer::embedded(TEMPLATES)
         .unwrap()
-        .render_okf(&context(), OkfVersion::V0_2, &input)
+        .render_with_format(
+            &context(),
+            RenderFormat::Okf {
+                version: OkfVersion::V0_2,
+                knowledge: &input,
+            },
+        )
         .unwrap_err();
     assert!(matches!(
         error,
@@ -424,7 +449,13 @@ fn relationship_links_escape_raw_labels_and_retain_literal_encoded_filenames() {
     .build()]);
     let RenderedArtifact::Directory(files) = Renderer::embedded(TEMPLATES)
         .unwrap()
-        .render_okf(&context, OkfVersion::V0_2, &OkfKnowledge::default())
+        .render_with_format(
+            &context,
+            RenderFormat::Okf {
+                version: OkfVersion::V0_2,
+                knowledge: &OkfKnowledge::default(),
+            },
+        )
         .unwrap()
     else {
         panic!("directory");
@@ -454,7 +485,13 @@ fn file_directory_collisions_fail_during_in_memory_assembly() {
     let input = knowledge("{}", &[("app/tables", "an asset, not a directory")]).unwrap();
     let error = Renderer::embedded(TEMPLATES)
         .unwrap()
-        .render_okf(&context(), OkfVersion::V0_2, &input)
+        .render_with_format(
+            &context(),
+            RenderFormat::Okf {
+                version: OkfVersion::V0_2,
+                knowledge: &input,
+            },
+        )
         .unwrap_err();
     assert!(error
         .to_string()
@@ -506,4 +543,34 @@ concepts:
     assert_eq!(orders["attester"]["custom"][0], 1);
     assert_eq!(orders["usage_window"]["timezone"], "UTC");
     assert_eq!(orders["generated"]["custom"]["catalog"], true);
+}
+
+#[test]
+fn default_knowledge_is_the_valid_empty_authored_input() {
+    let constructed = OkfKnowledge::new(OkfMetadata::default(), BTreeMap::new())
+        .expect("empty authored input satisfies every knowledge invariant");
+
+    assert_eq!(
+        render(&OkfKnowledge::default()),
+        render(&constructed),
+        "Default must be indistinguishable from validated empty input"
+    );
+}
+
+#[test]
+fn okf_format_merges_the_knowledge_it_carries() {
+    let policy = "---\ntype: Policy\n---\n\nCustomers are accounts with one order.\n";
+    let input = knowledge(
+        "concepts: {app/tables/main.orders: {title: Reviewed orders}}",
+        &[("policies/customer.md", policy)],
+    )
+    .unwrap();
+
+    let files = render(&input);
+
+    assert_eq!(files["policies/customer.md"].as_text().unwrap(), policy);
+    assert_eq!(
+        frontmatter(files["app/tables/main.orders.md"].as_text().unwrap())["title"],
+        "Reviewed orders"
+    );
 }
